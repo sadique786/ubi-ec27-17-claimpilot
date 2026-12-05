@@ -32,9 +32,11 @@ launchctl setenv OLLAMA_MAX_LOADED_MODELS 2
 These are the environment variables `OLLAMA_NUM_PARALLEL=1` and `OLLAMA_MAX_LOADED_MODELS=2`; `launchctl setenv NAME VALUE` is how macOS sets them for an app. Quit Ollama from the menu bar and open it again so it reads them, then confirm:
 
 ```bash
-launchctl getenv OLLAMA_NUM_PARALLEL        # 1
-launchctl getenv OLLAMA_MAX_LOADED_MODELS   # 2
+launchctl getenv OLLAMA_NUM_PARALLEL        # prints 1
+launchctl getenv OLLAMA_MAX_LOADED_MODELS   # prints 2
 ```
+
+`launchctl getenv` shows what macOS will hand to apps it starts; Ollama only picks the values up when it is reopened, which is why the restart comes first.
 
 `launchctl setenv` lasts until the next restart of the Mac; run the two lines again after a reboot.
 
@@ -93,4 +95,6 @@ reopen Ollama, and run again with `NOTE="kv=q8_0"`. Undo with `launchctl unseten
 
 ## Linux hosts (8 GB runner, other Linux machines)
 
-On Linux, `host.docker.internal` (compose maps it to `host-gateway`) is the Docker bridge address, so a container **cannot** reach an Ollama that listens on 127.0.0.1 only. The M1.8 8 GB workflow is not affected: B1 runs on the host itself. Before a container must call Ollama on Linux (the full-stack 8 GB run in M7), Ollama will listen on the Docker bridge address instead (for example `OLLAMA_HOST=172.17.0.1:11434`), which containers and the host can reach but other machines cannot. That change will be designed and tested in M7; it is recorded in the implementation status.
+- **Why it differs:** on Linux, `host.docker.internal` (compose maps it to `host-gateway`) is the Docker bridge address, not the host's 127.0.0.1. A container therefore **cannot** reach an Ollama that listens on 127.0.0.1 only.
+- **M1.8 is not affected:** benchmark B1 on the 8 GB runner runs on the Linux host itself and calls 127.0.0.1 directly; no container calls Ollama.
+- **Future work (M7, to be designed and tested then):** before a container must call Ollama on Linux (the full-stack 8 GB run), Ollama will listen on the Docker bridge address of that machine, never on 0.0.0.0. The bridge address differs between machines and Docker setups; `172.17.0.1` is only the common default, **not** a guaranteed value. Find the real one with `ip -4 addr show docker0` (or `docker network inspect bridge`). This item is recorded in the implementation status.
