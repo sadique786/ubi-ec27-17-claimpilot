@@ -7,7 +7,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ID | What must be true | Owning component | How we verify it | Milestone | Status |
 |---|---|---|---|---|---|
 | FR-M01 | 5,000 policies, 10,000 FNOL, seeded, indicators injected | pipelines/generate | Row-count test; checksum test (AC-06) | M2 | Planned |
-| FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | Planned |
+| FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | In progress |
 | FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | Planned |
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing | M3, M4 | Planned |
 | FR-M05 | RAG over student-written wording and manual | ai/rag + corpus/ | RAG evaluation (AC-12) | M5 | Planned |
@@ -19,7 +19,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | Planned |
-| AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Planned |
+| AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | In progress |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | Planned |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | Planned |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI | M3 onward | Planned |
@@ -37,7 +37,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | In progress |
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
-| ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Planned |
+| ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | In progress |
 | ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 | In progress |
 | ER-G | Untrusted context, citation verification | ai/rag | Injection, invalid-citation, unsupported tests | M5 | Planned |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports | M5 to M7 | Planned |

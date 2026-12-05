@@ -27,7 +27,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [ ] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
 
 ## 4. Datasets
-All data is synthetic, produced by a seeded generator (*Planned*, M2), so no source URL, licence or download date applies. A small sample is committed under `data/sample/`.
+All data is synthetic, so no source URL, licence or download date applies. M1 uses a small hand-written sample in `data/sample/bronze/` with documented defects ([pipeline doc](docs/data-engineering/pipeline.md)); the seeded generator (5,000 policies, 10,000 FNOL) arrives in M2.
 
 ## 5. Prerequisites
 *Planned (M1).* Docker and Docker Compose; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development.
@@ -43,7 +43,12 @@ Each service has its own env file and its own database role ([ADR-009](docs/adr/
 | `.env.migrate.example` → `.env.migrate` | migrate job | `claimpilot_owner` |
 
 ## 7. Run locally
-*Planned (M1).* `docker compose up --build` from the repository root.
+*Planned (M1.6).* `docker compose up --build` from the repository root.
+
+Pipeline on its own (needs a migrated database and the pipeline role's `DATABASE_URL` and `DATA_DIR`):
+```bash
+uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
+```
 
 ## 8. Tests and CI
 Available now:
