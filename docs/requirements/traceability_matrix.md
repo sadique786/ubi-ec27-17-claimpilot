@@ -34,11 +34,11 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | Planned |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
 | ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Planned |
-| ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | Planned |
+| ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | In progress |
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
 | ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Planned |
-| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 | Planned |
+| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 | In progress |
 | ER-G | Untrusted context, citation verification | ai/rag | Injection, invalid-citation, unsupported tests | M5 | Planned |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports | M5 to M7 | Planned |
 | FR-G01..G03 | Photo metadata, SLA per queue, repairer suggestion | Deferred | Only after all ACs are Verified | After M7 | Planned |
