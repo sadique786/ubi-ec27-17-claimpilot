@@ -1,0 +1,101 @@
+# ClaimPilot local stack (blueprint rev 2.1, ADR-001, ADR-009).
+#
+#   ./infra/make-env.sh                                # once: creates the four env files
+#   docker compose -f infra/compose.yaml up --build    # from the repository root
+#
+# Start-up order: db (healthy) -> migrate (exits 0) -> pipeline (one-shot) and backend
+# (healthy) -> frontend. Each service reads ONLY its own env file, so the owner and
+# superuser passwords never reach a long-running service. Ollama runs natively on the
+# host (docs/runbook/ollama_setup_macos.md) and is reached at host.docker.internal.
+# Every published port is bound to 127.0.0.1, so nothing is reachable from the network.
+# Paths below are relative to this file (infra/).
+
+name: claimpilot
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg16
+    env_file: ../.env.db # superuser + the three role passwords; read by this container only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, on the first start with an empty volume: roles, pgvector, base grants.
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP on purpose: during first-start initialisation PostgreSQL listens only on its
+      # Unix socket, so this reports healthy only once initialisation has finished.
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    # No host port: only services on the compose network can reach the database.
+
+  migrate:
+    # One-shot job: Alembic migrations, then the idempotent seed users. Exits when done.
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: claimpilot-backend:local
+    env_file: ../.env.migrate # claimpilot_owner DSN + seed passwords
+    command:
+      - sh
+      - -c
+      - alembic -c backend/alembic.ini upgrade head && python -m backend.seed.seed_users
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  pipeline:
+    # One-shot job: sample data through Bronze -> Silver -> PostgreSQL. Safe to re-run.
+    build:
+      context: ..
+      dockerfile: pipelines/Dockerfile
+    image: claimpilot-pipeline:local
+    env_file: ../.env.pipeline # claimpilot_pipeline DSN
+    entrypoint:
+      - sh
+      - -c
+      - exec python -m pipelines run --input /data/sample/bronze --run-date "$$(date -u +%F)"
+    volumes:
+      - pipeline-data:/data # Bronze and Silver output
+      - ../data/sample:/data/sample:ro # the committed sample input, read-only
+    extra_hosts:
+      - host.docker.internal:host-gateway # native Ollama (corpus embedding, M5)
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  backend:
+    # Same Dockerfile and tag as migrate; the second build is served from the cache.
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: claimpilot-backend:local
+    env_file: ../.env # claimpilot_app DSN + JWT secret; never the owner DSN
+    ports:
+      - 127.0.0.1:8000:8000 # API and Swagger docs at http://localhost:8000/docs
+    extra_hosts:
+      - host.docker.internal:host-gateway # native Ollama
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+    image: claimpilot-frontend:local
+    ports:
+      - 127.0.0.1:8080:80 # the app: http://localhost:8080
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  pipeline-data:

@@ -1,0 +1,110 @@
+"""Checks on the Docker setup (M1.6) that need no Docker daemon.
+
+The blueprint's config test (rev 2.1, "Migration credentials are isolated"): every
+compose service receives only its own env file, so the backend's resolved environment
+never contains the owner DSN or the superuser password. `docker compose config` resolves
+the real compose file against the dummy *.example values; it needs the docker CLI only.
+"""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+ENV_FILES = {
+    ".env.db": ".env.db.example",
+    ".env": ".env.example",
+    ".env.pipeline": ".env.pipeline.example",
+    ".env.migrate": ".env.migrate.example",
+}
+
+
+@pytest.fixture(scope="module")
+def compose(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    if shutil.which("docker") is None:
+        pytest.skip("docker CLI not installed")
+    # A scratch copy of the layout compose expects, with the dummy example env files,
+    # so the test never reads (or needs) a developer's real secrets.
+    work = tmp_path_factory.mktemp("compose")
+    (work / "infra").mkdir()
+    shutil.copy(ROOT / "infra" / "compose.yaml", work / "infra" / "compose.yaml")
+    for target, example in ENV_FILES.items():
+        shutil.copy(ROOT / example, work / target)
+    for folder in ("frontend", "data/sample", "infra/postgres/init"):
+        (work / folder).mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(  # noqa: S603 - fixed arguments, no user input
+        ["docker", "compose", "-f", str(work / "infra" / "compose.yaml"), "config"]  # noqa: S607
+        + ["--format", "json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0 and "unknown flag" in result.stderr:
+        pytest.skip("docker compose v2 not available")
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def _env(compose: dict, service: str) -> dict:
+    return compose["services"][service].get("environment") or {}
+
+
+def test_expected_services(compose: dict) -> None:
+    assert set(compose["services"]) == {"db", "migrate", "pipeline", "backend", "frontend"}
+
+
+def test_backend_connects_as_app_only(compose: dict) -> None:
+    env = _env(compose, "backend")
+    assert env["DATABASE_URL"].startswith("postgresql+psycopg://claimpilot_app:")
+    joined = json.dumps(env)
+    assert "claimpilot_owner" not in joined
+    assert "claimpilot_pipeline" not in joined
+    for secret in ("POSTGRES_PASSWORD", "CLAIMPILOT_OWNER_PASSWORD", "SEED_HANDLER_PASSWORD"):
+        assert secret not in env
+
+
+def test_each_role_dsn_reaches_only_its_service(compose: dict) -> None:
+    expected = {"migrate": "claimpilot_owner", "backend": "claimpilot_app"}
+    expected["pipeline"] = "claimpilot_pipeline"
+    for service, role in expected.items():
+        assert _env(compose, service)["DATABASE_URL"].split("://")[1].startswith(role + ":")
+    for service in ("db", "frontend"):
+        assert "DATABASE_URL" not in _env(compose, service)
+
+
+def test_superuser_and_role_passwords_reach_only_db(compose: dict) -> None:
+    for service in compose["services"]:
+        env = _env(compose, service)
+        has_db_secrets = "POSTGRES_PASSWORD" in env or "CLAIMPILOT_APP_PASSWORD" in env
+        assert has_db_secrets == (service == "db"), service
+
+
+def test_start_order(compose: dict) -> None:
+    services = compose["services"]
+    assert services["migrate"]["depends_on"]["db"]["condition"] == "service_healthy"
+    for service in ("backend", "pipeline"):
+        condition = services[service]["depends_on"]["migrate"]["condition"]
+        assert condition == "service_completed_successfully", service
+    assert services["frontend"]["depends_on"]["backend"]["condition"] == "service_healthy"
+
+
+def test_ports_bound_to_localhost_only(compose: dict) -> None:
+    assert not compose["services"]["db"].get("ports"), "the database must not be published"
+    for service in compose["services"].values():
+        for port in service.get("ports", []):
+            assert port["host_ip"] == "127.0.0.1", port
+
+
+@pytest.mark.parametrize(
+    ("ignore_file", "required"),
+    [
+        (".dockerignore", {"**/.env", "**/.env.*"}),  # Python images, context = repo root
+        ("frontend/.dockerignore", {".env", ".env.*"}),  # frontend image, context = frontend/
+    ],
+)
+def test_env_files_never_enter_an_image(ignore_file: str, required: set[str]) -> None:
+    patterns = set((ROOT / ignore_file).read_text().splitlines())
+    assert required <= patterns
