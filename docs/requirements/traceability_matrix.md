@@ -24,13 +24,13 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | Planned |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI | M3 onward | Planned |
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test | M3 | Planned |
-| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 | Planned |
+| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 | In progress |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | Planned |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |
 | AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | In progress |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Planned |
-| NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | Planned |
-| NFR-3 | Env-based config; API URL from env | Settings classes; VITE_API_BASE_URL | Startup validation test | M1 | Planned |
+| NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | In progress |
+| NFR-3 | Env-based config; API URL from env | Settings classes; VITE_API_BASE_URL | Startup validation test | M1 | In progress |
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | Planned |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
 | ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Planned |

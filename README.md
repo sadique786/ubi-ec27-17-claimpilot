@@ -45,6 +45,13 @@ Each service has its own env file and its own database role ([ADR-009](docs/adr/
 ## 7. Run locally
 *Planned (M1.6).* `docker compose up --build` from the repository root.
 
+Backend on its own (needs a migrated database; environment from `.env`):
+```bash
+uv run python -m backend.seed.seed_users          # once, as claimpilot_owner (.env.migrate)
+uv run uvicorn backend.app.main:create_app --factory --port 8000
+# API docs: http://localhost:8000/docs
+```
+
 Pipeline on its own (needs a migrated database and the pipeline role's `DATABASE_URL` and `DATA_DIR`):
 ```bash
 uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05

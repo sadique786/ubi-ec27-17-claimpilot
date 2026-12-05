@@ -1,0 +1,51 @@
+"""FastAPI application factory: the backend's single entry point.
+
+Run: uv run uvicorn backend.app.main:create_app --factory --host 0.0.0.0 --port 8000
+
+Start-up order: settings validated → engine created → database role verified. If any
+step fails, the process exits before accepting requests.
+"""
+
+import logging
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import Engine
+from sqlalchemy.orm import sessionmaker
+
+from backend.app import errors
+from backend.app.api import auth, claims, health
+from backend.app.db.session import create_db_engine, verify_runtime_role
+from backend.app.settings import Settings
+
+API_PREFIX = "/api/v1"
+PUBLIC_PATHS = {"/health", f"{API_PREFIX}/auth/token"}  # everything else needs a token
+
+
+def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
+    settings = settings or Settings()
+    logging.basicConfig(level=settings.log_level)
+    engine = engine or create_db_engine(settings.database_url)
+    verify_runtime_role(engine)
+
+    app = FastAPI(title="ClaimPilot API", version="0.1.0")
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+
+    errors.install(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", errors.REQUEST_ID_HEADER],
+        expose_headers=[errors.REQUEST_ID_HEADER],
+    )
+
+    api = APIRouter(prefix=API_PREFIX)
+    api.include_router(auth.public_router)
+    api.include_router(auth.protected_router)
+    api.include_router(claims.router)
+    app.include_router(health.router)
+    app.include_router(api)
+    return app

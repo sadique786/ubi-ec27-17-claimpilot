@@ -25,7 +25,7 @@ import pytest
 from psycopg.conninfo import conninfo_to_dict
 from sqlalchemy.engine import URL
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 INIT_SCRIPT = ROOT / "infra" / "postgres" / "init" / "01-roles.sh"
 ALEMBIC_INI = ROOT / "backend" / "alembic.ini"
 TEST_DB = "claimpilot_test"
