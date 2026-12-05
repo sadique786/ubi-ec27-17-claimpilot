@@ -19,6 +19,7 @@ import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NoReturn
 
 import psycopg
 import pytest
@@ -94,12 +95,20 @@ class TestDatabase:
         )
 
 
+def _skip_or_fail(reason: str) -> NoReturn:
+    # Locally a missing database only skips the DB tests. CI sets
+    # CLAIMPILOT_REQUIRE_DB_TESTS=1 so they can never be skipped silently there.
+    if os.environ.get("CLAIMPILOT_REQUIRE_DB_TESTS") == "1":
+        pytest.fail(f"database tests are required here: {reason}")
+    pytest.skip(reason)
+
+
 def _admin_settings() -> dict[str, str]:
     url = os.environ.get("CLAIMPILOT_TEST_ADMIN_URL")
     if not url:
-        pytest.skip("CLAIMPILOT_TEST_ADMIN_URL not set: database tests skipped")
+        _skip_or_fail("CLAIMPILOT_TEST_ADMIN_URL not set: database tests skipped")
     if shutil.which("psql") is None:
-        pytest.skip("psql not installed: needed to run the init script")
+        _skip_or_fail("psql not installed: needed to run the init script")
     return conninfo_to_dict(url)
 
 

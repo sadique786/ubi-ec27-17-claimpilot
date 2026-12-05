@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Smoke test for the Docker Compose stack: builds and starts it, then checks the M1
+# slice end to end through nginx, the way a browser would use it.
+#
+#   ./infra/make-env.sh        # once, if the env files do not exist yet
+#   ./infra/smoke-test.sh
+#
+# Used by CI (docker job) and runnable on a laptop. It leaves the stack running;
+# stop it with:  docker compose -f infra/compose.yaml down -v
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+COMPOSE=(docker compose -f infra/compose.yaml)
+APP=http://127.0.0.1:8080
+
+fail() {
+    echo "SMOKE TEST FAILED: $*" >&2
+    exit 1
+}
+
+step() { echo "--- $*"; }
+
+# JSON fields are read with sed/grep so the script needs nothing beyond bash, curl and docker.
+json_field() { grep -oE "\"$1\": ?(\"[^\"]*\"|[0-9]+)" | head -n 1 | sed -E 's/.*: ?"?([^"]*)"?/\1/'; }
+
+# Read one value from an env file without printing it.
+env_value() { grep -E "^$2=" "$1" | head -n 1 | cut -d= -f2-; }
+
+# Exit code of a one-shot service once it has finished.
+wait_for_exit() {
+    local id
+    id="$("${COMPOSE[@]}" ps -aq "$1")"
+    [[ -n "$id" ]] || fail "$1 container not found"
+    docker wait "$id"
+}
+
+step "Building images and starting the stack"
+"${COMPOSE[@]}" up -d --build
+
+step "migrate and pipeline must exit 0"
+[[ "$(wait_for_exit migrate)" == "0" ]] || fail "migrate did not exit 0"
+[[ "$(wait_for_exit pipeline)" == "0" ]] || fail "pipeline did not exit 0"
+
+step "Waiting for the frontend and backend (through nginx)"
+for _ in $(seq 1 60); do
+    if curl -fsS "$APP/" >/dev/null 2>&1 \
+        && [[ "$(curl -s -o /dev/null -w '%{http_code}' "$APP/api/v1/claims")" == "401" ]]; then
+        break
+    fi
+    sleep 2
+done
+[[ "$(curl -s -o /dev/null -w '%{http_code}' "$APP/api/v1/claims")" == "401" ]] \
+    || fail "GET /api/v1/claims without a token should be 401 through nginx"
+curl -fsS "$APP/claims" | grep -q '<div id="root">' \
+    || fail "a reload on /claims should return the React app (SPA fallback)"
+
+step "Login as handler1 and list claims"
+password="$(env_value .env.migrate SEED_HANDLER_PASSWORD)"
+token="$(curl -fsS --data-urlencode username=handler1 --data-urlencode "password=$password" \
+    "$APP/api/v1/auth/token" | json_field access_token)" || fail "login failed"
+[[ -n "$token" ]] || fail "login returned no token"
+total="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?size=100" \
+    | json_field total)"
+[[ "$total" == "26" ]] || fail "expected 26 sample claims, got $total"
+
+step "Wrong password gives the generic 401"
+code="$(curl -s -o /dev/null -w '%{http_code}' --data-urlencode username=handler1 \
+    --data-urlencode password=wrong-password-123 "$APP/api/v1/auth/token")"
+[[ "$code" == "401" ]] || fail "wrong password should be 401, got $code"
+
+step "Pipeline re-run is idempotent"
+inserted="$("${COMPOSE[@]}" run --rm -T pipeline 2>/dev/null | tail -n 1 \
+    | json_field claims_inserted)"
+[[ "$inserted" == "0" ]] || fail "second pipeline run inserted $inserted claims"
+
+step "Backend runs as claimpilot_app, never the owner"
+"${COMPOSE[@]}" exec -T backend env | grep -q '^DATABASE_URL=postgresql+psycopg://claimpilot_app:' \
+    || fail "backend DATABASE_URL is not the claimpilot_app role"
+
+echo "SMOKE TEST PASSED"

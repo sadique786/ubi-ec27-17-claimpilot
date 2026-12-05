@@ -1,5 +1,7 @@
 # ClaimPilot: Motor Insurance Claims Intake & Triage
 
+[![CI](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/workflows/ci.yml)
+
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
 > **Status: under construction (Milestone 1).** Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
@@ -85,13 +87,29 @@ cd frontend
 npm ci
 npm run lint && npm run typecheck && npm test && npm run build
 ```
-Database tests (`tests/db/`, marker `db`) need a **disposable** PostgreSQL 16 + pgvector server and `psql`. They are skipped when `CLAIMPILOT_TEST_ADMIN_URL` is not set:
+Database tests (`tests/db/`, marker `db`) need a **disposable** PostgreSQL 16 + pgvector server and `psql`. They are skipped when `CLAIMPILOT_TEST_ADMIN_URL` is not set (CI sets `CLAIMPILOT_REQUIRE_DB_TESTS=1`, so there they fail instead of being skipped):
 ```bash
 docker run -d --name claimpilot-testdb -e POSTGRES_PASSWORD=postgres -p 55432:5432 pgvector/pgvector:pg16
 CLAIMPILOT_TEST_ADMIN_URL=postgresql://postgres:postgres@localhost:55432/postgres uv run pytest -v -m db
 docker rm -f claimpilot-testdb
 ```
-CI (`.github/workflows/ci.yml`) is *Planned* in M1.
+Docker smoke test (builds the images, starts the stack and checks login, `GET /claims` and an idempotent pipeline re-run through nginx):
+```bash
+./infra/make-env.sh        # once
+./infra/smoke-test.sh
+docker compose -f infra/compose.yaml down -v
+```
+
+**CI** (`.github/workflows/ci.yml`) runs on every push, every PR into `main` and on demand. Four parallel jobs:
+
+| Job | Checks |
+|---|---|
+| Python | `uv lock --check`, ruff lint + format, import contracts, all pytest suites against a pgvector service container (DB tests may not skip), backend coverage at least 60% (AC-09) |
+| Frontend | ESLint, `tsc`, Vitest, production build |
+| Secret scan | gitleaks 8.30.1 (checksum-verified release binary) over the full Git history (AC-14) |
+| Docker | `make-env.sh` with throwaway secrets, then `infra/smoke-test.sh`: all three images built and the M1 slice checked in real containers |
+
+The workflow token is read-only, no repository secrets are used, and third-party actions are pinned to commit SHAs.
 
 ## 9. Deployment
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).
