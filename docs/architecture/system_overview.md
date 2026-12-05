@@ -61,6 +61,8 @@ Arrows mean "may import". `core` imports nothing from the project; `ai` imports 
 | Human approval workflow | Approval matrix, role check, row lock, disposition change, audit, all in one transaction | Accept calls from ai/ | RecommendationService |
 | Infrastructure (infra/, .github/) | Dockerfiles, compose, .env.example, CI, DB roles bootstrap, seed users | Contain secrets | All |
 
+Frontend modules and choices: [frontend.md](frontend.md).
+
 ## Composition root
 
 The backend is the only composition root. At startup it builds the agent's four tool functions (backend/app/agent_tools.py, wrapping read-only query functions) and the retrieve function, and passes them into ai/ as plain callables. There are no interface classes and no DI framework; tests pass fake functions instead. The agent's trace is LangGraph's event stream, which the backend saves to agent_runs and agent_steps.

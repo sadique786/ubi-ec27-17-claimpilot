@@ -28,7 +28,7 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login â
 | M1.2 | Database: init script (3 roles, pgvector), Alembic baseline 0001 (6 slice tables, grants, audit triggers), ADR-009, privilege tests | Tested (local) | 2026-12-05, Claude's workspace, PostgreSQL 16.15 + pgvector 0.6.0: 72/72 passed (22 unit + 50 db). Merged in PR #1. The migrate *container* is defined with compose in M1.6 |
 | M1.3 | Pipeline increment: hand-written sample, Bronze â†’ Silver â†’ publish (policies, vehicles, claims), CLI, run log | Tested (local) | 2026-12-05, Claude's workspace: 110/110 passed (49 unit + 61 db), incl. the 8 M1.3 acceptance criteria. Merged in PR #2. See docs/data-engineering/pipeline.md |
 | M1.4 | Backend slice: settings, runtime-role guard, error schema + request ID, JWT login, `/auth/me`, `GET /claims`, `/health`, seed users | Tested (local) | 2026-12-05, Claude's workspace: 153/153 passed (all suites), incl. the 8 M1.4 acceptance criteria; server also started with uvicorn and called with curl. See docs/api/api_contracts.md |
-| M1.5 | Frontend slice: login and queue page | Planned | |
+| M1.5 | Frontend slice: login and queue page (React 19, React Router 8, TypeScript 6.0) | Tested (local) | 2026-12-05, Claude's workspace: 22/22 Vitest tests, ESLint clean, `tsc` clean, production build OK. Also checked in Chromium (Playwright) against the real backend on a fresh database with the sample pipeline run and seeded users: redirect, generic login error, 25 + 1 rows over 2 pages, filters, token absent from storage, reload signs out. See docs/architecture/frontend.md |
 | M1.6 | Dockerfiles + compose (db, migrate, backend, frontend, pipeline) | Planned | |
 | M1.7 | CI: ruff, ESLint, import-linter, pytest, gitleaks, migrations, Docker build | Planned | |
 | M1.8 | Ollama setup doc, benchmark B1, 8 GB runner disk/minutes check | Planned | |
@@ -44,6 +44,8 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login â
 | 2026-12-05 | A FAILED run is recorded in its own transaction after the publish transaction rolls back. | Sadique Ul Hussain |
 | 2026-12-05 | Until Gold exists (M2), `GET /claims` reads `claims` LEFT JOIN `policies`; M2 switches it to Gold JOIN `claims`. | Sadique Ul Hussain |
 | 2026-12-05 | First Alembic migration creates only the tables the M1 slice uses; later modules add theirs. | Sadique Ul Hussain |
+| 2026-12-05 | Frontend uses React 19 + React Router 8 (ADR-002 said React 18) and TypeScript 6.0; ADR-002 amendment 1. | Sadique Ul Hussain |
+| 2026-12-05 | Frontend calls the API on its own origin (`/api/v1`), proxied to the backend; `VITE_API_BASE_URL` is optional. Token kept in memory only. | Sadique Ul Hussain |
 | 2026-12-05 | DB container credentials (superuser + three role passwords) live in a fourth git-ignored file, `.env.db`, read only by the `db` container. The blueprint said the db gets the superuser password but named no file. Recorded in ADR-009. | Sadique Ul Hussain |
 
 ## Known gaps and open items
