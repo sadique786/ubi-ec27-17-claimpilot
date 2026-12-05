@@ -4,6 +4,13 @@
 
 One PostgreSQL 16 database, one schema (public) with 14 tables, and three login roles, each with one job. Alembic in backend/migrations is the only place DDL and grants are defined (ER-B); the infra init script only creates the three roles and the pgvector extension. Gold exists only here, as the tables claims_triage_view and queue_metrics; there is no Gold Parquet copy.
 
+## Implementation status and where things live
+
+- **Bootstrap:** `infra/postgres/init/01-roles.sh` (roles, pgvector, database and schema privileges). Superuser, first start only, idempotent.
+- **Migrations:** `backend/migrations/versions/`, hand-written SQL, run only as `claimpilot_owner` (`env.py` enforces it): `uv run alembic -c backend/alembic.ini upgrade head`.
+- **Built so far (M1.2, migration `0001`):** users, policies, vehicles, claims, pipeline_runs, audit_log, their grants and the audit triggers. Each later module adds its tables in its own migration (decided 5 Dec 2026): triage_scores, claims_triage_view, queue_metrics, dq_results (M2); recommendations, agent_runs, agent_steps and `claims.decided_recommendation_id` (M6); chunks (M5, after benchmark B2 fixes the vector dimension).
+- **Tests:** `tests/db/` against a real PostgreSQL 16 + pgvector.
+
 ## Roles and grants
 
 **claimpilot_owner** owns every object and is used only by the one-shot migrate job (Alembic and the seed script); FastAPI never connects with it. **claimpilot_app** is FastAPI's runtime role: it owns nothing, so it cannot alter tables, change ownership or disable triggers; it can append to audit_log but never update or delete it; and it may update only the workflow columns of claims. **claimpilot_pipeline** has INSERT only on the intake columns of claims (column-level grant, used with ON CONFLICT DO NOTHING); SELECT, INSERT and UPDATE on policies, vehicles, triage_scores and pipeline_runs; DELETE as well only on claims_triage_view, queue_metrics and chunks, which are rebuilt or pruned per run; SELECT and INSERT on dq_results; and no access to users, recommendations, audit_log, agent_runs or agent_steps. audit_log also has triggers that reject UPDATE, DELETE and TRUNCATE for every role. The full grant table, trigger settings and privilege tests are below, under "Least-privilege grants".

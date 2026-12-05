@@ -53,6 +53,12 @@ uv run ruff check . && uv run ruff format --check .
 uv run lint-imports
 uv run pytest
 ```
+Database tests (`tests/db/`, marker `db`) need a **disposable** PostgreSQL 16 + pgvector server and `psql`. They are skipped when `CLAIMPILOT_TEST_ADMIN_URL` is not set:
+```bash
+docker run -d --name claimpilot-testdb -e POSTGRES_PASSWORD=postgres -p 55432:5432 pgvector/pgvector:pg16
+CLAIMPILOT_TEST_ADMIN_URL=postgresql://postgres:postgres@localhost:55432/postgres uv run pytest -v -m db
+docker rm -f claimpilot-testdb
+```
 CI (`.github/workflows/ci.yml`) is *Planned* in M1.
 
 ## 9. Deployment

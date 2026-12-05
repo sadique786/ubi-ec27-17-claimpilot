@@ -14,7 +14,7 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | ADR-006 | One LangGraph StateGraph, 4 tools as plain functions, 8 steps / 90 s | Proposed | M6 |
 | ADR-007 | Pure-Python core/ owns all rules; LLM never authoritative | Proposed | M2 |
 | ADR-008 | Preliminary route separated from approved disposition | Proposed | M2 |
-| ADR-009 | Three DB roles in one schema; column-level grants; isolated credentials | Proposed | M1 (database module) |
+| [ADR-009](ADR-009-database-roles.md) | Three DB roles in one schema; column-level grants; isolated credentials | Accepted | M1.2 |
 | ADR-010 | Online FNOL calls pipelines.process_fnol in-process | Proposed | M2 |
 | ADR-011 | No protected attributes in scoring | Proposed | M2 |
 | ADR-012 | RAG grounding: clause chunks, similarity gate, citation verification | Proposed | M5 |
