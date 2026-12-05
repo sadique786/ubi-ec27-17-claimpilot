@@ -52,6 +52,6 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login â
 
 ## Known gaps and open items
 
-- Linux hosts: a container cannot reach an Ollama bound to 127.0.0.1 through `host.docker.internal` (it is the Docker bridge address there). Not needed for B1 (runs on the host); to be designed and tested for the full-stack 8 GB run in M7 (Ollama on the bridge address, not 0.0.0.0).
+- Linux hosts: a container cannot reach an Ollama bound to 127.0.0.1 through `host.docker.internal` (it is the Docker bridge address there). Not needed for B1 (runs on the host); to be designed and tested for the full-stack 8 GB run in M7 (Ollama on that machine's Docker bridge address, e.g. 172.17.0.1 but not guaranteed; never 0.0.0.0).
 - Mac: container-to-Ollama reachability is verified by step 4 of the Ollama setup guide on Sadique's Mac (not runnable in Claude's workspace).
 - Q2 reviewer GitHub usernames and Q4 name spelling are still open (neither blocks M1).
