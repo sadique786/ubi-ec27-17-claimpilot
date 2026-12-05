@@ -27,7 +27,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 | In progress |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | Planned |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |
-| AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | In progress |
+| AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Planned |
 | NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | In progress |
 | NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | In progress |

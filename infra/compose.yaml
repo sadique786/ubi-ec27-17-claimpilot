@@ -32,6 +32,7 @@ services:
 
   migrate:
     # One-shot job: Alembic migrations, then the idempotent seed users. Exits when done.
+    # Builds the backend image that the backend service also runs.
     build:
       context: ..
       dockerfile: backend/Dockerfile
@@ -68,11 +69,11 @@ services:
     restart: "no"
 
   backend:
-    # Same Dockerfile and tag as migrate; the second build is served from the cache.
-    build:
-      context: ..
-      dockerfile: backend/Dockerfile
+    # Runs the image that the migrate service builds. Only one service may build a given
+    # tag: two parallel builds of the same tag can collide in BuildKit ("locked" error).
+    # backend depends on migrate, so the image always exists before backend starts.
     image: claimpilot-backend:local
+    pull_policy: never # local image only; never look for it on a registry
     env_file: ../.env # claimpilot_app DSN + JWT secret; never the owner DSN
     ports:
       - 127.0.0.1:8000:8000 # API and Swagger docs at http://localhost:8000/docs
