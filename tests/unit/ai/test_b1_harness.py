@@ -1,0 +1,175 @@
+"""B1 harness end to end against a scripted fake Ollama server (no real model).
+
+The fake answers /api/chat like Ollama: first with tool calls, then with a final JSON
+answer. This proves the loop, scoring, timings and report without downloading a model.
+"""
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from ai.benchmarks import b1, b1_report
+
+TIMINGS = {
+    "prompt_eval_count": 300,
+    "eval_count": 40,
+    "prompt_eval_duration": 200_000_000,
+    "eval_duration": 1_000_000_000,
+    "load_duration": 0,
+    "total_duration": 1_300_000_000,
+}
+
+
+def _reply(messages: list[dict], behaviour: str) -> dict:
+    claim_id = messages[1]["content"].split()[-1].rstrip(".")
+    tool_results = [m for m in messages if m["role"] == "tool"]
+    if behaviour == "bad_tool" and not tool_results:
+        calls = [{"function": {"name": "get_everything", "arguments": {}}}]
+        return {"message": {"role": "assistant", "content": "", "tool_calls": calls}}
+    if not tool_results:
+        calls = [
+            {"function": {"name": "get_claim", "arguments": {"claim_id": claim_id}}},
+            {"function": {"name": "score_indicators", "arguments": {"claim_id": claim_id}}},
+            {"function": {"name": "search_wording", "arguments": {"query": "cover"}}},
+        ]
+        return {"message": {"role": "assistant", "content": "", "tool_calls": calls}}
+    if len(tool_results) == 3:
+        claim = json.loads(tool_results[0]["content"])
+        if claim.get("policy_no"):
+            calls = [
+                {"function": {"name": "get_policy", "arguments": {"policy_no": claim["policy_no"]}}}
+            ]
+            return {"message": {"role": "assistant", "content": "", "tool_calls": calls}}
+    if behaviour == "prose":
+        return {"message": {"role": "assistant", "content": "It is covered."}}
+    answer = {
+        "claim_id": claim_id,
+        "coverage": "COVERED",
+        "cited_clause_ids": ["W-4.1"],
+        "next_steps": ["Approve"],
+        "risk_flags": [],
+    }
+    return {"message": {"role": "assistant", "content": json.dumps(answer)}}
+
+
+@pytest.fixture
+def fake_ollama():
+    state = {"behaviour": "good"}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):  # keep test output quiet
+            pass
+
+        def _send(self, body: dict) -> None:
+            data = json.dumps(body).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):  # noqa: N802
+            if self.path == "/api/version":
+                self._send({"version": "0.0-fake"})
+            else:
+                self._send({"models": [{"name": "fake:1b", "size": 2**30, "context_length": 8192}]})
+
+        def do_POST(self):  # noqa: N802
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if self.path == "/api/show":
+                self._send({"details": {"quantization_level": "Q4_K_M"}})
+                return
+            assert body["think"] is False and body["stream"] is False
+            assert body["options"]["temperature"] == 0
+            self._send({**_reply(body["messages"], state["behaviour"]), **TIMINGS})
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    state["url"] = f"http://127.0.0.1:{server.server_port}"
+    yield state
+    server.shutdown()
+
+
+OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 512}
+
+
+def test_case_with_correct_tool_use(fake_ollama) -> None:
+    case = {
+        "claim_id": "CLM-B1-01",
+        "expected_coverage": "COVERED",
+        "note": "x",
+        "required_tools": {"get_claim", "get_policy", "search_wording", "score_indicators"},
+    }
+    result = b1.run_case(fake_ollama["url"], "fake:1b", OPTIONS, case)
+    assert result["outcome"] == "ANSWERED"
+    assert result["steps"] == 3
+    assert [c["name"] for c in result["tool_calls"]] == [
+        "get_claim",
+        "score_indicators",
+        "search_wording",
+        "get_policy",
+    ]
+    assert all(c["valid"] for c in result["tool_calls"])
+    assert result["required_tools_called"] and result["final"]["valid"]
+    assert result["coverage_agrees"]
+
+
+def test_invalid_tool_and_prose_answer_are_counted(fake_ollama) -> None:
+    case = {
+        "claim_id": "CLM-B1-03",
+        "expected_coverage": "NOT_COVERED",
+        "note": "x",
+        "required_tools": {"get_claim"},
+    }
+    fake_ollama["behaviour"] = "bad_tool"
+    bad = b1.run_case(fake_ollama["url"], "fake:1b", OPTIONS, case)
+    assert bad["tool_calls"][0] == {
+        "name": "get_everything",
+        "arguments": {},
+        "valid": False,
+        "problem": "unknown tool 'get_everything'",
+    }
+    fake_ollama["behaviour"] = "prose"
+    prose = b1.run_case(fake_ollama["url"], "fake:1b", OPTIONS, case)
+    assert prose["final"]["valid"] is False and "not JSON" in prose["final"]["problem"]
+
+
+def test_unreachable_server_is_an_error_not_a_crash() -> None:
+    case = {
+        "claim_id": "CLM-B1-01",
+        "expected_coverage": "COVERED",
+        "note": "x",
+        "required_tools": {"get_claim"},
+    }
+    result = b1.run_case("http://127.0.0.1:9", "fake:1b", OPTIONS, case)
+    assert result["outcome"] == "ERROR" and result["steps"] == 0
+
+
+def test_full_run_writes_results_and_report(fake_ollama, tmp_path) -> None:
+    b1.main(
+        [
+            "--model",
+            "fake:1b",
+            "--machine",
+            "test machine, 1 GB",
+            "--ollama-url",
+            fake_ollama["url"],
+            "--out",
+            str(tmp_path),
+        ]
+    )
+    data = json.loads((tmp_path / "b1_fake_1b.json").read_text())
+    summary = data["summary"]
+    assert summary["valid_tool_call_pct"] == 100.0
+    assert summary["valid_json_pct"] == 100.0
+    assert summary["outcomes"]["ANSWERED"] == 10
+    assert summary["output_tokens_per_s"] == 40.0
+    assert data["ollama_version"] == "0.0-fake"
+    assert data["model_details"]["quantization_level"] == "Q4_K_M"
+    markdown = b1_report.render([data])
+    assert "### test machine, 1 GB" in markdown
+    assert "| fake:1b | Q4_K_M | 100.0% (39) | 100.0% |" in markdown
+    assert "meets 90/95" in markdown

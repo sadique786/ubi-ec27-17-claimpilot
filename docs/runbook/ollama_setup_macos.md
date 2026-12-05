@@ -1,0 +1,85 @@
+# Ollama on macOS (native)
+
+ClaimPilot's local model runs in Ollama on the Mac itself, not in Docker, so it can use the Apple GPU ([ADR-005](../adr/ADR-005-local-models.md)). The containers reach it at `http://host.docker.internal:11434`. Ollama is **not** needed for the M1 slice; it is needed for benchmark B1 now and for RAG and the agent from M5.
+
+## 1. Install a pinned version
+
+ClaimPilot is measured with **Ollama 0.40.21**. Download it from the official GitHub release and check the checksum before opening it:
+
+```bash
+cd ~/Downloads
+curl -fLO https://github.com/ollama/ollama/releases/download/v0.40.21/Ollama-darwin.zip
+echo "b5e12ce96e2d391271a1561d03a486b91691e96fd32d232c20d638fcdb509077  Ollama-darwin.zip" | shasum -a 256 -c
+```
+
+`Ollama-darwin.zip: OK` means the file is the published one. Unzip it, move **Ollama.app** to Applications, open it once and allow it to install the `ollama` command-line tool. Check:
+
+```bash
+ollama --version        # 0.40.21
+```
+
+The app can update itself. B1 records the Ollama version in every result, so an update is visible, but avoid updating in the middle of a benchmark.
+
+## 2. Settings
+
+Two settings keep memory predictable: one request at a time, and at most two models in memory (one chat model, one embedding model).
+
+```bash
+launchctl setenv OLLAMA_NUM_PARALLEL 1
+launchctl setenv OLLAMA_MAX_LOADED_MODELS 2
+```
+
+Quit Ollama from the menu bar and open it again so it reads them. `launchctl setenv` lasts until the next restart of the Mac; run the two lines again after a reboot.
+
+**Security: do not set `OLLAMA_HOST=0.0.0.0`.** Ollama has no authentication. By default it listens on 127.0.0.1 only, so nothing on your Wi-Fi can reach it, and Docker Desktop still forwards `host.docker.internal` to it.
+
+## 3. Pull the models
+
+```bash
+ollama pull qwen3:4b       # primary candidate, about 2.5 GB
+ollama pull qwen3:1.7b     # fallback, about 1.4 GB
+ollama pull llama3.2:3b    # lighter alternative, about 2 GB
+```
+
+Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5 GB). The embedding models (nomic-embed-text, all-minilm) are pulled in M5.
+
+## 4. Check it
+
+```bash
+curl -s http://127.0.0.1:11434/api/version
+# Only 127.0.0.1 is listening (not *:11434):
+lsof -nP -iTCP:11434 -sTCP:LISTEN
+# A container can reach it (stack running):
+docker compose -f infra/compose.yaml exec backend python -c \
+  "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:11434/api/version').read())"
+```
+
+## 5. Run benchmark B1
+
+From the repository root, with nothing else heavy running:
+
+```bash
+MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
+# one model only:
+MODELS="qwen3:4b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
+# with qwen3:8b as well:
+MODELS="qwen3:4b qwen3:1.7b llama3.2:3b qwen3:8b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
+```
+
+Each model runs the ten B1 claims (a few minutes per model) and is then unloaded so the next one is measured alone. Results go to `docs/evidence/b1/macbook-air-m4-16-gb/`: one JSON per model and `report.md`. These are **16 GB development measurements**; 8 GB evidence comes only from the 8 GB runner.
+
+To measure KV-cache quantisation, quit Ollama, then:
+```bash
+launchctl setenv OLLAMA_FLASH_ATTENTION 1
+launchctl setenv OLLAMA_KV_CACHE_TYPE q8_0
+```
+reopen Ollama, and run again with `NOTE="kv=q8_0"`. Undo with `launchctl unsetenv` for both.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `Ollama is not reachable` | Open the Ollama app; check step 4 |
+| Container cannot reach `host.docker.internal` | Docker Desktop must be running; on Linux, compose adds `host-gateway` for you |
+| Very slow first answer | The first call loads the model into memory; B1 records this as load time |
+| `ollama stop` unknown | The CLI is older than the app; reinstall the command-line tool from the app |
