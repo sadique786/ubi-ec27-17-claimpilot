@@ -10,7 +10,7 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | [ADR-002](ADR-002-application-stack.md) | React + Vite + TypeScript (beginner-level); FastAPI, Pydantic v2, sync SQLAlchemy 2, Alembic, psycopg 3, PyJWT, bcrypt; one uv project | Accepted | M1 |
 | [ADR-003](ADR-003-local-medallion.md) | Local medallion: Bronze CSV/JSON, Silver Parquet, Gold in PostgreSQL only | Accepted | M1 |
 | [ADR-004](ADR-004-pgvector.md) | pgvector in the same PostgreSQL, HNSW cosine index | Accepted | M1 |
-| ADR-005 | Native Ollama; qwen3:4b + nomic-embed-text first candidates | Provisional until B1 (M1) / B2 (M5) | M1 (B1 results), M5 |
+| [ADR-005](ADR-005-local-models.md) | Native Ollama; qwen3:4b + nomic-embed-text first candidates; selection by B1/B2 | Provisional until B1 (M1) / B2 (M5) | M1.8 (written), M5 |
 | ADR-006 | One LangGraph StateGraph, 4 tools as plain functions, 8 steps / 90 s | Proposed | M6 |
 | ADR-007 | Pure-Python core/ owns all rules; LLM never authoritative | Proposed | M2 |
 | ADR-008 | Preliminary route separated from approved disposition | Proposed | M2 |

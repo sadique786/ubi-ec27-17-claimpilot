@@ -32,7 +32,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 All data is synthetic, so no source URL, licence or download date applies. M1 uses a small hand-written sample in `data/sample/bronze/` with documented defects ([pipeline doc](docs/data-engineering/pipeline.md)); the seeded generator (5,000 policies, 10,000 FNOL) arrives in M2.
 
 ## 5. Prerequisites
-Docker with Docker Compose v2; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development; Node.js 22.22 or newer for local frontend development.
+Docker with Docker Compose v2; Ollama 0.40.21 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md); not needed for the M1 slice); uv for local Python development; Node.js 22.22 or newer for local frontend development.
 
 ## 6. Configuration
 Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). `./infra/make-env.sh` creates all four from the examples with random passwords that match across files and a random JWT secret; it never overwrites an existing file. (By hand: copy each example and replace every `change-me`, using the same role password in `.env.db` and in the service's `DATABASE_URL`.) **Never commit the real files.**
@@ -110,6 +110,8 @@ docker compose -f infra/compose.yaml down -v
 | Docker | `make-env.sh` with throwaway secrets, then `infra/smoke-test.sh`: all three images built and the M1 slice checked in real containers |
 
 The workflow token is read-only, no repository secrets are used, and third-party actions are pinned to commit SHAs.
+
+**Model benchmark B1** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b1.sh` on a machine with Ollama, and the manual **8 GB measurement** workflow on a real 8 GB runner. Results in [docs/evidence/b1/](docs/evidence/b1/README.md).
 
 ## 9. Deployment
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).

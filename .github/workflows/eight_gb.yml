@@ -1,0 +1,91 @@
+# Real 8 GB measurement (AC-07, D5): manual only, never on push.
+# A GitHub-hosted runner for a private repository is a real machine with about 8 GB RAM,
+# 2 CPUs and no GPU. This job starts the full compose stack, installs the pinned Ollama
+# release, runs benchmark B1 for each model while the stack is up, and records the
+# runner's capacity separately from ClaimPilot's measured peak.
+# CPU-only: latency here is CPU speed, not laptop speed.
+name: 8 GB measurement
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Models to benchmark (space-separated)
+        default: "qwen3:4b qwen3:1.7b llama3.2:3b"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eight-gb
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Stack + Ollama + B1 on an 8 GB runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      OLLAMA_VERSION: "0.40.21"
+      OLLAMA_SHA256: cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - name: Install Python dependencies
+        run: |
+          uv sync --frozen --no-dev
+          echo "MEASURE_DIR=$RUNNER_TEMP/measure" >>"$GITHUB_ENV"
+
+      - name: Start memory monitor (records runner capacity first)
+        run: ./infra/bench/system-monitor.sh start "$MEASURE_DIR"
+
+      - name: Start the ClaimPilot stack (and check it)
+        run: |
+          ./infra/make-env.sh
+          ./infra/smoke-test.sh
+
+      - name: Install Ollama (official release, checksum verified)
+        run: |
+          curl -sSfL -o ollama.tar.zst \
+            "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+          echo "${OLLAMA_SHA256}  ollama.tar.zst" | sha256sum --check
+          sudo tar -C /usr/local --zstd -xf ollama.tar.zst
+          ollama --version || true
+
+      - name: Start Ollama (localhost only)
+        run: |
+          nohup ollama serve >"$MEASURE_DIR/ollama.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 1; done
+
+      - name: Benchmark B1 with the stack running
+        env:
+          MODELS: ${{ inputs.models }}
+        run: |
+          MACHINE="GitHub runner ubuntu-24.04, $(awk '/MemTotal/ {printf "%.1f GB", $2/1048576}' /proc/meminfo), $(nproc) CPU, no GPU"
+          export MACHINE
+          ./infra/bench/run-b1.sh
+
+      - name: Stop monitor and summarise
+        if: always()
+        run: |
+          ./infra/bench/system-monitor.sh stop "$MEASURE_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat docs/evidence/b1/*/report.md >>"$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eight-gb-measurement
+          path: |
+            docs/evidence/b1/
+            ${{ runner.temp }}/measure/
+          retention-days: 30
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f infra/compose.yaml down -v
