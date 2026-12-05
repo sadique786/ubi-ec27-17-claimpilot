@@ -29,7 +29,14 @@ launchctl setenv OLLAMA_NUM_PARALLEL 1
 launchctl setenv OLLAMA_MAX_LOADED_MODELS 2
 ```
 
-Quit Ollama from the menu bar and open it again so it reads them. `launchctl setenv` lasts until the next restart of the Mac; run the two lines again after a reboot.
+These are the environment variables `OLLAMA_NUM_PARALLEL=1` and `OLLAMA_MAX_LOADED_MODELS=2`; `launchctl setenv NAME VALUE` is how macOS sets them for an app. Quit Ollama from the menu bar and open it again so it reads them, then confirm:
+
+```bash
+launchctl getenv OLLAMA_NUM_PARALLEL        # 1
+launchctl getenv OLLAMA_MAX_LOADED_MODELS   # 2
+```
+
+`launchctl setenv` lasts until the next restart of the Mac; run the two lines again after a reboot.
 
 **Security: do not set `OLLAMA_HOST=0.0.0.0`.** Ollama has no authentication. By default it listens on 127.0.0.1 only, so nothing on your Wi-Fi can reach it, and Docker Desktop still forwards `host.docker.internal` to it.
 
@@ -80,6 +87,10 @@ reopen Ollama, and run again with `NOTE="kv=q8_0"`. Undo with `launchctl unseten
 | Symptom | Fix |
 |---|---|
 | `Ollama is not reachable` | Open the Ollama app; check step 4 |
-| Container cannot reach `host.docker.internal` | Docker Desktop must be running; on Linux, compose adds `host-gateway` for you |
+| Container cannot reach `host.docker.internal` (Mac) | Docker Desktop must be running. Docker Desktop forwards `host.docker.internal` to the Mac's own 127.0.0.1, so Ollama does not need to listen on any other address |
 | Very slow first answer | The first call loads the model into memory; B1 records this as load time |
 | `ollama stop` unknown | The CLI is older than the app; reinstall the command-line tool from the app |
+
+## Linux hosts (8 GB runner, other Linux machines)
+
+On Linux, `host.docker.internal` (compose maps it to `host-gateway`) is the Docker bridge address, so a container **cannot** reach an Ollama that listens on 127.0.0.1 only. The M1.8 8 GB workflow is not affected: B1 runs on the host itself. Before a container must call Ollama on Linux (the full-stack 8 GB run in M7), Ollama will listen on the Docker bridge address instead (for example `OLLAMA_HOST=172.17.0.1:11434`), which containers and the host can reach but other machines cannot. That change will be designed and tested in M7; it is recorded in the implementation status.
