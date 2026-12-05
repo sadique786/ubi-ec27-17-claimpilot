@@ -26,8 +26,8 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login �
 |---|---|---|---|
 | M1.1 | Repository skeleton: folders, uv project, ruff/pytest/import-linter config, env examples, docs skeleton, ADR-001..004, traceability matrix | Tested | Local run 2026-12-05: ruff clean, 3/3 import contracts kept (and shown to break on deliberate violations), 22/22 pytest passed. Commit 3ad302e |
 | M1.2 | Database: init script (3 roles, pgvector), Alembic baseline 0001 (6 slice tables, grants, audit triggers), ADR-009, privilege tests | Tested (local) | 2026-12-05, Claude's workspace, PostgreSQL 16.15 + pgvector 0.6.0: 72/72 passed (22 unit + 50 db). Merged in PR #1. The migrate *container* is defined with compose in M1.6 |
-| M1.3 | Pipeline increment: hand-written sample, Bronze → Silver → publish (policies, vehicles, claims), CLI, run log | Tested (local) | 2026-12-05, Claude's workspace: 110/110 passed (49 unit + 61 db), incl. the 8 M1.3 acceptance criteria. See docs/data-engineering/pipeline.md |
-| M1.4 | Backend slice: settings, owner/superuser startup guard, JWT login, `GET /claims` | Planned | |
+| M1.3 | Pipeline increment: hand-written sample, Bronze → Silver → publish (policies, vehicles, claims), CLI, run log | Tested (local) | 2026-12-05, Claude's workspace: 110/110 passed (49 unit + 61 db), incl. the 8 M1.3 acceptance criteria. Merged in PR #2. See docs/data-engineering/pipeline.md |
+| M1.4 | Backend slice: settings, runtime-role guard, error schema + request ID, JWT login, `/auth/me`, `GET /claims`, `/health`, seed users | Tested (local) | 2026-12-05, Claude's workspace: 153/153 passed (all suites), incl. the 8 M1.4 acceptance criteria; server also started with uvicorn and called with curl. See docs/api/api_contracts.md |
 | M1.5 | Frontend slice: login and queue page | Planned | |
 | M1.6 | Dockerfiles + compose (db, migrate, backend, frontend, pipeline) | Planned | |
 | M1.7 | CI: ruff, ESLint, import-linter, pytest, gitleaks, migrations, Docker build | Planned | |
@@ -37,6 +37,7 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login �
 
 | Date | Decision | Approved by |
 |---|---|---|
+| 2026-12-05 | Error schema and request ID introduced in M1.4 (not M3) so the frontend is built against the final error shape; JSON logging stays in M3. | Sadique Ul Hussain |
 | 2026-12-05 | M1 uses a small hand-written sample (20 policies, 32 FNOL, documented defects); the seeded generator stays in M2. | Sadique Ul Hussain |
 | 2026-12-05 | Silver keeps an orphan's policy number as received; the published `claims.policy_no` is NULL (FK). | Sadique Ul Hussain |
 | 2026-12-05 | Exact duplicates: keep one, record the copies. Conflicting duplicates (same key, different content): reject all. | Sadique Ul Hussain |
