@@ -1,0 +1,66 @@
+# System overview
+
+> Source: approved blueprint revision 2.1 (approved by Sadique Ul Hussain on 5 Dec 2026). When design and code disagree, fix one of them in the same change.
+
+ClaimPilot runs as four containers: frontend, backend, a one-shot pipeline runner, and PostgreSQL with pgvector, plus a one-shot migrate job that applies Alembic migrations with the owner credentials and exits before the backend starts. Ollama runs natively on the host as a README prerequisite (revision 2.1), and the backend reaches it at OLLAMA_BASE_URL. The RAG chain and the agent live inside the backend process as Python modules from ai/, not as separate services, because they need the backend's auth, services and transactions and nothing gains from a network hop. [R]
+
+## Deployment view
+
+```mermaid
+flowchart LR
+    user([Handler / Team leader<br/>browser])
+    subgraph host[Developer machine]
+        ollama[Ollama, native<br/>chat + embedding models]
+        subgraph compose[docker compose]
+            fe[frontend<br/>React + Vite + TS, nginx]
+            be[backend<br/>FastAPI + ai/ + pipelines/ + core/]
+            mig[[migrate<br/>one-shot: Alembic + seed]]
+            pipe[[pipeline<br/>one-shot CLI]]
+            db[(db<br/>PostgreSQL 16 + pgvector)]
+        end
+        files[(data/<br/>Bronze CSV/JSON, Silver Parquet)]
+    end
+    user --> fe --> be
+    be -- claimpilot_app --> db
+    mig -- claimpilot_owner --> db
+    pipe -- claimpilot_pipeline --> db
+    pipe --> files
+    be -- OLLAMA_BASE_URL --> ollama
+    pipe -- embeddings --> ollama
+```
+
+`[[ ]]` marks one-shot containers: they run, finish and exit. `migrate` must finish successfully before `backend` and `pipeline` start.
+
+## Code dependency view (ER-D)
+
+```mermaid
+flowchart TD
+    backend --> core
+    backend --> pipelines
+    backend --> ai
+    pipelines --> core
+    ai -. "plain functions passed in at startup" .-> backend
+```
+
+Arrows mean "may import". `core` imports nothing from the project; `ai` imports nothing from the project and no database library. These rules are enforced by [`.importlinter`](../../.importlinter) and checked in CI.
+
+## Component responsibilities
+
+| Component | Owns | Must not | Talks to |
+|---|---|---|---|
+| Frontend (frontend/) | Screens, routing, login, form validation, role-aware navigation, charts, loading/empty/error states | Decide permissions (hiding a button is cosmetic; the server enforces) | Backend REST only; base URL from VITE_API_BASE_URL |
+| Backend API (backend/app/api) | Routers per domain, Pydantic schemas, auth dependencies, error schema, request ID, pagination | Hold business logic | Services |
+| Backend services (backend/app/services) | Online workflows: FNOL intake, queue queries, agent-run orchestration, recommendation lifecycle, approval transactions, audit writes, workload metrics | Call the LLM directly; reimplement rules or transforms | Repositories, core/, pipelines/, ai/ |
+| RecommendationService | Only writer of recommendations and of the workflow columns on claims; approval transaction with audit | Be reachable by the agent except through create_pending() | Repositories |
+| Database layer (backend/app/db + migrations) | SQLAlchemy models, repositories, Alembic (single DDL owner), DB roles | Be imported by ai/ or pipelines/ | PostgreSQL |
+| Pipeline runner (pipelines/ CLI) | Batch: generate, Bronze, Silver, Gold, DQ, run log, transactional Gold publish, corpus ingestion | Update workflow, recommendation or audit tables (no DB grant) | data/, PostgreSQL (pipeline role), Ollama embeddings, core/ |
+| pipelines/ library functions | process_fnol() and build_gold_rows(): the same transforms the batch uses | Know about HTTP or users | core/ |
+| core/ | Coverage decision with clause IDs, triage score and preliminary route, fraud indicators, registration and field validators, excess calculation | Any I/O, clock reads, DB, HTTP or LLM | Nothing |
+| RAG (ai/rag) | Query embedding, top-k retrieval, prompt, answer schema, citation verification, refusal | Write any table | retrieve function, Ollama |
+| Agent orchestrator (ai/agent) | LangGraph state, tool-selection loop, step limit, timeout, error handling, output validation, trace events | Hold a DB session, approve, execute actions | Tool and retrieve functions passed in by the backend |
+| Human approval workflow | Approval matrix, role check, row lock, disposition change, audit, all in one transaction | Accept calls from ai/ | RecommendationService |
+| Infrastructure (infra/, .github/) | Dockerfiles, compose, .env.example, CI, DB roles bootstrap, seed users | Contain secrets | All |
+
+## Composition root
+
+The backend is the only composition root. At startup it builds the agent's four tool functions (backend/app/agent_tools.py, wrapping read-only query functions) and the retrieve function, and passes them into ai/ as plain callables. There are no interface classes and no DI framework; tests pass fake functions instead. The agent's trace is LangGraph's event stream, which the backend saves to agent_runs and agent_steps.

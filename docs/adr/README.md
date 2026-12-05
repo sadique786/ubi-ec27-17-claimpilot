@@ -1,0 +1,21 @@
+# Architecture decision records
+
+Each ADR is the single authoritative statement of its decision (D2). README, runbook and deck link here instead of restating it.
+
+Status values: **Proposed** (agreed in the blueprint, file not written yet), **Accepted** (written, approved, in force), **Provisional** (waiting for a measurement), **Superseded**.
+
+| ADR | Decision | Status | Written in |
+|---|---|---|---|
+| [ADR-001](ADR-001-modular-monolith.md) | Modular monolith in 4 containers + one-shot migrate job; native Ollama | Accepted | M1 |
+| [ADR-002](ADR-002-application-stack.md) | React + Vite + TypeScript (beginner-level); FastAPI, Pydantic v2, sync SQLAlchemy 2, Alembic, psycopg 3, PyJWT, bcrypt; one uv project | Accepted | M1 |
+| [ADR-003](ADR-003-local-medallion.md) | Local medallion: Bronze CSV/JSON, Silver Parquet, Gold in PostgreSQL only | Accepted | M1 |
+| [ADR-004](ADR-004-pgvector.md) | pgvector in the same PostgreSQL, HNSW cosine index | Accepted | M1 |
+| ADR-005 | Native Ollama; qwen3:4b + nomic-embed-text first candidates | Provisional until B1 (M1) / B2 (M5) | M1 (B1 results), M5 |
+| ADR-006 | One LangGraph StateGraph, 4 tools as plain functions, 8 steps / 90 s | Proposed | M6 |
+| ADR-007 | Pure-Python core/ owns all rules; LLM never authoritative | Proposed | M2 |
+| ADR-008 | Preliminary route separated from approved disposition | Proposed | M2 |
+| ADR-009 | Three DB roles in one schema; column-level grants; isolated credentials | Proposed | M1 (database module) |
+| ADR-010 | Online FNOL calls pipelines.process_fnol in-process | Proposed | M2 |
+| ADR-011 | No protected attributes in scoring | Proposed | M2 |
+| ADR-012 | RAG grounding: clause chunks, similarity gate, citation verification | Proposed | M5 |
+| ADR-013 | Three separate evaluations: rules, RAG, agent | Proposed | M5 |

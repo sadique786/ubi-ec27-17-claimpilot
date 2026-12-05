@@ -1,0 +1,46 @@
+# ClaimPilot: one uv project (ADR-002, blueprint rev 2.1).
+# core, pipelines, ai and backend are separate import packages inside this one
+# project. Their allowed dependencies are enforced by import-linter (.importlinter).
+# Runtime dependencies are added by the milestone module that first needs them,
+# so every dependency in this file has a reason recorded in the commit that adds it.
+
+[project]
+name = "claimpilot"
+version = "0.1.0"
+description = "ClaimPilot: motor insurance claims intake and triage (UsefulBI UBI-EC27-17)"
+authors = [{ name = "Sadique Ul Hussain" }]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core", "pipelines", "ai", "backend"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import order, B: bugbear, UP: pyupgrade,
+# S: bandit security checks (relaxed for tests below).
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # plain assert is how pytest works
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"

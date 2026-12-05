@@ -1,0 +1,45 @@
+# Requirements traceability matrix
+
+> Source: approved blueprint revision 2.1 (approved by Sadique Ul Hussain on 5 Dec 2026). This file is the in-repo copy; when design and code disagree, fix one of them in the same change.
+
+Status values: **Planned → In progress → Implemented → Tested → Verified**. A status moves only when evidence exists (a test run, a CI log, an evidence file). Milestone-level progress lives in [implementation_status.md](../progress/implementation_status.md).
+
+| ID | What must be true | Owning component | How we verify it | Milestone | Status |
+|---|---|---|---|---|---|
+| FR-M01 | 5,000 policies, 10,000 FNOL, seeded, indicators injected | pipelines/generate | Row-count test; checksum test (AC-06) | M2 | Planned |
+| FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | Planned |
+| FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | Planned |
+| FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing | M3, M4 | Planned |
+| FR-M05 | RAG over student-written wording and manual | ai/rag + corpus/ | RAG evaluation (AC-12) | M5 | Planned |
+| FR-M06 | Agent gives coverage check + next steps | ai/agent + backend agent_tools.py | Fake-LLM graph tests; agent evaluation | M6 | Planned |
+| FR-M07 | Team-leader approval before any disposition or settlement | RecommendationService + approval matrix + Approval screen | 401/403/200 test per action; audit SQL test | M6 | Planned |
+| 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + DQ panel | Test per check; screenshot | M2, M4 | Planned |
+| AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M7 | Planned |
+| AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Planned |
+| AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
+| AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
+| AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | Planned |
+| AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Planned |
+| AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | Planned |
+| AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | Planned |
+| AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI | M3 onward | Planned |
+| AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test | M3 | Planned |
+| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 | Planned |
+| AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | Planned |
+| AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |
+| AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | In progress |
+| NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Planned |
+| NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | Planned |
+| NFR-3 | Env-based config; API URL from env | Settings classes; VITE_API_BASE_URL | Startup validation test | M1 | Planned |
+| NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | Planned |
+| NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
+| ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Planned |
+| ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | Planned |
+| ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
+| ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
+| ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Planned |
+| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 | Planned |
+| ER-G | Untrusted context, citation verification | ai/rag | Injection, invalid-citation, unsupported tests | M5 | Planned |
+| ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports | M5 to M7 | Planned |
+| FR-G01..G03 | Photo metadata, SLA per queue, repairer suggestion | Deferred | Only after all ACs are Verified | After M7 | Planned |
+| FR-S01, S02 | Fraud model; customer status page | Not planned | Only if time remains | Stretch | Planned |

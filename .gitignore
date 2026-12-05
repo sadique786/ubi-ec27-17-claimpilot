@@ -1,0 +1,32 @@
+# --- Secrets (AC-14): real env files never enter Git; only *.example files do ---
+.env
+.env.*
+!.env.example
+!.env.*.example
+!frontend/.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+
+# --- Data: generated layers stay local; only data/sample/ is committed ---
+data/*
+!data/sample/
+
+# --- Editors and OS ---
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,71 @@
+# ClaimPilot: Motor Insurance Claims Intake & Triage
+
+> UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
+
+> **Status: under construction (Milestone 1).** Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
+
+## 1. Overview
+ClaimPilot helps a motor insurer's claims team take in first notice of loss (FNOL) reports, triage them with deterministic rules, ask questions about the policy wording with cited answers, and get an AI triage recommendation that only a team leader can approve. All data is synthetic.
+
+## 2. Architecture
+Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [docs/architecture/system_overview.md](docs/architecture/system_overview.md).
+
+| Tier | Technology | Folder |
+|---|---|---|
+| Presentation | React + Vite + TypeScript | `frontend/` |
+| Application | FastAPI, PostgreSQL | `backend/` |
+| Data & AI | pandas + pyarrow, LLM via Ollama, pgvector, LangGraph | `pipelines/`, `core/`, `ai/` |
+| DevOps | Docker, Docker Compose, GitHub Actions | `infra/`, `.github/workflows/` |
+
+## 3. Features
+- [ ] FR-M01 – Seeded synthetic generator: 5,000 policies, 10,000 FNOL records, injected indicators
+- [ ] FR-M02 – Claims joined to policies with coverage-period checks
+- [ ] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
+- [ ] FR-M04 – Claims queue dashboard with filters
+- [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations
+- [ ] FR-M06 – Claims triage agent: coverage check and next steps
+- [ ] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
+
+## 4. Datasets
+All data is synthetic, produced by a seeded generator (*Planned*, M2), so no source URL, licence or download date applies. A small sample is committed under `data/sample/`.
+
+## 5. Prerequisites
+*Planned (M1).* Docker and Docker Compose; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development.
+
+## 6. Configuration
+Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). Copy each example and replace every `change-me`. **Never commit the real files.**
+
+| File | Used by | Database role |
+|---|---|---|
+| `.env.db.example` → `.env.db` | db container only (init script) | superuser + passwords for the three roles |
+| `.env.example` → `.env` | backend | `claimpilot_app` |
+| `.env.pipeline.example` → `.env.pipeline` | pipeline | `claimpilot_pipeline` |
+| `.env.migrate.example` → `.env.migrate` | migrate job | `claimpilot_owner` |
+
+## 7. Run locally
+*Planned (M1).* `docker compose up --build` from the repository root.
+
+## 8. Tests and CI
+Available now:
+```bash
+uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run lint-imports
+uv run pytest
+```
+CI (`.github/workflows/ci.yml`) is *Planned* in M1.
+
+## 9. Deployment
+*Planned.* Local Docker deployment, verified on a clean clone (AC-07).
+
+## 10. RAG evaluation results
+*Planned (M5).*
+
+## 11. Screenshots
+*Planned (M4 onward)* in `docs/evidence/screenshots/`.
+
+## 12. Acknowledgements and AI assistance
+Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). Details will be expanded before submission.
+
+## 13. Known limitations
+To be filled from measured results; see [implementation status](docs/progress/implementation_status.md).

@@ -1,0 +1,50 @@
+; Import contracts for ClaimPilot (ER-D). Checked in CI with `uv run lint-imports`.
+; A violation fails the build. Read each contract as "X must not import Y".
+
+[importlinter]
+root_packages =
+    core
+    pipelines
+    ai
+    backend
+include_external_packages = True
+
+[importlinter:contract:core-is-pure]
+name = core imports no project package and no I/O library (ADR-007)
+type = forbidden
+source_modules =
+    core
+forbidden_modules =
+    pipelines
+    ai
+    backend
+    sqlalchemy
+    psycopg
+    fastapi
+    httpx
+    pandas
+    pyarrow
+    langchain_core
+    langgraph
+
+[importlinter:contract:pipelines-only-core]
+name = pipelines may import core only (ER-A, ER-D)
+type = forbidden
+source_modules =
+    pipelines
+forbidden_modules =
+    ai
+    backend
+    fastapi
+
+[importlinter:contract:ai-no-db]
+name = ai imports no project package and no database library (ER-C)
+type = forbidden
+source_modules =
+    ai
+forbidden_modules =
+    core
+    pipelines
+    backend
+    sqlalchemy
+    psycopg
