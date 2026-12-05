@@ -91,6 +91,18 @@ def test_start_order(compose: dict) -> None:
     assert services["frontend"]["depends_on"]["backend"]["condition"] == "service_healthy"
 
 
+def test_each_image_is_built_by_one_service_only(compose: dict) -> None:
+    # Two services building the same tag in parallel can fail in BuildKit (seen in CI).
+    builders: dict[str, list[str]] = {}
+    for name, service in compose["services"].items():
+        if "build" in service:
+            builders.setdefault(service["image"], []).append(name)
+    assert all(len(names) == 1 for names in builders.values()), builders
+    backend = compose["services"]["backend"]
+    assert backend["image"] == compose["services"]["migrate"]["image"]
+    assert backend.get("pull_policy") == "never"
+
+
 def test_ports_bound_to_localhost_only(compose: dict) -> None:
     assert not compose["services"]["db"].get("ports"), "the database must not be published"
     for service in compose["services"].values():
