@@ -30,10 +30,10 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 All data is synthetic, so no source URL, licence or download date applies. M1 uses a small hand-written sample in `data/sample/bronze/` with documented defects ([pipeline doc](docs/data-engineering/pipeline.md)); the seeded generator (5,000 policies, 10,000 FNOL) arrives in M2.
 
 ## 5. Prerequisites
-*Planned (M1).* Docker and Docker Compose; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development; Node.js 22.22 or newer for local frontend development.
+Docker with Docker Compose v2; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development; Node.js 22.22 or newer for local frontend development.
 
 ## 6. Configuration
-Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). Copy each example and replace every `change-me`. **Never commit the real files.**
+Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). `./infra/make-env.sh` creates all four from the examples with random passwords that match across files and a random JWT secret; it never overwrites an existing file. (By hand: copy each example and replace every `change-me`, using the same role password in `.env.db` and in the service's `DATABASE_URL`.) **Never commit the real files.**
 
 | File | Used by | Database role |
 |---|---|---|
@@ -43,7 +43,14 @@ Each service has its own env file and its own database role ([ADR-009](docs/adr/
 | `.env.migrate.example` → `.env.migrate` | migrate job | `claimpilot_owner` |
 
 ## 7. Run locally
-*Planned (M1.6).* `docker compose up --build` from the repository root.
+From the repository root:
+```bash
+./infra/make-env.sh                                 # once
+docker compose -f infra/compose.yaml up --build
+# App: http://localhost:8080 (handler1 / teamlead1, passwords in .env.migrate)
+# API docs: http://localhost:8000/docs
+```
+Start-up order, everyday commands and troubleshooting: [docs/runbook/docker_compose.md](docs/runbook/docker_compose.md).
 
 Backend on its own (needs a migrated database; environment from `.env`):
 ```bash

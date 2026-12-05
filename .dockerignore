@@ -1,0 +1,21 @@
+# Build context for the Python images (backend/, pipelines/ Dockerfiles use the repo root).
+# Anything not needed to run the code stays out, above all every env file: no secret can
+# be baked into an image layer (AC-14).
+**/.env
+**/.env.*
+.git
+.github
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+frontend
+docs
+tests
+data
+infra
+*.md
+!README.md

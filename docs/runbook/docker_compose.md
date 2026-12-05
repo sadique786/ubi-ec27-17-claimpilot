@@ -1,0 +1,59 @@
+# Running ClaimPilot with Docker Compose (M1.6)
+
+## First run
+
+```bash
+./infra/make-env.sh                                  # once: the four env files, random secrets
+docker compose -f infra/compose.yaml up --build
+```
+
+Open http://localhost:8080 and sign in as `handler1` or `teamlead1`; their passwords are the `SEED_*_PASSWORD` values in `.env.migrate`. API docs: http://localhost:8000/docs.
+
+Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ollama setup](ollama_setup_macos.md), M1.8) and the containers reach it at `host.docker.internal:11434`.
+
+## What starts, in order
+
+| Service | Kind | Env file (database role) | Notes |
+|---|---|---|---|
+| db | long-running | `.env.db` (superuser) | pgvector/pgvector 0.8.7 on PostgreSQL 16. `infra/postgres/init/01-roles.sh` runs on the first start with an empty volume. No host port |
+| migrate | one-shot | `.env.migrate` (`claimpilot_owner`) | `alembic upgrade head`, then the idempotent seed users; exits 0 |
+| pipeline | one-shot | `.env.pipeline` (`claimpilot_pipeline`) | Sample through Bronze, Silver and PostgreSQL; run date = today (UTC); exits 0 |
+| backend | long-running | `.env` (`claimpilot_app`) | FastAPI on 127.0.0.1:8000; refuses to start as owner or superuser |
+| frontend | long-running | none | nginx on 127.0.0.1:8080 serving the React build; forwards `/api` to the backend |
+
+`backend` and `pipeline` wait until `migrate` has **finished successfully**, not only until the database is up: the tables and grants they need exist only after the migration.
+
+## Everyday commands
+
+```bash
+docker compose -f infra/compose.yaml ps                      # status and health
+docker compose -f infra/compose.yaml logs -f backend         # follow one service
+docker compose -f infra/compose.yaml run --rm pipeline       # run the pipeline again (idempotent)
+docker compose -f infra/compose.yaml down                    # stop, keep data
+docker compose -f infra/compose.yaml down -v                 # stop and DELETE the database and pipeline volumes
+```
+
+Pipeline output (Bronze copies, Silver Parquet) lives in the `pipeline-data` volume. The committed sample in `data/sample/` is mounted read-only. To look at the output:
+```bash
+docker compose -f infra/compose.yaml run --rm --entrypoint sh pipeline -c "find /data -name '*.parquet'"
+```
+
+## Changing passwords
+
+The db container applies role passwords only when its volume is empty. Either start again (`down -v`, delete the four env files, run `make-env.sh`), or keep the data: edit the passwords in `.env.db` and in the matching service file, then re-run the idempotent init script:
+```bash
+docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01-roles.sh
+```
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| `env file ... not found` | Run `./infra/make-env.sh` first |
+| migrate fails with `password authentication failed` | The env files were regenerated but the old `pgdata` volume kept the old passwords: `down -v` and start again |
+| backend exits with `UnsafeDatabaseRole` | `.env` points at the owner or a superuser; it must use `claimpilot_app` |
+| Port 8000 or 8080 already in use | Stop the other program, or change the left-hand port in `infra/compose.yaml` |
+
+## Verification status
+
+See [implementation status](../progress/implementation_status.md): the compose file and container commands are checked in Claude's workspace, which has no Docker daemon. The first real `up --build` runs on Sadique's Mac and in CI (M1.7).
