@@ -30,7 +30,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 All data is synthetic, so no source URL, licence or download date applies. M1 uses a small hand-written sample in `data/sample/bronze/` with documented defects ([pipeline doc](docs/data-engineering/pipeline.md)); the seeded generator (5,000 policies, 10,000 FNOL) arrives in M2.
 
 ## 5. Prerequisites
-*Planned (M1).* Docker and Docker Compose; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development.
+*Planned (M1).* Docker and Docker Compose; Ollama installed natively (see `docs/runbook/ollama_setup_macos.md`, written in M1); uv for local Python development; Node.js 22.22 or newer for local frontend development.
 
 ## 6. Configuration
 Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). Copy each example and replace every `change-me`. **Never commit the real files.**
@@ -52,6 +52,13 @@ uv run uvicorn backend.app.main:create_app --factory --port 8000
 # API docs: http://localhost:8000/docs
 ```
 
+Frontend on its own (backend running on port 8000; the dev server forwards `/api` to it):
+```bash
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173
+```
+
 Pipeline on its own (needs a migrated database and the pipeline role's `DATABASE_URL` and `DATA_DIR`):
 ```bash
 uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
@@ -64,6 +71,12 @@ uv sync
 uv run ruff check . && uv run ruff format --check .
 uv run lint-imports
 uv run pytest
+```
+Frontend checks:
+```bash
+cd frontend
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 Database tests (`tests/db/`, marker `db`) need a **disposable** PostgreSQL 16 + pgvector server and `psql`. They are skipped when `CLAIMPILOT_TEST_ADMIN_URL` is not set:
 ```bash

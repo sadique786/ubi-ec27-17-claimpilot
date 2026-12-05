@@ -1,0 +1,96 @@
+// The one place that talks HTTP to the backend.
+import type { ClaimPage, ClaimStatus, ErrorBody, LossType, Me, Token } from "./types";
+
+// VITE_API_BASE_URL is the backend's origin (e.g. http://localhost:8000). Left empty, the
+// app calls its own origin and the Vite dev server (or nginx in Docker) forwards /api to
+// the backend. Vite copies the value into the built files, so it must never be a secret.
+export const API_BASE = `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1`;
+
+// Thrown for every failed request, so pages only handle one error type.
+export class ApiError extends Error {
+  status: number; // HTTP status, or 0 when the server could not be reached
+  code: string;
+  requestId: string | null;
+
+  constructor(status: number, code: string, message: string, requestId: string | null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.requestId = requestId;
+  }
+}
+
+export function isUnauthenticated(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
+interface RequestOptions {
+  token?: string;
+  method?: "GET" | "POST";
+  body?: URLSearchParams;
+}
+
+export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(API_BASE + path, {
+      method: options.method ?? "GET",
+      headers,
+      body: options.body,
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Please try again.", null);
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  return (await response.json()) as T;
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const requestId = response.headers.get("X-Request-ID");
+  try {
+    const body = (await response.json()) as ErrorBody;
+    return new ApiError(response.status, body.error.code, body.error.message, requestId);
+  } catch {
+    // Not our JSON error shape (for example a proxy error page): show a generic message.
+    return new ApiError(response.status, "UNKNOWN_ERROR", "Request failed. Please try again.", requestId);
+  }
+}
+
+// ---- Endpoints ----
+
+export function requestToken(username: string, password: string): Promise<Token> {
+  // OAuth2 password flow: the token endpoint takes form fields, not JSON.
+  const body = new URLSearchParams({ username, password });
+  return apiFetch<Token>("/auth/token", { method: "POST", body });
+}
+
+export function fetchMe(token: string): Promise<Me> {
+  return apiFetch<Me>("/auth/me", { token });
+}
+
+export interface ClaimFilters {
+  status: ClaimStatus | null;
+  lossType: LossType | null;
+  page: number;
+  size: number;
+}
+
+export function fetchClaims(token: string, filters: ClaimFilters): Promise<ClaimPage> {
+  const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size) });
+  if (filters.status) {
+    query.set("status", filters.status);
+  }
+  if (filters.lossType) {
+    query.set("loss_type", filters.lossType);
+  }
+  return apiFetch<ClaimPage>(`/claims?${query.toString()}`, { token });
+}

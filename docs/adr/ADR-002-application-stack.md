@@ -29,3 +29,11 @@ The assignment fixes React (Vite) or Angular for the SPA, FastAPI with Pydantic 
 - Synchronous DB access is slightly less scalable, which is irrelevant at this volume.
 - Charts are hand-drawn SVG; the assignment names chart libraries only as examples (blueprint final consistency review, 6.1).
 - Runtime dependencies are added by the milestone module that first needs them, so every dependency has a recorded reason.
+
+## Amendment 1 (2026-12-05, M1.5)
+
+Approved by Sadique Ul Hussain on the M1.5 design card.
+
+- **React 19 instead of React 18.** React 19 is the current supported line, and the current React Router (8.x) requires it. Staying on React 18 would have meant starting a new project on the older React Router 7 line. Nothing else in this ADR changes.
+- **TypeScript 6.0, not 7.** TypeScript 7 is released, but typescript-eslint (8.74) supports TypeScript only below 6.1.
+- Exact versions are pinned in `frontend/package.json` and locked in `frontend/package-lock.json` (npm). React Router 8 needs Node.js 22.22 or newer.
