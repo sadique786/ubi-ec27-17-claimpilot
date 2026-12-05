@@ -23,6 +23,10 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 
 `backend` and `pipeline` wait until `migrate` has **finished successfully**, not only until the database is up: the tables and grants they need exist only after the migration.
 
+## Smoke test
+
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 26 claims, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+
 ## Everyday commands
 
 ```bash
@@ -56,4 +60,4 @@ docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01
 
 ## Verification status
 
-See [implementation status](../progress/implementation_status.md): the compose file and container commands are checked in Claude's workspace, which has no Docker daemon. The first real `up --build` runs on Sadique's Mac and in CI (M1.7).
+See [implementation status](../progress/implementation_status.md): the compose file and container commands are checked in Claude's workspace, which has no Docker daemon. The first real `up --build` runs in CI (M1.7, docker job) and on Sadique's Mac.
