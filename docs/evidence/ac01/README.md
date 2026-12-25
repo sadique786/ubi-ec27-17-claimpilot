@@ -12,4 +12,6 @@ Run 1 is the first and only comparison. The order was:
 
 **What the score does not show.** The policy wording and the rules have the same author, and the wording states the order of its decision steps (PW-N.7). The score shows that the rules follow this wording on 30 cases. It says nothing about real policies.
 
-**Open:** how the labels were written, and whether any tool helped to check or correct them, is still to be recorded here by Sadique. Until then, do not describe the labels as independent.
+**How the labels were written** (stated by Sadique, 26 December 2026). Sadique wrote all 30 labels from the policy wording, read and checked each one by hand, and made every decision. An AI tool gave a little help with understanding and analysing the clauses. The [labelling guide](../../testing/coverage_labelling_guide.md) had planned for no AI help, so this differs from the plan.
+
+**What is independent.** The labels are independent of the rules: the rules were not published until the labels were committed, so they could not influence an answer.
