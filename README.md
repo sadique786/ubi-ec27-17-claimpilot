@@ -20,8 +20,8 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 | DevOps | Docker, Docker Compose, GitHub Actions | `infra/`, `.github/workflows/` |
 
 ## 3. Features
-- [ ] FR-M01 – Seeded synthetic generator: 5,000 policies, 10,000 FNOL records, injected indicators
-- [ ] FR-M02 – Claims joined to policies with coverage-period checks
+- [x] FR-M01 – Seeded synthetic generator: 5,000 policies, 10,000 FNOL records, injected indicators
+- [x] FR-M02 – Claims joined to policies with coverage-period checks
 - [ ] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
 - [ ] FR-M04 – Claims queue dashboard with filters
 - [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations
@@ -32,7 +32,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 All data is synthetic, so no source URL, licence or download date applies. The seeded generator (version 1.0.0, seed 42) writes 5,000 policies and 10,000 FNOL records with documented, injected defects: `uv run python -m pipelines generate --out data/generated` ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). A 50-policy, 100-claim sample is committed in `data/sample/bronze/`.
 
 ## 5. Prerequisites
-Docker with Docker Compose v2; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md); not needed for the M1 slice); uv for local Python development; Node.js 22.22 or newer for local frontend development.
+Docker with Docker Compose v2; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md); not needed before M5); uv for local Python development; Node.js 22.22 or newer for local frontend development.
 
 ## 6. Configuration
 Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). `./infra/make-env.sh` creates all four from the examples with random passwords that match across files and a random JWT secret; it never overwrites an existing file. (By hand: copy each example and replace every `change-me`, using the same role password in `.env.db` and in the service's `DATABASE_URL`.) **Never commit the real files.**
@@ -109,7 +109,7 @@ docker compose -f infra/compose.yaml down -v
 | Python | `uv lock --check`, ruff lint + format, import contracts, all pytest suites against a pgvector service container (DB tests may not skip), backend coverage at least 60% (AC-09) |
 | Frontend | ESLint, `tsc`, Vitest, production build |
 | Secret scan | gitleaks 8.30.1 (checksum-verified release binary) over the full Git history (AC-14) |
-| Docker | `make-env.sh` with throwaway secrets, then `infra/smoke-test.sh`: all three images built and the M1 slice checked in real containers |
+| Docker | `make-env.sh` with throwaway secrets, then `infra/smoke-test.sh`: all three images built and the stack checked in real containers |
 
 The workflow token is read-only, no repository secrets are used, and third-party actions are pinned to commit SHAs.
 

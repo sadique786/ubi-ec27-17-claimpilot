@@ -47,6 +47,28 @@ def test_known_claim_carries_policy_cover_type(client, handler_headers) -> None:
     assert claim["status"] == "NEW"
 
 
+def test_status_change_shows_at_once_without_touching_gold(
+    client, handler_headers, prepared_db
+) -> None:
+    def set_status(status: str) -> None:
+        with prepared_db.connect("claimpilot_app") as app:
+            app.execute(
+                "UPDATE claims SET status = %s WHERE claim_id = 'CLM-S-0002'",
+                (status,),
+            )
+
+    def shown_status() -> str:
+        items = _all_claims(client, handler_headers)
+        return next(item["status"] for item in items if item["claim_id"] == "CLM-S-0002")
+
+    assert shown_status() == "NEW"
+    set_status("UNDER_TRIAGE")
+    try:
+        assert shown_status() == "UNDER_TRIAGE"
+    finally:
+        set_status("NEW")
+
+
 def test_filter_by_loss_type(client, handler_headers, prepared_db) -> None:
     items = _all_claims(client, handler_headers, loss_type="theft")
     assert items and {item["loss_type"] for item in items} == {"theft"}

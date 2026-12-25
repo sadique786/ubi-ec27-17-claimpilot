@@ -15,9 +15,9 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 ### GET /api/v1/claims
 
-Query: `status` (NEW, UNDER_TRIAGE, AWAITING_APPROVAL, DISPOSITIONED, INFO_REQUESTED), `loss_type` (collision, theft, fire, windscreen, vandalism, flood, third_party_injury), `page` (1 to 100000, default 1), `size` (1 to 100, default 25). Filters `route`, `cover_type` and `q` arrive with Gold (M2/M3).
+Query: `status` (NEW, UNDER_TRIAGE, AWAITING_APPROVAL, DISPOSITIONED, INFO_REQUESTED), `loss_type` (collision, theft, fire, windscreen, vandalism, flood, third_party_injury), `page` (1 to 100000, default 1), `size` (1 to 100, default 25). Filters `route`, `cover_type` and `q` arrive in M3.
 
-Until Gold exists (M2), the query is `claims LEFT JOIN policies`; orphan claims have `policy_no` and `cover_type` null.
+The query is `claims_triage_view JOIN claims`: facts come from Gold, `status` and `disposition` from the live workflow columns, so a decision shows at once. Claims with an unknown policy have `policy_no` and `cover_type` null. A claim appears once it has a Gold row, so an empty database shows an empty queue until the pipeline has run.
 
 ```json
 {

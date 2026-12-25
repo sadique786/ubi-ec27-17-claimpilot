@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generate throwaway env files
         run: ./infra/make-env.sh
-      - name: Build, start and check the M1 slice
+      - name: Build, start and check the stack
         run: ./infra/smoke-test.sh
       - name: Container logs (on failure)
         if: failure()

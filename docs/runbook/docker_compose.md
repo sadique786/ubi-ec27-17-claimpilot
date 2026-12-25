@@ -19,7 +19,7 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 |---|---|---|---|
 | db | long-running | `.env.db` (superuser) | pgvector/pgvector 0.8.7 on PostgreSQL 16. `infra/postgres/init/01-roles.sh` runs on the first start with an empty volume. No host port |
 | migrate | one-shot | `.env.migrate` (`claimpilot_owner`) | `alembic upgrade head`, then the idempotent seed users; exits 0 |
-| pipeline | one-shot | `.env.pipeline` (`claimpilot_pipeline`) | Sample through Bronze, Silver and PostgreSQL; run date = today (UTC); exits 0 |
+| pipeline | one-shot | `.env.pipeline` (`claimpilot_pipeline`) | Generates the full data set (5,000 policies, 10,000 claims), then runs Bronze, Silver and Gold; run date = today (UTC); exits 0 |
 | backend | long-running | `.env` (`claimpilot_app`) | FastAPI on 127.0.0.1:8000; refuses to start as owner or superuser |
 | frontend | long-running | none | nginx on 127.0.0.1:8080 serving the React build; forwards `/api` to the backend |
 
@@ -27,7 +27,7 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 
 ## Smoke test
 
-`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 100 claims, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
 
 ## Everyday commands
 
@@ -39,7 +39,7 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 | `docker compose -f infra/compose.yaml down` | Stop, keep the data |
 | `docker compose -f infra/compose.yaml down -v` | Stop and **delete** the database and pipeline volumes |
 
-Pipeline output (Bronze copies, Silver Parquet) lives in the `pipeline-data` volume. The committed sample in `data/sample/` is mounted read-only. To look at the output:
+The generated input, Bronze copies and Silver Parquet live in the `pipeline-data` volume. To look at the output:
 ```bash
 docker compose -f infra/compose.yaml run --rm --entrypoint sh pipeline -c "find /data -name '*.parquet'"
 ```
@@ -58,6 +58,7 @@ docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01
 | `env file ... not found` | Run `./infra/make-env.sh` first |
 | migrate fails with `password authentication failed` | The env files were regenerated but the old `pgdata` volume kept the old passwords: `down -v` and start again |
 | backend exits with `UnsafeDatabaseRole` | `.env` points at the owner or a superuser; it must use `claimpilot_app` |
+| The queue shows more than 10,000 claims, or the pipeline log reports `claims_changed_and_ignored` | The volume still holds the older sample claims. The pipeline never changes stored claims, so start clean once: `down -v`, then `up --build` |
 | Port 8000 or 8080 already in use | Stop the other program, or change the left-hand port in `infra/compose.yaml` |
 
 ## Verification status

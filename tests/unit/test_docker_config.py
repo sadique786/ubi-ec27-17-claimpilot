@@ -33,7 +33,7 @@ def compose(tmp_path_factory: pytest.TempPathFactory) -> dict:
     shutil.copy(ROOT / "infra" / "compose.yaml", work / "infra" / "compose.yaml")
     for target, example in ENV_FILES.items():
         shutil.copy(ROOT / example, work / target)
-    for folder in ("frontend", "data/sample", "infra/postgres/init"):
+    for folder in ("frontend", "infra/postgres/init"):
         (work / folder).mkdir(parents=True, exist_ok=True)
     result = subprocess.run(  # noqa: S603 - fixed arguments, no user input
         ["docker", "compose", "-f", str(work / "infra" / "compose.yaml"), "config"]  # noqa: S607

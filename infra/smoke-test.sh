@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Smoke test for the Docker Compose stack: builds and starts it, then checks the M1
-# slice end to end through nginx, the way a browser would use it.
+# Smoke test for the Docker Compose stack: builds and starts it, then checks it
+# end to end through nginx, the way a browser would use it.
 #
 #   ./infra/make-env.sh        # once, if the env files do not exist yet
 #   ./infra/smoke-test.sh
@@ -62,7 +62,7 @@ token="$(curl -fsS --data-urlencode username=handler1 --data-urlencode "password
 [[ -n "$token" ]] || fail "login returned no token"
 total="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?size=100" \
     | json_field total)"
-[[ "$total" == "100" ]] || fail "expected 100 sample claims, got $total"
+[[ "$total" == "10000" ]] || fail "expected 10000 claims in the queue, got $total"
 
 step "Wrong password gives the generic 401"
 code="$(curl -s -o /dev/null -w '%{http_code}' --data-urlencode username=handler1 \

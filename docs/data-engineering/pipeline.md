@@ -46,6 +46,16 @@ Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED 
 
 `fnol.process_fnol` gives one online claim the same result as the batch (ADR-010). The API endpoint arrives in M3.
 
+Routes in the full data set (seed 42, rules 1.0.0):
+
+| Route | Claims | Share |
+|---|---|---|
+| FAST_TRACK | 3,481 | 34.8% |
+| STANDARD | 3,533 | 35.3% |
+| COMPLEX | 2,986 | 29.9% |
+
+The shares follow from the generator's mix and the point values; they are not a claim about real insurers.
+
 ## Quality checks (assignment 6.4)
 
 Every run saves seven rows in `dq_results`: how many records were checked, how many failed, and the first 20 failing IDs.
@@ -97,7 +107,7 @@ A small data set gets at least one claim per condition. Registrations use UK yea
 
 ## Committed sample (`data/sample/bronze/`)
 
-Generator output with `--policies 50 --claims 100`; a test checks that it still matches. All 100 claims reach PostgreSQL, one of them without a policy. Docker Compose loads this sample until M2.6 switches it to the full data set.
+Generator output with `--policies 50 --claims 100`; a test checks that it still matches. All 100 claims reach PostgreSQL, one of them without a policy. It is for quick local runs and tests; Docker Compose generates and loads the full data set.
 
 ## Hand-written sample (`tests/fixtures/handwritten_sample/`)
 
