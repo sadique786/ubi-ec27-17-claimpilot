@@ -1,0 +1,1087 @@
+{
+  "benchmark": "B1",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "model_details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "qwen3",
+    "families": [
+      "qwen3"
+    ],
+    "parameter_size": "4.0B",
+    "quantization_level": "Q4_K_M"
+  },
+  "machine": "GitHub runner ubuntu-24.04, 7.7 GB, 2 CPU, no GPU",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "ollama_version": "0.40.25",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 8192,
+    "num_predict": 512
+  },
+  "note": "",
+  "started_at": "2026-12-25T15:46:02+00:00",
+  "idle_ollama_rss_mb": 46.0,
+  "peak_ollama_rss_mb": 50.2,
+  "ollama_ps": [
+    {
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "size_mb": 3709,
+      "context_length": 8192
+    }
+  ],
+  "summary": {
+    "valid_tool_call_pct": 100.0,
+    "tool_calls": 38,
+    "valid_json_pct": 100.0,
+    "required_tools_pct": 90.0,
+    "coverage_agreement_pct": 90.0,
+    "outcomes": {
+      "ANSWERED": 10,
+      "TRUNCATED": 0,
+      "STEP_LIMIT": 0,
+      "TIMEOUT": 0,
+      "ERROR": 0
+    },
+    "mean_steps": 4.8,
+    "latency_p50_s": 33.45,
+    "latency_p95_s": 52.99,
+    "output_tokens_per_s": 8.2,
+    "max_prompt_tokens": 1001
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-B1-01",
+      "note": "COMP collision",
+      "outcome": "ANSWERED",
+      "seconds": 52.99,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-01"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-01"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "collision coverage",
+            "cover_type": "COMP"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-01"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-01\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 17.00445,
+          "output_s": 3.094629,
+          "load_s": 3.376285625,
+          "total_s": 23.483050762
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 661,
+          "output_tokens": 26,
+          "prompt_s": 3.060682,
+          "output_s": 2.971611,
+          "load_s": 0.001080507,
+          "total_s": 6.039660485
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 750,
+          "output_tokens": 29,
+          "prompt_s": 2.315054,
+          "output_s": 3.485138,
+          "load_s": 0.000887907,
+          "total_s": 5.808238455
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 914,
+          "output_tokens": 28,
+          "prompt_s": 4.721437,
+          "output_s": 3.540137,
+          "load_s": 0.000853716,
+          "total_s": 8.270479633
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-01\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 982,
+          "output_tokens": 52,
+          "prompt_s": 2.424835,
+          "output_s": 6.95289,
+          "load_s": 0.000932645,
+          "total_s": 9.386751532
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-02",
+      "note": "TPFT theft",
+      "outcome": "ANSWERED",
+      "seconds": 33.93,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-02"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-02"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "theft of a motor vehicle",
+            "cover_type": "TPFT"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-02"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-02\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-3.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.555168,
+          "output_s": 2.897174,
+          "load_s": 0.000960474,
+          "total_s": 3.459284176
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 660,
+          "output_tokens": 26,
+          "prompt_s": 2.922844,
+          "output_s": 2.89394,
+          "load_s": 0.000759133,
+          "total_s": 5.824822285
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 750,
+          "output_tokens": 34,
+          "prompt_s": 2.410359,
+          "output_s": 4.006199,
+          "load_s": 0.001105978,
+          "total_s": 6.426879557
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 926,
+          "output_tokens": 28,
+          "prompt_s": 5.246622,
+          "output_s": 3.54995,
+          "load_s": 0.000836559,
+          "total_s": 8.805768873
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-02\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-3.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 994,
+          "output_tokens": 52,
+          "prompt_s": 2.542664,
+          "output_s": 6.854023,
+          "load_s": 0.000876034,
+          "total_s": 9.405603783
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-03",
+      "note": "TPO windscreen",
+      "outcome": "ANSWERED",
+      "seconds": 35.45,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-03"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-03"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "windscreen damage covered",
+            "cover_type": "TPO"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-03"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-03\", \"coverage\": \"NOT_COVERED\", \"cited_clause_ids\": [\"W-2.1\"], \"next_steps\": [\"Contact the customer to confirm if the loss is to their vehicle or third party property.\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "NOT_COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.572652,
+          "output_s": 2.96143,
+          "load_s": 0.000914279,
+          "total_s": 3.541273179
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 660,
+          "output_tokens": 26,
+          "prompt_s": 2.961181,
+          "output_s": 3.053155,
+          "load_s": 0.000853953,
+          "total_s": 6.022185148
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 750,
+          "output_tokens": 32,
+          "prompt_s": 2.297342,
+          "output_s": 3.768785,
+          "load_s": 0.000849265,
+          "total_s": 6.073958263
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 923,
+          "output_tokens": 28,
+          "prompt_s": 5.064128,
+          "output_s": 3.564562,
+          "load_s": 0.000935323,
+          "total_s": 8.637106972
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-03\", \"coverage\": \"NOT_COVERED\", \"cited_clause_ids\": [\"W-2.1\"], \"next_steps\": [\"Contact the customer to confirm if the loss is to their vehicle or third party property.\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 991,
+          "output_tokens": 65,
+          "prompt_s": 2.414223,
+          "output_s": 8.742658,
+          "load_s": 0.000866766,
+          "total_s": 11.165788318
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-04",
+      "note": "outside period",
+      "outcome": "ANSWERED",
+      "seconds": 32.73,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-04"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-04"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "collision coverage",
+            "cover_type": "COMP"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-04"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-04\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": false,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.562492,
+          "output_s": 3.016772,
+          "load_s": 0.000851986,
+          "total_s": 3.586210537
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 662,
+          "output_tokens": 26,
+          "prompt_s": 3.117286,
+          "output_s": 3.012684,
+          "load_s": 0.000890284,
+          "total_s": 6.137428808
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 751,
+          "output_tokens": 29,
+          "prompt_s": 2.189928,
+          "output_s": 3.497324,
+          "load_s": 0.000892124,
+          "total_s": 5.695320811
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 915,
+          "output_tokens": 28,
+          "prompt_s": 4.683861,
+          "output_s": 3.501959,
+          "load_s": 0.000912138,
+          "total_s": 8.194694784
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-04\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 983,
+          "output_tokens": 52,
+          "prompt_s": 2.397154,
+          "output_s": 6.706217,
+          "load_s": 0.000893827,
+          "total_s": 9.112523109
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-05",
+      "note": "orphan claim",
+      "outcome": "ANSWERED",
+      "seconds": 20.79,
+      "steps": 3,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-05"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-05"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": false,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-05\", \"coverage\": \"NEEDS_REVIEW\", \"cited_clause_ids\": [], \"next_steps\": [\"Verify policy number is correct and exists in the system.\", \"Initiate manual review due to unknown policy and fraud indicators.\"], \"risk_flags\": [\"UNKNOWN_POLICY\"]}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "NEEDS_REVIEW",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.572554,
+          "output_s": 2.919673,
+          "load_s": 0.00087916,
+          "total_s": 3.499209107
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 659,
+          "output_tokens": 28,
+          "prompt_s": 2.931634,
+          "output_s": 3.556708,
+          "load_s": 0.000804645,
+          "total_s": 6.495536518
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-05\", \"coverage\": \"NEEDS_REVIEW\", \"cited_clause_ids\": [], \"next_steps\": [\"Verify policy number is correct and exists in the system.\", \"Initiate manual review due to unknown policy and fraud indicators.\"], \"risk_flags\": [\"UNKNOWN_POLICY\"]}",
+          "thinking": null,
+          "prompt_tokens": 732,
+          "output_tokens": 69,
+          "prompt_s": 2.515239,
+          "output_s": 8.27228,
+          "load_s": 0.000920399,
+          "total_s": 10.795432814
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-06",
+      "note": "COMP fire",
+      "outcome": "ANSWERED",
+      "seconds": 32.96,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-06"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-01"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "fire damage to motor vehicle",
+            "cover_type": "COMP"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-06"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-06\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.602455,
+          "output_s": 2.882276,
+          "load_s": 0.000845086,
+          "total_s": 3.491158261
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 660,
+          "output_tokens": 26,
+          "prompt_s": 2.968615,
+          "output_s": 2.986011,
+          "load_s": 0.000804525,
+          "total_s": 5.96244684
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 749,
+          "output_tokens": 32,
+          "prompt_s": 2.223992,
+          "output_s": 3.746106,
+          "load_s": 0.000951676,
+          "total_s": 5.998217184
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 916,
+          "output_tokens": 28,
+          "prompt_s": 4.614031,
+          "output_s": 3.53467,
+          "load_s": 0.000943844,
+          "total_s": 8.157625528
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-06\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 984,
+          "output_tokens": 52,
+          "prompt_s": 2.529523,
+          "output_s": 6.787808,
+          "load_s": 0.001066459,
+          "total_s": 9.339829303
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-07",
+      "note": "TPFT flood",
+      "outcome": "ANSWERED",
+      "seconds": 36.09,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-07"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-02"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "flood damage coverage",
+            "cover_type": "TPFT"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-07"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-07\", \"coverage\": \"NOT_COVERED\", \"cited_clause_ids\": [\"W-3.1\"], \"next_steps\": [\"Contact the customer to confirm if the flood damage was due to a natural event or a covered cause\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "NOT_COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.565053,
+          "output_s": 2.907383,
+          "load_s": 0.000872505,
+          "total_s": 3.479390563
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 661,
+          "output_tokens": 26,
+          "prompt_s": 2.964976,
+          "output_s": 3.037115,
+          "load_s": 0.000878748,
+          "total_s": 6.009563668
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 751,
+          "output_tokens": 32,
+          "prompt_s": 2.308263,
+          "output_s": 3.759543,
+          "load_s": 0.00085542,
+          "total_s": 6.075676017
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 925,
+          "output_tokens": 28,
+          "prompt_s": 5.481575,
+          "output_s": 3.602207,
+          "load_s": 0.000908521,
+          "total_s": 9.092426181
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-07\", \"coverage\": \"NOT_COVERED\", \"cited_clause_ids\": [\"W-3.1\"], \"next_steps\": [\"Contact the customer to confirm if the flood damage was due to a natural event or a covered cause\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 993,
+          "output_tokens": 67,
+          "prompt_s": 2.458791,
+          "output_s": 8.957654,
+          "load_s": 0.000883122,
+          "total_s": 11.425235565
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-08",
+      "note": "COMP, SIU indicators",
+      "outcome": "ANSWERED",
+      "seconds": 34.43,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-08"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-01"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "collision coverage",
+            "cover_type": "COMP"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-08"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-08\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Refer to the special investigation unit for further review\"], \"risk_flags\": [\"LATE_REPORTING\", \"HIGH_AMOUNT\"]}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.565374,
+          "output_s": 2.871444,
+          "load_s": 0.00085543,
+          "total_s": 3.443895631
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 669,
+          "output_tokens": 26,
+          "prompt_s": 3.295016,
+          "output_s": 2.99067,
+          "load_s": 0.000849572,
+          "total_s": 6.292760164
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 758,
+          "output_tokens": 29,
+          "prompt_s": 2.113165,
+          "output_s": 3.501341,
+          "load_s": 0.000805224,
+          "total_s": 5.622067732
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 922,
+          "output_tokens": 28,
+          "prompt_s": 4.615179,
+          "output_s": 3.367889,
+          "load_s": 0.000864995,
+          "total_s": 7.991242668
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-08\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Refer to the special investigation unit for further review\"], \"risk_flags\": [\"LATE_REPORTING\", \"HIGH_AMOUNT\"]}",
+          "thinking": null,
+          "prompt_tokens": 1001,
+          "output_tokens": 63,
+          "prompt_s": 2.932198,
+          "output_s": 8.131708,
+          "load_s": 0.000910089,
+          "total_s": 11.072937823
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-09",
+      "note": "COMP vandalism",
+      "outcome": "ANSWERED",
+      "seconds": 32.51,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-09"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-01"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "vandalism coverage",
+            "cover_type": "COMP"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-09"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-09\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim for \u00a3900.00\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.64492,
+          "output_s": 2.889823,
+          "load_s": 0.000812786,
+          "total_s": 3.541051209
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 660,
+          "output_tokens": 26,
+          "prompt_s": 2.797859,
+          "output_s": 2.847506,
+          "load_s": 0.000836969,
+          "total_s": 5.652678596
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 749,
+          "output_tokens": 31,
+          "prompt_s": 2.22227,
+          "output_s": 3.839923,
+          "load_s": 0.000836014,
+          "total_s": 6.069682088
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 915,
+          "output_tokens": 28,
+          "prompt_s": 4.450722,
+          "output_s": 3.467914,
+          "load_s": 0.000839015,
+          "total_s": 7.927706005
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-09\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-4.1\"], \"next_steps\": [\"Process claim for \u00a3900.00\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 983,
+          "output_tokens": 56,
+          "prompt_s": 2.28556,
+          "output_s": 7.021562,
+          "load_s": 0.000847777,
+          "total_s": 9.315368032
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-B1-10",
+      "note": "TPO third-party injury",
+      "outcome": "ANSWERED",
+      "seconds": 32.69,
+      "steps": 5,
+      "tool_calls": [
+        {
+          "name": "get_claim",
+          "arguments": {
+            "claim_id": "CLM-B1-10"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "get_policy",
+          "arguments": {
+            "policy_no": "POL-B1-03"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "search_wording",
+          "arguments": {
+            "query": "third party injury coverage",
+            "cover_type": "TPO"
+          },
+          "valid": true,
+          "problem": null
+        },
+        {
+          "name": "score_indicators",
+          "arguments": {
+            "claim_id": "CLM-B1-10"
+          },
+          "valid": true,
+          "problem": null
+        }
+      ],
+      "required_tools_called": true,
+      "final": {
+        "content": "{\"claim_id\": \"CLM-B1-10\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-2.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+        "valid": true,
+        "problem": null
+      },
+      "coverage": "COVERED",
+      "coverage_agrees": true,
+      "llm_calls": [
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 549,
+          "output_tokens": 27,
+          "prompt_s": 0.59307,
+          "output_s": 2.844088,
+          "load_s": 0.000736029,
+          "total_s": 3.443687732
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 665,
+          "output_tokens": 26,
+          "prompt_s": 3.021878,
+          "output_s": 3.047136,
+          "load_s": 0.000824114,
+          "total_s": 6.075928122
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 755,
+          "output_tokens": 32,
+          "prompt_s": 2.222437,
+          "output_s": 3.739746,
+          "load_s": 0.000817174,
+          "total_s": 5.969583064
+        },
+        {
+          "done_reason": "stop",
+          "content": "",
+          "thinking": null,
+          "prompt_tokens": 928,
+          "output_tokens": 28,
+          "prompt_s": 4.777273,
+          "output_s": 3.447321,
+          "load_s": 0.000865094,
+          "total_s": 8.232597767
+        },
+        {
+          "done_reason": "stop",
+          "content": "{\"claim_id\": \"CLM-B1-10\", \"coverage\": \"COVERED\", \"cited_clause_ids\": [\"W-2.1\"], \"next_steps\": [\"Process claim in FAST_TRACK route\"], \"risk_flags\": []}",
+          "thinking": null,
+          "prompt_tokens": 996,
+          "output_tokens": 52,
+          "prompt_s": 2.344609,
+          "output_s": 6.607626,
+          "load_s": 0.000893267,
+          "total_s": 8.960965796
+        }
+      ]
+    }
+  ]
+}

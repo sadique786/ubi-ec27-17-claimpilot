@@ -1,12 +1,15 @@
 """Samples the resident memory of all Ollama processes once a second.
 
-Uses `ps`, which exists on macOS and Linux. The Ollama server starts a separate runner
-process per loaded model, so all processes whose command name contains "ollama" are
-summed. The peak is what B1 reports; it is a measurement, never an estimate.
+Uses `ps`, which exists on macOS and Linux. The Ollama server starts a separate
+`llama-server` process per loaded model, so both names are summed. macOS prints the full
+path (which contains "Ollama.app"), Linux only the process name. The peak is what B1
+reports; it is a measurement, never an estimate.
 """
 
 import subprocess
 import threading
+
+OLLAMA_PROCESSES = ("ollama", "llama-server")
 
 
 def ollama_rss_mb() -> float:
@@ -19,7 +22,9 @@ def ollama_rss_mb() -> float:
     total_kb = 0
     for line in output.splitlines():
         parts = line.strip().split(None, 1)
-        if len(parts) == 2 and "ollama" in parts[1].lower() and parts[0].isdigit():
+        if len(parts) != 2 or not parts[0].isdigit():
+            continue
+        if any(name in parts[1].lower() for name in OLLAMA_PROCESSES):
             total_kb += int(parts[0])
     return round(total_kb / 1024, 1)
 

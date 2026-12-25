@@ -1,6 +1,6 @@
 # ADR-005: Local models on native Ollama
 
-- **Status:** Provisional (waiting for benchmark B1 results, M1.8; embeddings wait for B2, M5)
+- **Status:** Accepted for the chat model (2026-12-25, amendment 2); Provisional for embeddings (waiting for B2, M5)
 - **Date:** 2026-12-05
 - **Decider:** Sadique Ul Hussain (blueprint revision 2.1, D5)
 
@@ -8,10 +8,11 @@
 
 The assignment requires a small open-weight model through Ollama, local embeddings and no paid key (6.8), and the full stack must run on an 8 GB laptop (AC-07). The M6 agent depends on reliable tool calling and structured JSON, which small models do unevenly. D5 forbids freezing a model, or stating its memory use, without a measurement on real 8 GB hardware.
 
-## Decision (provisional)
+## Decision
 
 - **Runtime:** Ollama runs natively on the host, not in Docker (revision 2.1): Docker on Apple Silicon has no Metal GPU, and a model inside the Docker VM would need that VM to be several GB larger. Containers reach it at `OLLAMA_BASE_URL=http://host.docker.internal:11434`. Ollama listens on 127.0.0.1 only. Setup: [ollama_setup_macos.md](../runbook/ollama_setup_macos.md).
-- **Candidates:** chat model `qwen3:4b-instruct-2507-q4_K_M` (primary; was `qwen3:4b`, see amendment 1), qwen3:1.7b (named fallback), llama3.2:3b (lighter alternative); embeddings nomic-embed-text (primary), all-minilm (fallback).
+- **Chat model:** `qwen3:4b-instruct-2507-q4_K_M`, chosen from B1 (amendment 2). Also tested: qwen3:1.7b (was the named fallback) and llama3.2:3b (lighter alternative); neither meets the selection rule.
+- **Embedding candidates (provisional):** nomic-embed-text (primary), all-minilm (fallback).
 - **Runtime settings:** thinking off (`think: false`), temperature 0, fixed seed, `num_predict` cap, `num_ctx` 8192 for the agent (4096 for /chat, both tuned from measured prompt sizes), `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOADED_MODELS=2`. KV-cache quantisation is kept only if B1 shows lower memory without worse tool-call validity.
 - **Selection rule:** the smallest model with at least 90% valid tool calls and 95% valid JSON in B1 that fits in 8 GB with the full stack running, measured on real 8 GB hardware.
 
@@ -30,7 +31,8 @@ Benchmark B1 (`ai/benchmarks/`, standard library only) gives each model the agen
 
 - One install step outside Docker, documented with exact commands.
 - The model name stays in `.env` (`LLM_MODEL`, `EMBED_MODEL`), so the B1 decision needs no code change.
-- This ADR becomes **Accepted** only when Sadique chooses the chat model from the B1 report; the decision and the numbers are then recorded here.
+- Only Sadique chooses a model, from the benchmark report. The chat model was chosen this way in amendment 2; the embedding model follows after B2.
+- There is no fallback chat model that meets the rule. Changing the model, its build or the Ollama version needs a new B1 run.
 
 ## Amendment 1 (2026-12-25, M1.8)
 
@@ -42,3 +44,23 @@ Approved by Sadique Ul Hussain on the B1 fix card, after the first B1 run on his
 - **Not chosen: a higher cap for the thinking model.** Each reply already took about 15 s on the Mac against the 90 s limit per claim, and the 8 GB runner has no GPU.
 
 Results and causes: [docs/evidence/b1/](../evidence/b1/README.md).
+
+## Amendment 2 (2026-12-25, M1.8): chat model chosen
+
+Decided by Sadique Ul Hussain on the model choice card, after B1 had run on his Mac and on a real 8 GB machine: **the chat model is `qwen3:4b-instruct-2507-q4_K_M`** (ID `0edcdef34593`, Ollama 0.40.25).
+
+Results on the 8 GB machine (GitHub-hosted runner, 7,932 MB RAM, 2 CPU, no GPU), with the M1 stack running:
+
+| Model | Valid tool calls | Valid JSON | Coverage agreement | Median / slowest claim | Lowest available memory | Rule |
+|---|---|---|---|---|---|---|
+| `qwen3:4b-instruct-2507-q4_K_M` | 100% | 100% | 90% | 33.5 s / 53.0 s | 3,137 MB | met |
+| `qwen3:1.7b` | 97.4% | 90% | 50% | 15.7 s / 22.4 s | 3,697 MB | not met (JSON) |
+| `llama3.2:3b` | 58.5% | 30% | 10% | 9.8 s / 38.6 s | 3,570 MB | not met |
+
+- **Why this one:** it is the only tested model that reaches 90% valid tool calls and 95% valid JSON, on both machines. The two smaller models fail the rule on both.
+- **It fits, for what was tested:** no errors, and no page was swapped out while a model ran. This is B1 with the M1 stack. The embedding model, document search and the real agent are not part of it, so AC-07 is still open and is measured in M7.
+- **Speed without a GPU:** about 33 s per claim on the runner against about 6 s on the Mac. The slowest claim (53 s) stays inside the agent's 90 s limit, with less room for longer prompts.
+- **Known weaknesses:** it called a loss after the policy end date COVERED (case 04) and skipped the wording search for a claim without a policy (case 05). Coverage is decided by the rules in `core/`, never by the model (D6), and every disposition needs a team leader's approval.
+- **Limits of the evidence:** ten claims are few for a 95% rule. The M6 agent evaluation (AC-03) tests the model again on the real agent; if it fails there, this decision is reopened.
+
+Raw results: [docs/evidence/b1/](../evidence/b1/README.md).

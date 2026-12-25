@@ -5,7 +5,7 @@ B1 checks whether a local model can drive the agent's four tools and return vali
 | Folder | Machine | Counts as 8 GB evidence |
 |---|---|---|
 | `macbook-air-m4-16-gb/` | Sadique's MacBook Air M4, 16 GB, native Ollama with Metal | **No**: 16 GB development measurement |
-| `github-runner-...` | GitHub-hosted private-repo runner, about 8 GB, 2 CPU, no GPU (manual `8 GB measurement` workflow) | **Yes**, CPU-only latency |
+| `github-runner-ubuntu-24-04-7-7-gb-2-cpu-no-gpu/` | GitHub-hosted private-repo runner, 7,932 MB RAM, 2 CPU, no GPU (manual `8 GB measurement` workflow) | **Yes**, CPU-only latency |
 
 How to run: [ollama_setup_macos.md](../../runbook/ollama_setup_macos.md) (Mac) and the `8 GB measurement` workflow (Actions tab, "Run workflow"). The runner's capacity and ClaimPilot's own peak are reported separately in the workflow summary.
 
@@ -40,4 +40,20 @@ Read these numbers with care:
 - **Case 05 skipped `search_wording`**, so its answer cites no clause.
 - Repeating the same ten claims shows stability, not how the model does on other claims.
 
-No model is chosen. There are no 8 GB results yet.
+## 8 GB machine, 25 December 2026
+
+[Workflow run 51806779307](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/51806779307), second attempt, commit `38b5ab3`, with the M1 stack (database, backend, frontend) running. The first attempt gave the same scores. All files are kept exactly as they were produced: [report.md](github-runner-ubuntu-24-04-7-7-gb-2-cpu-no-gpu/report.md), one JSON per model, the monitor's [summary.md](github-runner-ubuntu-24-04-7-7-gb-2-cpu-no-gpu/summary.md) and its one-second samples in `system.csv`.
+
+| Model | Valid tool calls / JSON | Coverage agreement | Median / slowest claim | Loaded size (`ollama ps`) | Lowest available memory |
+|---|---|---|---|---|---|
+| `qwen3:4b-instruct-2507-q4_K_M` | 100% / 100% | 90% | 33.5 s / 53.0 s | 3,709 MB | 3,137 MB |
+| `qwen3:1.7b` | 97.4% / 90% | 50% | 15.7 s / 22.4 s | 2,315 MB | 3,697 MB |
+| `llama3.2:3b` | 58.5% / 30% | 10% | 9.8 s / 38.6 s | 2,987 MB | 3,570 MB |
+
+- **The 4B build behaves as on the Mac:** the same tool calls, coverage and cited clauses in all ten cases. The wording of the next step differs in four.
+- **Ignore "Peak Ollama RSS" in this report (about 50 MB).** On Linux the model runs in a process called `llama-server`, which the sampler did not count. It is fixed for later runs. The Mac figures are not affected, because macOS prints the full path. The memory result here is the machine's own available memory.
+- **Swap:** `summary.md` counts 21 pages (84 KB) for the whole job. `system.csv` shows all of them between 15:45:25 and 15:45:30 UTC, while Ollama was being installed and before any model was loaded. None were swapped out while a model ran.
+- **Disk:** 106 MB was free at the end, with all three models downloaded. Later 8 GB runs should download only the models they need.
+- **Not AC-07:** the embedding model, document search and the agent are not part of this run. The full measurement is in M7.
+
+Sadique chose `qwen3:4b-instruct-2507-q4_K_M` as the chat model from these results ([ADR-005, amendment 2](../../adr/ADR-005-local-models.md)).
