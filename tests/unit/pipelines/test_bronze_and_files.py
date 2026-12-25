@@ -9,7 +9,7 @@ from pipelines import bronze
 from pipelines.cli import parse_args
 from pipelines.files import params_hash, partition, sha256_file
 
-SAMPLE = Path(__file__).resolve().parents[3] / "data" / "sample" / "bronze"
+SAMPLE = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "handwritten_sample"
 
 
 def test_ingest_copies_bytes_unchanged_and_writes_manifest(tmp_path: Path) -> None:

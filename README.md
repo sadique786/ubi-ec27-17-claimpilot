@@ -29,7 +29,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [ ] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
 
 ## 4. Datasets
-All data is synthetic, so no source URL, licence or download date applies. M1 uses a small hand-written sample in `data/sample/bronze/` with documented defects ([pipeline doc](docs/data-engineering/pipeline.md)); the seeded generator (5,000 policies, 10,000 FNOL) arrives in M2.
+All data is synthetic, so no source URL, licence or download date applies. The seeded generator (version 1.0.0, seed 42) writes 5,000 policies and 10,000 FNOL records with documented, injected defects: `uv run python -m pipelines generate --out data/generated` ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). A 50-policy, 100-claim sample is committed in `data/sample/bronze/`.
 
 ## 5. Prerequisites
 Docker with Docker Compose v2; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md); not needed for the M1 slice); uv for local Python development; Node.js 22.22 or newer for local frontend development.

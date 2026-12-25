@@ -62,7 +62,7 @@ token="$(curl -fsS --data-urlencode username=handler1 --data-urlencode "password
 [[ -n "$token" ]] || fail "login returned no token"
 total="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?size=100" \
     | json_field total)"
-[[ "$total" == "26" ]] || fail "expected 26 sample claims, got $total"
+[[ "$total" == "100" ]] || fail "expected 100 sample claims, got $total"
 
 step "Wrong password gives the generic 401"
 code="$(curl -s -o /dev/null -w '%{http_code}' --data-urlencode username=handler1 \

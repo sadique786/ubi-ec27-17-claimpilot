@@ -19,7 +19,7 @@ from pipelines.files import params_hash, partition
 
 pytestmark = pytest.mark.db
 
-SAMPLE = Path(__file__).resolve().parents[2] / "data" / "sample" / "bronze"
+SAMPLE = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "handwritten_sample"
 RUN_DATE = "2026-12-05"
 
 

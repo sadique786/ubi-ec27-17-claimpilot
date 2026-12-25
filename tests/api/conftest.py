@@ -15,7 +15,7 @@ from backend.seed.seed_users import seed
 from pipelines import cli
 from pipelines.config import PipelineConfig
 
-SAMPLE_DIR = "data/sample/bronze"
+SAMPLE_DIR = "tests/fixtures/handwritten_sample"
 PASSWORDS = {
     "handler1": "handler-password-123",
     "teamlead1": "leader-password-456",

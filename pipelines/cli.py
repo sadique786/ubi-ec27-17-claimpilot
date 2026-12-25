@@ -1,9 +1,10 @@
-"""Command line entry point: one command runs Bronze → Silver → publish.
+"""Command line entry point: generate synthetic data, or run Bronze → Silver → publish.
 
+    uv run python -m pipelines generate --out data/generated
     uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
 
-Exit code 0 when the run is PUBLISHED, 1 when it FAILED (the reason is logged and the
-run is recorded as FAILED in pipeline_runs).
+Exit code 0 on success, 1 on failure (the reason is logged; a failed run is also recorded
+as FAILED in pipeline_runs).
 """
 
 import argparse
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipelines import bronze, publish, silver
+from pipelines import bronze, generate, publish, silver
 from pipelines.config import PipelineConfig
 from pipelines.files import params_hash, partition, sha256_file
 
@@ -35,6 +36,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--input", type=Path, required=True, help="folder with policies.csv, fnol.json"
     )
     run.add_argument("--run-date", type=_run_date, required=True, help="partition date, YYYY-MM-DD")
+    gen = sub.add_parser("generate", help="write synthetic policies.csv, fnol.json, truth.json")
+    gen.add_argument("--seed", type=int, default=42)
+    gen.add_argument("--policies", type=int, default=5000)
+    gen.add_argument("--claims", type=int, default=10000)
+    gen.add_argument("--as-of", type=_run_date, default="2026-12-01", help="last possible report")
+    gen.add_argument("--out", type=Path, required=True, help="folder to write to")
     return parser.parse_args(argv)
 
 
@@ -96,7 +103,10 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     args = parse_args(argv)
     try:
-        summary = run(args.input, args.run_date, PipelineConfig.from_env())
+        if args.command == "generate":
+            summary = generate.run(args.seed, args.policies, args.claims, args.as_of, args.out)
+        else:
+            summary = run(args.input, args.run_date, PipelineConfig.from_env())
     except Exception as error:  # top level: report and exit non-zero
         log.error("pipeline failed: %s", error)
         return 1

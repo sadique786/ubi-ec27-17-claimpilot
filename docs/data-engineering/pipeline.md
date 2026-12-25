@@ -1,6 +1,6 @@
 # Data pipeline (Bronze → Silver → publish)
 
-Status: **M1.3 increment** (no rules, no Gold yet). The full generator, DQ checks, Gold tables and `process_fnol` arrive in M2. Decisions: [ADR-003](../adr/ADR-003-local-medallion.md) (layers), [ADR-009](../adr/ADR-009-database-roles.md) (pipeline role).
+Status: **M1.3 increment plus the M2.3 generator** (no rules, no Gold yet). DQ checks, Gold tables and `process_fnol` arrive in M2.5. Decisions: [ADR-003](../adr/ADR-003-local-medallion.md) (layers), [ADR-009](../adr/ADR-009-database-roles.md) (pipeline role).
 
 ## Run it
 
@@ -36,9 +36,45 @@ Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED 
 
 Re-running the same input targets the same Bronze and Silver partition (overwritten with identical bytes), upserts policies and vehicles, and inserts claims with `ON CONFLICT DO NOTHING`. The pipeline role has no UPDATE on `claims`, so a re-run can never change a claim's workflow columns, which the tests check end to end.
 
+## Synthetic data generator (FR-M01, AC-06)
+
+```bash
+uv run python -m pipelines generate --out data/generated      # 5,000 policies, 10,000 claims
+# all parameters: --seed 42 --policies 5000 --claims 10000 --as-of 2026-12-01
+```
+It writes `policies.csv`, `fnol.json` and `truth.json`, and prints the counts and SHA-256 checksums. `data/generated` is git-ignored.
+
+- **Clean first, then inject.** Ordinary claims cannot trigger a check or indicator by accident: losses start 15 days after the policy, reports come within 20 days, own-damage estimates stay under 95% of the vehicle value, and no policy has two claims on one date or more than 3 claims. Each condition is then injected into an exact number of claims.
+- **Same parameters, same bytes.** One seeded random generator, no clock, money in whole pence. A test compares the default output with stored checksums, so CI proves it on another machine. Change those checksums only together with `GENERATOR_VERSION`.
+- **`truth.json` is for tests only.** It lists the claim IDs per injected condition. Bronze copies only the two input files, so the pipeline never sees it.
+- **Conditions can overlap**, so some claims show two indicators. Conditions that would undo each other never share a claim.
+
+| Injected condition | Share | Count at 10,000 claims |
+|---|---|---|
+| Loss outside the policy period | 3% | 300 |
+| Unknown policy number (`POL-9…`) | 1% | 100 |
+| Malformed registration | 2% | 200 |
+| Same policy, date and loss type under a new claim ID | 0.5% | 50 |
+| Zero estimate | 0.3% | 30 |
+| Loss date after report date | 0.3% | 30 |
+| Loss within 14 days of policy start | 4% | 400 |
+| Reported more than 30 days after the loss | 3% | 300 |
+| Estimate above vehicle value | 2% | 200 |
+| Exclusion circumstance | 3% | 300 |
+| Theft without police report | 30% of thefts | 298 (seed 42) |
+| 5 claims on one policy; the 4th and 5th count | 1% of policies | 100 claims |
+
+A small data set gets at least one claim per condition. Registrations use UK year codes 30 to 49, which are not issued before 2030.
+
+`circumstance` is generated now and stays in Bronze; Silver and PostgreSQL pick it up with migration 0002 (M2.5).
+
 ## Committed sample (`data/sample/bronze/`)
 
-Hand-written for M1 (decided 5 Dec 2026); the seeded generator replaces it in M2.
+Generator output with `--policies 50 --claims 100`; a test checks that it still matches. All 100 claims reach PostgreSQL, one of them without a policy. Docker Compose loads this sample until M2.6 switches it to the full data set.
+
+## Hand-written sample (`tests/fixtures/handwritten_sample/`)
+
+Written for M1 and used only by tests, because it covers rejected records, which the generator does not produce.
 
 | File | Records | Documented defects | Expected result |
 |---|---|---|---|
