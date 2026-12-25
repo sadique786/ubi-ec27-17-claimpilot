@@ -46,3 +46,11 @@ uv run pytest tests/acceptance/test_coverage_label_files.py
 ```
 
 The check finds typing mistakes only, such as a clause ID that does not exist. It never says whether an answer is right. The sheet must be either untouched or complete, so a half-filled sheet fails.
+
+## Scoring (after the labels are committed)
+
+```bash
+uv run python -m tests.acceptance.rules_evaluation --out docs/evidence/ac01/run-1.md
+```
+
+The report shows the score, the confusion matrix, each case that differs and the checksums of the inputs. It never overwrites an earlier report, so the first score stays on record.
