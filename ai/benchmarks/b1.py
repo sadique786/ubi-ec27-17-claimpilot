@@ -21,11 +21,12 @@ from typing import Any
 
 from . import ollama_client
 from .b1_cases import CASES, TOOLS, run_tool
-from .memory import PeakSampler
+from .memory import PeakSampler, ollama_rss_mb
 from .scoring import final_answer_problem, tool_call_problem
 
 MAX_STEPS = 8  # the M6 agent's step limit
 CASE_TIMEOUT_S = 90  # the M6 agent's run timeout
+UNLOAD_TIMEOUT_S = 60
 
 SYSTEM_PROMPT = """You are a motor insurance claims assistant. Use the tools to look up the
 claim, its policy, the policy wording and the fraud indicators before you answer.
@@ -145,6 +146,18 @@ def summarise(cases: list[dict]) -> dict[str, Any]:
     }
 
 
+def wait_until_unloaded(base_url: str, timeout: float = UNLOAD_TIMEOUT_S) -> None:
+    """Block until Ollama holds no model, so the memory peak covers the tested model only.
+
+    `ollama stop` can return while a large model is still leaving memory.
+    """
+    deadline = time.monotonic() + timeout
+    while loaded := [m.get("name") for m in ollama_client.loaded_models(base_url)]:
+        if time.monotonic() >= deadline:
+            raise SystemExit(f"still loaded after {timeout:.0f} s: {loaded}; run `ollama stop`")
+        time.sleep(0.5)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--model", required=True)
@@ -156,6 +169,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     options = {"temperature": 0, "seed": 42, "num_ctx": args.num_ctx, "num_predict": 512}
+    wait_until_unloaded(args.ollama_url)
+    idle_rss_mb = ollama_rss_mb()
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
     with PeakSampler() as sampler:
         cases = []
@@ -180,6 +195,7 @@ def main(argv: list[str] | None = None) -> None:
         "options": options,
         "note": args.note,
         "started_at": started_at,
+        "idle_ollama_rss_mb": idle_rss_mb,  # before loading: shows nothing was left over
         "peak_ollama_rss_mb": sampler.peak_mb,
         "ollama_ps": [
             {

@@ -61,7 +61,7 @@ def _reply(messages: list[dict], behaviour: str) -> dict:
 
 @pytest.fixture
 def fake_ollama():
-    state = {"behaviour": "good"}
+    state = {"behaviour": "good", "loaded": False}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):  # keep test output quiet
@@ -78,15 +78,18 @@ def fake_ollama():
         def do_GET(self):  # noqa: N802
             if self.path == "/api/version":
                 self._send({"version": "0.0-fake"})
-            else:  # /api/ps and /api/tags
-                model = {"name": "fake:1b", "size": 2**30, "context_length": 8192, "digest": "ab12"}
-                self._send({"models": [model]})
+                return
+            # /api/tags always lists the model, /api/ps only once a chat has loaded it
+            model = {"name": "fake:1b", "size": 2**30, "context_length": 8192, "digest": "ab12"}
+            listed = self.path == "/api/tags" or state["loaded"]
+            self._send({"models": [model] if listed else []})
 
         def do_POST(self):  # noqa: N802
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if self.path == "/api/show":
                 self._send({"details": {"quantization_level": "Q4_K_M"}})
                 return
+            state["loaded"] = True
             assert body["think"] is False and body["stream"] is False
             assert body["options"]["temperature"] == 0
             self._send({**TIMINGS, **_reply(body["messages"], state["behaviour"])})
@@ -171,6 +174,20 @@ def test_unreachable_server_is_an_error_not_a_crash() -> None:
     assert result["outcome"] == "ERROR" and result["steps"] == 0
 
 
+def test_run_waits_for_the_previous_model_to_unload(fake_ollama, monkeypatch) -> None:
+    answers = [[{"name": "old:4b"}], [{"name": "old:4b"}], []]
+    monkeypatch.setattr(b1.ollama_client, "loaded_models", lambda url: answers.pop(0))
+    monkeypatch.setattr(b1.time, "sleep", lambda seconds: None)
+    b1.wait_until_unloaded(fake_ollama["url"])
+    assert answers == []
+
+
+def test_run_refuses_to_start_while_another_model_stays_loaded(fake_ollama) -> None:
+    fake_ollama["loaded"] = True
+    with pytest.raises(SystemExit, match="fake:1b"):
+        b1.wait_until_unloaded(fake_ollama["url"], timeout=0)
+
+
 def test_full_run_writes_results_and_report(fake_ollama, tmp_path) -> None:
     b1.main(
         [
@@ -191,6 +208,7 @@ def test_full_run_writes_results_and_report(fake_ollama, tmp_path) -> None:
     assert summary["outcomes"]["ANSWERED"] == 10
     assert summary["output_tokens_per_s"] == 40.0
     assert data["ollama_version"] == "0.0-fake" and data["model_digest"] == "ab12"
+    assert data["ollama_ps"][0]["name"] == "fake:1b" and data["idle_ollama_rss_mb"] >= 0
     assert all(s["done_reason"] == "stop" for c in data["cases"] for s in c["llm_calls"])
     assert data["model_details"]["quantization_level"] == "Q4_K_M"
     markdown = b1_report.render([data])
