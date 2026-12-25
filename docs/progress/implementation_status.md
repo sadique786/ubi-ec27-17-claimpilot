@@ -10,7 +10,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 |---|---|---|
 | M0 Blueprint freeze | 5 Dec | Verified: blueprint rev 2.1 approved in writing by Sadique Ul Hussain, 5 Dec 2026 |
 | M1 Foundation + thin slice | 6 to 25 Dec (planned 6 to 9 Dec) | Verified: exit criteria met, see the M1 review below |
-| M2 Wording, rules, pipeline | 25 to 27 Dec (planned 10 to 13 Dec) | In progress |
+| M2 Wording, rules, pipeline | 25 to 26 Dec (planned 10 to 13 Dec) | Verified: exit criteria met, see the M2 review below |
 | M3 Backend + database | from 25 Dec (planned 14 to 16 Dec) | In progress |
 | M4 Frontend | 17 to 19 Dec | Planned |
 | M5 RAG + evaluation | 20 to 22 Dec | Planned |
@@ -52,9 +52,24 @@ M2 exit criteria: checksum test, re-run test, one-route test, clause-ID test, pi
 | M2.1 | Policy wording and claims manual with clause IDs (`corpus/`), clause parser (`pipelines/corpus.py`), 30 blank coverage cases and [labelling guide](../testing/coverage_labelling_guide.md) | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 207/207 passed, ruff clean, 3/3 import contracts kept. The checks cover clause format, unique IDs, cross-references and the form of the case and label sheets. Merged in PR #13 |
 | M2.2 | 30 coverage labels, committed by Sadique | Done | Committed on `main` as `11012d9`; all four CI jobs passed (run 51847622748). Sadique's statement on how they were written is in the [AC-01 evidence](../evidence/ac01/README.md) |
 | M2.3 | Seeded generator (`pipelines/generate.py`): 5,000 policies, 10,000 claims, truth file; registration validator; committed sample is now generator output | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 227/227 passed, ruff clean, 3/3 import contracts kept. The full data set has exact counts, stored SHA-256 checksums, and flagged claims equal to the truth file for seed 42 and three other seeds. Merged in PR #14 |
-| M2.4 | `core/` rules (coverage, excess, indicators, triage), evaluation script, ADR-007, ADR-008, ADR-011; first rules evaluation | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 314 passed, ruff clean, 3/3 import contracts kept. On all 10,000 generated claims the five fraud indicators equal the truth file. First [rules evaluation](../evidence/ac01/README.md): 30 of 30 labels agree (pass mark 27) |
-| M2.5 | Migration 0002, Gold tables, 7 DQ checks, publish, `process_fnol`, ADR-010 | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 365 passed, ruff clean, 3/3 import contracts kept. The full data set publishes in about 5 seconds; every claim has one route; the six warning checks equal the truth file; `process_fnol` gives the batch result for all 10,000 claims |
-| M2.6 | Queue reads Gold; compose generates and publishes the full data set | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 366 passed, ruff clean, 3/3 import contracts kept. The compose pipeline command, run outside Docker on an empty database: 10,000 claims in 7 seconds, 0 inserted on the second run. `GET /claims` on 10,000 claims through the test client: median 25 to 38 ms. **Not run here:** the Docker smoke test (runs in CI) |
+| M2.4 | `core/` rules (coverage, excess, indicators, triage), evaluation script, ADR-007, ADR-008, ADR-011; first rules evaluation | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 314 passed, ruff clean, 3/3 import contracts kept. On all 10,000 generated claims the five fraud indicators equal the truth file. First [rules evaluation](../evidence/ac01/README.md): 30 of 30 labels agree (pass mark 27). Merged in PR #18 |
+| M2.5 | Migration 0002, Gold tables, 7 DQ checks, publish, `process_fnol`, ADR-010 | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 365 passed, ruff clean, 3/3 import contracts kept. The full data set publishes in about 5 seconds; every claim has one route; the six warning checks equal the truth file; `process_fnol` gives the batch result for all 10,000 claims. Merged in PR #19 |
+| M2.6 | Queue reads Gold; compose generates and publishes the full data set | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 366 passed, ruff clean, 3/3 import contracts kept. The compose pipeline command, run outside Docker on an empty database: 10,000 claims in 7 seconds, 0 inserted on the second run. `GET /claims` on 10,000 claims through the test client: median 25 to 38 ms. The Docker smoke test passed in CI, and the stack ran on Sadique's Mac (review below). Merged in PR #20 |
+
+**M2 review, 26 December 2026.** All six exit criteria are met. The tests below passed on `main` after the last merge (`929e3fd`, run 51850128520: 366 tests, all four jobs green).
+
+| Exit criterion | Evidence |
+|---|---|
+| Checksum test (AC-06) | `test_generate.py`: the default output matches stored SHA-256 checksums |
+| Re-run test (ER-E) | `test_pipeline_run.py`, `test_gold_publish.py`: a second run adds no rows and gives the same Gold hash |
+| One-route test (AC-02) | `test_gold_publish.py`: each stored claim has one route; a claim without one stops the publish |
+| Clause-ID test | `test_coverage.py`: every clause that the rules cite exists in the wording |
+| Pipeline-role test | `test_db_privileges.py`: every forbidden action is tried and refused |
+| Rule unit tests | `tests/unit/core/`; first [rules evaluation](../evidence/ac01/README.md) 30 of 30 |
+
+**Run on Sadique's Mac, 26 December 2026** (MacBook Air M4, 16 GB, Docker, empty database): the pipeline published 10,000 claims and exited 0, with 3,481 FAST_TRACK, 3,533 STANDARD and 2,986 COMPLEX. These counts and the failed-check counts equal those from Claude's workspace. The queue showed 10,000 claims on 400 pages ([screenshot](../evidence/m2/queue-10000-claims.png)).
+
+**Not part of M2:** the queue does not show the route, the indicators or the quality checks yet. The API part comes in M3 and the screens in M4. No endpoint calls `process_fnol` before M3.
 
 ## M3 modules
 
