@@ -6,7 +6,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 
 | ID | What must be true | Owning component | How we verify it | Milestone | Status |
 |---|---|---|---|---|---|
-| FR-M01 | 5,000 policies, 10,000 FNOL, seeded, indicators injected | pipelines/generate | Row-count test; checksum test (AC-06) | M2 | Planned |
+| FR-M01 | 5,000 policies, 10,000 FNOL, seeded, indicators injected | pipelines/generate | Row-count test; checksum test (AC-06) | M2 | Tested |
 | FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | In progress |
 | FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | Planned |
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing | M3, M4 | In progress |
@@ -19,7 +19,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | Planned |
-| AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | In progress |
+| AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | In progress |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | In progress |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
@@ -30,7 +30,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Planned |
 | NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | In progress |
-| NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | In progress |
+| NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | Tested |
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | In progress |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
 | ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Planned |

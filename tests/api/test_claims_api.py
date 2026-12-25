@@ -2,6 +2,8 @@
 
 import pytest
 
+from backend.app.api.claims import MAX_PAGE
+
 pytestmark = pytest.mark.db
 
 
@@ -72,8 +74,21 @@ def test_pages_cover_everything_once_newest_first(client, handler_headers, prepa
     assert times == sorted(times, reverse=True)
 
 
+def test_last_allowed_page_is_empty_not_an_error(client, handler_headers) -> None:
+    params = {"page": MAX_PAGE, "size": 100}
+    response = client.get("/api/v1/claims", headers=handler_headers, params=params)
+    assert response.status_code == 200 and response.json()["items"] == []
+
+
 @pytest.mark.parametrize(
-    "params", [{"status": "LOST"}, {"loss_type": "meteor"}, {"page": 0}, {"size": 101}]
+    "params",
+    [
+        {"status": "LOST"},
+        {"loss_type": "meteor"},
+        {"page": 0},
+        {"page": 10**18},
+        {"size": 101},
+    ],
 )
 def test_invalid_query_is_422_with_error_schema(client, handler_headers, params) -> None:
     response = client.get("/api/v1/claims", headers=handler_headers, params=params)

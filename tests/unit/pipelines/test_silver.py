@@ -12,7 +12,7 @@ import pytest
 
 from pipelines import silver
 
-SAMPLE = Path(__file__).resolve().parents[3] / "data" / "sample" / "bronze"
+SAMPLE = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "handwritten_sample"
 
 
 @pytest.fixture

@@ -1,0 +1,80 @@
+{
+ "generator_version": "1.0.0",
+ "params": {
+  "seed": 42,
+  "policies": 50,
+  "claims": 100,
+  "as_of": "2026-12-01"
+ },
+ "sha256": {
+  "policies.csv": "fcb4bd5daaa470d1458c24deea93c488fc9e8251d39506b2009983f7c152e593",
+  "fnol.json": "cd78d08f1bedc35bda033eb1d453dbd54c1bf0cd5f57fd16dbf2374a98615b22"
+ },
+ "counts": {
+  "policies": 50,
+  "claims": 100,
+  "loss_outside_period": 3,
+  "unknown_policy": 1,
+  "malformed_registration": 2,
+  "repeated_incident": 1,
+  "zero_estimate": 1,
+  "loss_after_report": 1,
+  "early_loss": 4,
+  "late_report": 3,
+  "estimate_above_value": 2,
+  "exclusion_circumstance": 3,
+  "theft_without_police_report": 2,
+  "frequent_claims": 2
+ },
+ "claim_ids": {
+  "loss_outside_period": [
+   "CLM-000041",
+   "CLM-000058",
+   "CLM-000060"
+  ],
+  "unknown_policy": [
+   "CLM-000025"
+  ],
+  "malformed_registration": [
+   "CLM-000044",
+   "CLM-000059"
+  ],
+  "repeated_incident": [
+   "CLM-000094"
+  ],
+  "zero_estimate": [
+   "CLM-000037"
+  ],
+  "loss_after_report": [
+   "CLM-000024"
+  ],
+  "early_loss": [
+   "CLM-000001",
+   "CLM-000010",
+   "CLM-000050",
+   "CLM-000065"
+  ],
+  "late_report": [
+   "CLM-000044",
+   "CLM-000075",
+   "CLM-000097"
+  ],
+  "estimate_above_value": [
+   "CLM-000066",
+   "CLM-000099"
+  ],
+  "exclusion_circumstance": [
+   "CLM-000018",
+   "CLM-000035",
+   "CLM-000089"
+  ],
+  "theft_without_police_report": [
+   "CLM-000028",
+   "CLM-000084"
+  ],
+  "frequent_claims": [
+   "CLM-000024",
+   "CLM-000029"
+  ]
+ }
+}

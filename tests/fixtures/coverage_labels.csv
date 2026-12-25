@@ -1,31 +1,31 @@
 case_id,label,clause_ids,excess_amount,reason
-LBL-01,,,,
-LBL-02,,,,
-LBL-03,,,,
-LBL-04,,,,
-LBL-05,,,,
-LBL-06,,,,
-LBL-07,,,,
-LBL-08,,,,
-LBL-09,,,,
-LBL-10,,,,
-LBL-11,,,,
-LBL-12,,,,
-LBL-13,,,,
-LBL-14,,,,
-LBL-15,,,,
-LBL-16,,,,
-LBL-17,,,,
-LBL-18,,,,
-LBL-19,,,,
-LBL-20,,,,
-LBL-21,,,,
-LBL-22,,,,
-LBL-23,,,,
-LBL-24,,,,
-LBL-25,,,,
-LBL-26,,,,
-LBL-27,,,,
-LBL-28,,,,
-LBL-29,,,,
-LBL-30,,,,
+LBL-01,COVERED,PW-1.5; PW-A.2; PW-A.4; PW-X.5; PW-E.5,0.00,"Wear and breakdown excludes the insured vehicle damage, but third-party property damage remains covered under Section A with no excess."
+LBL-02,COVERED,PW-1.3; PW-1.5; PW-B.1; PW-E.1; PW-E.2; PW-E.3,250.00,"The fire occurred on the included policy start date and is covered under Section B, subject to a £250 excess."
+LBL-03,REFER,PW-N.5; PW-N.7,,"The loss date is after the reported date, creating a contradictory claim record that requires referral although the policy was found."
+LBL-04,COVERED,PW-1.3; PW-1.5; PW-C.1; PW-N.1; PW-E.1; PW-E.2; PW-E.3,300.00,The collision occurred within the policy period and late reporting alone does not remove Section C coverage; the applicable excess is £300.
+LBL-05,REFER,PW-N.5; PW-N.7,,"The loss is recorded as third-party injury but the record says no third party was involved, so the contradiction requires referral."
+LBL-06,REFER,PW-1.5; PW-A.1; PW-X.3; PW-X.7; PW-N.7,,"The claim includes a third-party injury and the vehicle was used to carry a paying passenger, so PW-X.7 requires referral."
+LBL-07,NOT_COVERED,PW-1.2; PW-1.5; PW-D.4; PW-N.7,,"Windscreen damage falls under Section D, which is not included in TPO cover."
+LBL-08,NOT_COVERED,PW-1.2; PW-1.5; PW-C.6; PW-N.7,,"Vandalism to the insured vehicle falls under Section C, which is not included in TPFT cover."
+LBL-09,COVERED,PW-1.3; PW-1.5; PW-B.3; PW-N.2; PW-E.1; PW-E.2; PW-E.3,700.00,"The theft is covered under Section B, a police report number was provided, and the compulsory, voluntary and young-driver excesses total £700."
+LBL-10,COVERED,PW-1.5; PW-A.2; PW-A.4; PW-C.6; PW-E.5,0.00,Third-party vehicle damage is covered under Section A despite the absence of own-vehicle collision cover under TPO; no excess applies.
+LBL-11,NOT_COVERED,PW-1.5; PW-C.1; PW-X.2; PW-X.7; PW-N.7,,The collision is excluded because alcohol or drugs was reported and the driver failed a breath test. No third-party loss is recorded to trigger referral under PW-X.7.
+LBL-12,NOT_COVERED,PW-1.5; PW-B.1; PW-B.2; PW-X.5; PW-N.7,,"Fire is ordinarily covered under Section B, but wear or breakdown was reported and the recorded damage resulted from old wiring failure. PW-X.5 excludes resulting insured vehicle damage; PW-B.2 also excludes the cost of repairing the fault that started a fire."
+LBL-13,COVERED,PW-1.3; PW-1.5; PW-C.2; PW-N.6; PW-E.1; PW-E.2; PW-E.3; PW-E.6,650.00,"Vandalism is covered under Section C, and no exclusion was reported. The applicable excess is £650, which exceeds the estimated loss, but PW-E.6 preserves coverage."
+LBL-14,NOT_COVERED,PW-1.5; PW-B.3; PW-X.6; PW-N.7,,The recorded keys-left-in-vehicle circumstance triggers PW-X.6. The presence of a police report number does not override that exclusion.
+LBL-15,COVERED,PW-1.3; PW-1.4; PW-1.5; PW-C.1; PW-E.1; PW-E.2; PW-E.3,250.00,The collision occurred on the inclusive final day of the policy and is covered under Section C. Reporting after policy expiry does not invalidate a loss that occurred within the insured period.
+LBL-16,NOT_COVERED,PW-1.2; PW-1.5; PW-B.5; PW-N.7,,"Theft of the insured vehicle falls under Section B, which is not included in TPO cover. The no-applicable-section check precedes the missing police report check."
+LBL-17,COVERED,PW-1.2; PW-1.5; PW-B.1; PW-N.6; PW-E.1; PW-E.2; PW-E.3,250.00,"Fire damage to the insured vehicle is covered under Section B of TPFT, and no exclusion was reported. The applicable compulsory excess is £250."
+LBL-18,NOT_COVERED,PW-1.2; PW-1.5; PW-A.4; PW-C.6; PW-N.7,,"The collision caused own-vehicle damage with no third-party loss recorded. Section C is not included in TPO, and Section A does not apply."
+LBL-19,COVERED,PW-1.3; PW-1.5; PW-C.1; PW-N.6; PW-E.1; PW-E.2; PW-E.3,350.00,"Collision damage to the insured vehicle is covered under Section C of comprehensive cover. No exclusion was reported, and the compulsory and voluntary excesses total £350."
+LBL-20,REFER,PW-1.2; PW-1.5; PW-B.3; PW-N.6; PW-N.2; PW-N.7,,"Theft is ordinarily covered under Section B of TPFT, but the police report number is missing, so PW-N.2 requires referral before cover can be confirmed."
+LBL-21,COVERED,PW-1.2; PW-1.5; PW-C.3; PW-N.6; PW-E.1; PW-E.2; PW-E.3,300.00,"Flood damage to the insured vehicle is covered under Section C. No exclusion was reported, and a driver aged exactly 25 does not incur the young driver excess."
+LBL-22,COVERED,PW-1.2; PW-1.5; PW-A.1; PW-N.6; PW-E.5,0.00,"Injury to a third-party cyclist is covered under Section A of TPO, and no exclusion was reported. No excess applies to Section A-only coverage."
+LBL-23,NOT_COVERED,PW-1.1; PW-1.3; PW-N.7,,"The flood occurred one day before the policy start date. PW-1.3 covers only losses occurring within the insured period, regardless of the later reporting date."
+LBL-24,NOT_COVERED,PW-1.3; PW-N.7,,"The vandalism occurred one day after the policy end date. The inclusive period of insurance ended on 31 May 2026, so the loss is not covered."
+LBL-25,NOT_COVERED,PW-1.5; PW-C.1; PW-X.4; PW-X.7; PW-N.7,,"The collision occurred during a timed lap at a track, so the racing exclusion applies. No third-party loss is recorded to trigger referral under PW-X.7."
+LBL-26,REFER,PW-1.5; PW-A.1; PW-A.2; PW-X.1; PW-X.7; PW-N.7,,The driver was disqualified so the unlicensed-driver exclusion applies. Third-party damage and injury trigger PW-X.7 requiring referral of the whole claim.
+LBL-27,COVERED,PW-1.2; PW-1.5; PW-D.1; PW-N.6; PW-E.4,75.00,"Windscreen damage is covered under Section D. No exclusion was reported and the fixed windscreen excess of £75 applies instead of the compulsory, voluntary and young driver excesses."
+LBL-28,COVERED,PW-1.5; PW-C.1; PW-A.2; PW-A.4; PW-N.6; PW-E.1; PW-E.2; PW-E.3; PW-E.5,700.00,"Both vehicles were damaged in a collision covered under Sections A and C. The driver is under 25 so the compulsory, voluntary and young driver excesses total £700."
+LBL-29,NOT_COVERED,PW-1.2; PW-1.5; PW-B.5; PW-N.7,,Fire damage to the insured vehicle falls under Section B which is not included in TPO insurance. No third-party loss is recorded.
+LBL-30,REFER,PW-N.4; PW-N.7,,The supplied policy number does not match any policy so the applicable cover cannot be established. PW-N.4 requires referral rather than automatic rejection.
