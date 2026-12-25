@@ -12,10 +12,10 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | [ADR-004](ADR-004-pgvector.md) | pgvector in the same PostgreSQL, HNSW cosine index | Accepted | M1 |
 | [ADR-005](ADR-005-local-models.md) | Native Ollama; chat model qwen3 4B instruct, chosen from B1 (amendment 2); embeddings: nomic-embed-text first candidate, selection by B2 | Accepted for the chat model; embeddings Provisional until B2 (M5) | M1.8 (written), M5 |
 | ADR-006 | One LangGraph StateGraph, 4 tools as plain functions, 8 steps / 90 s | Proposed | M6 |
-| ADR-007 | Pure-Python core/ owns all rules; LLM never authoritative | Proposed | M2 |
-| ADR-008 | Preliminary route separated from approved disposition | Proposed | M2 |
+| [ADR-007](ADR-007-pure-rules.md) | Pure-Python core/ owns all rules; LLM never authoritative | Accepted | M2.4 |
+| [ADR-008](ADR-008-route-and-disposition.md) | Preliminary route separated from approved disposition | Accepted | M2.4 |
 | [ADR-009](ADR-009-database-roles.md) | Three DB roles in one schema; column-level grants; isolated credentials | Accepted | M1.2 |
 | ADR-010 | Online FNOL calls pipelines.process_fnol in-process | Proposed | M2 |
-| ADR-011 | No protected attributes in scoring | Proposed | M2 |
+| [ADR-011](ADR-011-no-protected-attributes.md) | No protected attributes in scoring | Accepted | M2.4 |
 | ADR-012 | RAG grounding: clause chunks, similarity gate, citation verification | Proposed | M5 |
 | ADR-013 | Three separate evaluations: rules, RAG, agent | Proposed | M5 |
