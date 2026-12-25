@@ -54,6 +54,18 @@ def loaded_models(base_url: str) -> list[dict[str, Any]]:
     return _request(base_url, "/api/ps", None, 10).get("models", [])
 
 
+def model_digest(base_url: str, model: str) -> str | None:
+    """The installed model's ID (`ollama list` shows its first 12 characters).
+
+    A tag can point to a different build over time; the ID says which one really ran.
+    """
+    names = (model, f"{model}:latest")
+    for entry in _request(base_url, "/api/tags", None, 10).get("models", []):
+        if entry.get("name") in names:
+            return entry.get("digest")
+    return None
+
+
 def show(base_url: str, model: str) -> dict[str, Any]:
     """Model details (quantisation, parameter size)."""
     return _request(base_url, "/api/show", {"model": model}, 30).get("details", {})

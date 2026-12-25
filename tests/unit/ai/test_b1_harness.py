@@ -10,9 +10,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from ai.benchmarks import b1, b1_report
+from ai.benchmarks import b1, b1_report, ollama_client
+from ai.benchmarks.b1_cases import CASES
 
 TIMINGS = {
+    "done_reason": "stop",
     "prompt_eval_count": 300,
     "eval_count": 40,
     "prompt_eval_duration": 200_000_000,
@@ -23,6 +25,9 @@ TIMINGS = {
 
 
 def _reply(messages: list[dict], behaviour: str) -> dict:
+    if behaviour == "cut_off":  # a reasoning model that runs into num_predict
+        text = "Okay, let's see. The user wants me to"
+        return {"message": {"role": "assistant", "content": text}, "done_reason": "length"}
     claim_id = messages[1]["content"].split()[-1].rstrip(".")
     tool_results = [m for m in messages if m["role"] == "tool"]
     if behaviour == "bad_tool" and not tool_results:
@@ -73,8 +78,9 @@ def fake_ollama():
         def do_GET(self):  # noqa: N802
             if self.path == "/api/version":
                 self._send({"version": "0.0-fake"})
-            else:
-                self._send({"models": [{"name": "fake:1b", "size": 2**30, "context_length": 8192}]})
+            else:  # /api/ps and /api/tags
+                model = {"name": "fake:1b", "size": 2**30, "context_length": 8192, "digest": "ab12"}
+                self._send({"models": [model]})
 
         def do_POST(self):  # noqa: N802
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -83,7 +89,7 @@ def fake_ollama():
                 return
             assert body["think"] is False and body["stream"] is False
             assert body["options"]["temperature"] == 0
-            self._send({**_reply(body["messages"], state["behaviour"]), **TIMINGS})
+            self._send({**TIMINGS, **_reply(body["messages"], state["behaviour"])})
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -137,6 +143,23 @@ def test_invalid_tool_and_prose_answer_are_counted(fake_ollama) -> None:
     assert prose["final"]["valid"] is False and "not JSON" in prose["final"]["problem"]
 
 
+def test_reply_cut_off_at_the_token_cap_is_not_called_an_answer(fake_ollama) -> None:
+    fake_ollama["behaviour"] = "cut_off"
+    result = b1.run_case(fake_ollama["url"], "fake:1b", OPTIONS, CASES[0])
+    assert result["outcome"] == "TRUNCATED"
+    assert result["final"]["valid"] is False and "not JSON" in result["final"]["problem"]
+    step = result["llm_calls"][0]
+    assert step["done_reason"] == "length" and step["content"].startswith("Okay")
+    summary = b1.summarise([result])
+    assert summary["outcomes"]["TRUNCATED"] == 1 and summary["outcomes"]["ANSWERED"] == 0
+    assert summary["valid_json_pct"] == 0.0
+
+
+def test_model_digest_is_none_when_the_model_is_not_listed(fake_ollama) -> None:
+    assert ollama_client.model_digest(fake_ollama["url"], "fake:1b") == "ab12"
+    assert ollama_client.model_digest(fake_ollama["url"], "other:1b") is None
+
+
 def test_unreachable_server_is_an_error_not_a_crash() -> None:
     case = {
         "claim_id": "CLM-B1-01",
@@ -167,7 +190,8 @@ def test_full_run_writes_results_and_report(fake_ollama, tmp_path) -> None:
     assert summary["valid_json_pct"] == 100.0
     assert summary["outcomes"]["ANSWERED"] == 10
     assert summary["output_tokens_per_s"] == 40.0
-    assert data["ollama_version"] == "0.0-fake"
+    assert data["ollama_version"] == "0.0-fake" and data["model_digest"] == "ab12"
+    assert all(s["done_reason"] == "stop" for c in data["cases"] for s in c["llm_calls"])
     assert data["model_details"]["quantization_level"] == "Q4_K_M"
     markdown = b1_report.render([data])
     assert "### test machine, 1 GB" in markdown
