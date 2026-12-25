@@ -48,7 +48,8 @@ services:
     restart: "no"
 
   pipeline:
-    # One-shot job: sample data through Bronze -> Silver -> PostgreSQL. Safe to re-run.
+    # One-shot job: generates the full synthetic data set (seed 42, same bytes every time),
+    # then runs Bronze -> Silver -> Gold. Safe to re-run.
     build:
       context: ..
       dockerfile: pipelines/Dockerfile
@@ -57,10 +58,11 @@ services:
     entrypoint:
       - sh
       - -c
-      - exec python -m pipelines run --input /data/sample/bronze --run-date "$$(date -u +%F)"
+      - >-
+        python -m pipelines generate --out /data/generated &&
+        exec python -m pipelines run --input /data/generated --run-date "$$(date -u +%F)"
     volumes:
-      - pipeline-data:/data # Bronze and Silver output
-      - ../data/sample:/data/sample:ro # the committed sample input, read-only
+      - pipeline-data:/data # generated input, Bronze and Silver output
     extra_hosts:
       - host.docker.internal:host-gateway # native Ollama (corpus embedding, M5)
     depends_on:

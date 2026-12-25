@@ -18,7 +18,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Tested |
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
-| AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | Planned |
+| AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | In progress |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | In progress |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | In progress |

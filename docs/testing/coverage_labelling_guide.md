@@ -7,7 +7,7 @@ Sadique Ul Hussain labels 30 made-up claims by reading the policy wording. The l
 If the person writing the labels has already seen the rules, the test only shows that the rules agree with themselves. So:
 
 1. The wording is merged first and does not change until the labels are committed.
-2. The labels are written from the wording only, with no help from an AI tool.
+2. The labels are written from the wording only, with no help from an AI tool. (Plan. What was done is in the [AC-01 evidence](../evidence/ac01/README.md).)
 3. The labels are committed before the coverage rules are reviewed or scored. The Git history shows this order.
 4. The first score is recorded before any correction. A later correction is reported next to it, with the reason.
 

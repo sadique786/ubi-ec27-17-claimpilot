@@ -10,7 +10,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Numeric
+from sqlalchemy import ForeignKey, Numeric, Text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -67,3 +68,31 @@ class Claim(Base):
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     updated_at: Mapped[datetime | None]
     version: Mapped[int]
+
+
+class TriagedClaim(Base):
+    """Gold read model: claim, policy and rule results. Holds no workflow status."""
+
+    __tablename__ = "claims_triage_view"
+
+    claim_id: Mapped[str] = mapped_column(primary_key=True)
+    policy_no: Mapped[str | None]
+    cover_type: Mapped[str | None]
+    policy_start: Mapped[date | None]
+    policy_end: Mapped[date | None]
+    vehicle_registration: Mapped[str | None]
+    vehicle_make: Mapped[str | None]
+    vehicle_model: Mapped[str | None]
+    vehicle_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    loss_type: Mapped[str]
+    loss_date: Mapped[date]
+    reported_at: Mapped[datetime]
+    estimated_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    coverage_result: Mapped[str]
+    preliminary_route: Mapped[str]
+    score: Mapped[int]
+    indicator_codes: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    sla_due_at: Mapped[datetime]
+    rules_version: Mapped[str]
+    run_id: Mapped[UUID | None]
+    published_at: Mapped[datetime]

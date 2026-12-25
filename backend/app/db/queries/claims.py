@@ -1,15 +1,15 @@
-"""Claims queue query.
+"""Claims queue query: Gold joined to the live workflow columns.
 
-Until the Gold table claims_triage_view exists (M2), the queue reads claims LEFT JOIN
-policies (decided 5 Dec 2026). LEFT JOIN keeps orphan claims, whose policy_no is NULL.
+Facts and rule results come from claims_triage_view; status and disposition come from
+claims, so a decision shows at once without touching Gold.
 """
 
 from dataclasses import dataclass
 
-from sqlalchemy import Row, func, select
+from sqlalchemy import Row, Select, func, select
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import Claim, Policy
+from backend.app.db.models import Claim, TriagedClaim
 
 
 @dataclass(frozen=True)
@@ -18,11 +18,14 @@ class ClaimFilters:
     loss_type: str | None = None
 
 
-def _filtered(statement, filters: ClaimFilters):
+def _queue(columns: tuple, filters: ClaimFilters) -> Select:
+    statement = select(*columns).join_from(
+        TriagedClaim, Claim, TriagedClaim.claim_id == Claim.claim_id
+    )
     if filters.status is not None:
         statement = statement.where(Claim.status == filters.status)
     if filters.loss_type is not None:
-        statement = statement.where(Claim.loss_type == filters.loss_type)
+        statement = statement.where(TriagedClaim.loss_type == filters.loss_type)
     return statement
 
 
@@ -31,23 +34,21 @@ def list_claims(
 ) -> tuple[list[Row], int]:
     """Return one page of queue rows (newest report first) and the total match count."""
     columns = (
-        Claim.claim_id,
-        Claim.policy_no,
-        Policy.cover_type,
-        Claim.loss_date,
-        Claim.reported_at,
-        Claim.loss_type,
-        Claim.estimated_amount,
+        TriagedClaim.claim_id,
+        TriagedClaim.policy_no,
+        TriagedClaim.cover_type,
+        TriagedClaim.loss_date,
+        TriagedClaim.reported_at,
+        TriagedClaim.loss_type,
+        TriagedClaim.estimated_amount,
         Claim.status,
         Claim.disposition,
     )
-    rows_query = _filtered(
-        select(*columns).outerjoin(Policy, Claim.policy_no == Policy.policy_no), filters
-    )
     rows_query = (
-        rows_query.order_by(Claim.reported_at.desc(), Claim.claim_id)
+        _queue(columns, filters)
+        .order_by(TriagedClaim.reported_at.desc(), TriagedClaim.claim_id)
         .limit(size)
         .offset((page - 1) * size)
     )
-    total = session.scalar(_filtered(select(func.count()).select_from(Claim), filters))
+    total = session.scalar(_queue((func.count(),), filters))
     return list(session.execute(rows_query).all()), total

@@ -1,6 +1,6 @@
 """Check the form of the AC-01 label files, never whether an answer is right (D8).
 
-coverage_labels.csv is written by Sadique from the policy wording alone. These checks
+coverage_labels.csv is written by Sadique from the policy wording. These checks
 catch typing mistakes. A message names the case and the column only, so running the
 tests gives no hint about the coverage rules and does not print the answers.
 """
