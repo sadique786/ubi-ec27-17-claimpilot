@@ -123,7 +123,7 @@ The workflow token is read-only, no repository secrets are used, and third-party
 *Planned (M4 onward)* in `docs/evidence/screenshots/`.
 
 ## 12. Acknowledgements and AI assistance
-Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). Details will be expanded before submission.
+Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). The policy wording and claims manual in `corpus/` were drafted with Claude, then reviewed and edited by the candidate. The 30 coverage labels are written by the candidate alone ([labelling guide](docs/testing/coverage_labelling_guide.md)). Details will be expanded before submission.
 
 ## 13. Known limitations
 To be filled from measured results; see [implementation status](docs/progress/implementation_status.md).
