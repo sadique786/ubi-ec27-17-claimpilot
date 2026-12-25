@@ -26,10 +26,11 @@ def test_login_returns_a_token_for_each_role(client, username: str, role: str) -
 def test_unknown_user_and_wrong_password_look_identical(client) -> None:
     wrong_password = login(client, "handler1", "not-the-password")
     unknown_user = login(client, "nobody", "not-the-password")
-    assert wrong_password.status_code == unknown_user.status_code == 401
-    first, second = wrong_password.json()["error"], unknown_user.json()["error"]
-    assert first["message"] == second["message"] == "Incorrect username or password"
-    assert first["code"] == second["code"] == "UNAUTHENTICATED"
+    null_character = login(client, "handler1\x00", "handler-password-123")
+    for response in (wrong_password, unknown_user, null_character):
+        assert response.status_code == 401
+        assert response.json()["error"]["message"] == "Incorrect username or password"
+        assert response.json()["error"]["code"] == "UNAUTHENTICATED"
 
 
 def test_inactive_user_cannot_log_in_or_use_an_old_token(client, prepared_db) -> None:
