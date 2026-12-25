@@ -1,0 +1,31 @@
+case_id,policy_found,start_date,end_date,cover_type,compulsory_excess,voluntary_excess,young_driver_excess,driver_age,loss_date,reported_date,loss_type,circumstance,third_party,injuries,police_report_no,estimated_amount,description
+LBL-01,yes,2026-04-22,2027-04-21,COMP,250.00,0.00,300.00,46,2026-10-20,2026-10-21,collision,wear_or_breakdown,yes,no,,5600.00,Worn brakes failed and the car hit a stationary van. Both were damaged.
+LBL-02,yes,2026-01-01,2026-12-31,COMP,250.00,0.00,300.00,34,2026-01-01,2026-01-01,fire,none_reported,no,no,,6100.00,Fire started in the engine bay during a drive.
+LBL-03,yes,2026-06-01,2027-05-31,COMP,250.00,0.00,300.00,47,2026-09-25,2026-09-21,collision,none_reported,no,no,,1700.00,Hit a bollard outside a shop.
+LBL-04,yes,2026-03-15,2027-03-14,COMP,300.00,0.00,300.00,44,2026-06-01,2026-07-20,collision,none_reported,no,no,,2100.00,Hit a kerb and damaged the front of the car.
+LBL-05,yes,2026-03-05,2027-03-04,COMP,250.00,0.00,300.00,40,2026-09-03,2026-09-04,third_party_injury,none_reported,no,yes,,2200.00,Injury reported after the car stopped suddenly.
+LBL-06,yes,2026-05-20,2027-05-19,TPFT,250.00,0.00,300.00,30,2026-10-05,2026-10-05,third_party_injury,hire_or_reward,yes,yes,,7600.00,A pedestrian was hurt while the driver was carrying a paying passenger.
+LBL-07,yes,2026-03-01,2027-02-28,TPO,250.00,0.00,0.00,37,2026-06-20,2026-06-20,windscreen,none_reported,no,no,,320.00,A stone thrown up by a lorry cracked the windscreen.
+LBL-08,yes,2026-04-10,2027-04-09,TPFT,250.00,0.00,300.00,27,2026-08-15,2026-08-16,vandalism,none_reported,no,no,,860.00,Mirror kicked off and door dented.
+LBL-09,yes,2026-02-15,2027-02-14,TPFT,250.00,150.00,300.00,24,2026-08-03,2026-08-04,theft,none_reported,no,no,PR-26-10482,7200.00,Car gone from outside the house in the morning.
+LBL-10,yes,2026-04-01,2027-03-31,TPO,250.00,0.00,300.00,22,2026-07-07,2026-07-08,collision,none_reported,yes,no,,2600.00,Ran into the back of another car at a junction. Both cars damaged.
+LBL-11,yes,2026-05-05,2027-05-04,COMP,250.00,0.00,300.00,39,2026-07-22,2026-07-22,collision,alcohol_or_drugs,no,no,,5200.00,Left the road late at night. Driver failed a breath test.
+LBL-12,yes,2026-05-20,2027-05-19,COMP,250.00,100.00,300.00,38,2026-08-08,2026-08-08,fire,wear_or_breakdown,no,no,,2900.00,Old wiring failed and burned part of the dashboard.
+LBL-13,yes,2026-06-01,2027-05-31,COMP,400.00,250.00,300.00,50,2026-10-14,2026-10-14,vandalism,none_reported,no,no,,520.00,Paint sprayed on the bonnet.
+LBL-14,yes,2026-03-15,2027-03-14,COMP,300.00,0.00,300.00,29,2026-09-10,2026-09-10,theft,keys_left_in_vehicle,no,no,PR-26-22107,11800.00,Car taken at a petrol station while the driver was paying inside.
+LBL-15,yes,2025-06-01,2026-05-31,COMP,250.00,0.00,300.00,52,2026-05-31,2026-06-02,collision,none_reported,no,no,,980.00,Scraped a post while leaving a car park.
+LBL-16,yes,2026-03-05,2027-03-04,TPO,250.00,0.00,0.00,28,2026-11-11,2026-11-11,theft,none_reported,no,no,,8300.00,Car missing from a station car park.
+LBL-17,yes,2026-02-01,2027-01-31,TPFT,250.00,0.00,0.00,58,2026-04-25,2026-04-26,fire,none_reported,no,no,,3900.00,Flames under the bonnet while parked.
+LBL-18,yes,2026-04-01,2027-03-31,TPO,250.00,0.00,0.00,48,2026-09-12,2026-09-12,collision,none_reported,no,no,,1500.00,Reversed into a tree on the driveway.
+LBL-19,yes,2026-01-10,2027-01-09,COMP,250.00,100.00,300.00,41,2026-05-14,2026-05-15,collision,none_reported,no,no,,1850.00,Slid on a wet road and hit a low wall.
+LBL-20,yes,2026-02-15,2027-02-14,TPFT,300.00,0.00,300.00,45,2026-08-11,2026-08-11,theft,none_reported,no,no,,6400.00,Car taken from a supermarket car park.
+LBL-21,yes,2026-01-20,2027-01-19,COMP,200.00,100.00,300.00,25,2026-10-02,2026-10-03,flood,none_reported,no,no,,4300.00,Street flooded and water entered the car.
+LBL-22,yes,2026-04-10,2027-04-09,TPO,250.00,0.00,300.00,31,2026-08-28,2026-08-28,third_party_injury,none_reported,yes,yes,,3400.00,A cyclist was knocked over at a roundabout.
+LBL-23,yes,2026-01-01,2026-12-31,COMP,250.00,0.00,300.00,42,2025-12-31,2026-01-02,flood,none_reported,no,no,,3700.00,River burst its banks and covered the car park.
+LBL-24,yes,2025-06-01,2026-05-31,COMP,250.00,0.00,300.00,33,2026-06-01,2026-06-01,vandalism,none_reported,no,no,,740.00,Side of the car scratched overnight.
+LBL-25,yes,2026-02-10,2027-02-09,COMP,250.00,0.00,300.00,55,2026-05-17,2026-05-17,collision,racing,no,no,,9400.00,Hit the barrier during a timed lap at a track.
+LBL-26,yes,2026-05-05,2027-05-04,COMP,250.00,0.00,300.00,36,2026-08-19,2026-08-20,collision,unlicensed_driver,yes,yes,,8900.00,Hit a parked van and its driver was hurt. The person driving had been disqualified.
+LBL-27,yes,2026-01-20,2027-01-19,COMP,200.00,200.00,350.00,23,2026-03-18,2026-03-18,windscreen,none_reported,no,no,,410.00,Long crack across the windscreen.
+LBL-28,yes,2026-02-10,2027-02-09,COMP,250.00,150.00,300.00,24,2026-07-30,2026-07-31,collision,none_reported,yes,no,,4800.00,Two cars touched while changing lanes. Both were damaged.
+LBL-29,yes,2026-02-01,2027-01-31,TPO,250.00,0.00,0.00,61,2026-05-09,2026-05-09,fire,none_reported,no,no,,5100.00,Car burned in a garage fire.
+LBL-30,no,,,,,,,,2026-07-02,2026-07-02,collision,none_reported,no,no,,1300.00,Hit a gatepost. The policy number given does not match any policy.

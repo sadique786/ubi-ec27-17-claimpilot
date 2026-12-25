@@ -10,7 +10,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 |---|---|---|
 | M0 Blueprint freeze | 5 Dec | Verified: blueprint rev 2.1 approved in writing by Sadique Ul Hussain, 5 Dec 2026 |
 | M1 Foundation + thin slice | 6 to 9 Dec | In progress |
-| M2 Wording, rules, pipeline | 10 to 13 Dec | Planned |
+| M2 Wording, rules, pipeline | 25 to 27 Dec (planned 10 to 13 Dec) | In progress |
 | M3 Backend + database | 14 to 16 Dec | Planned |
 | M4 Frontend | 17 to 19 Dec | Planned |
 | M5 RAG + evaluation | 20 to 22 Dec | Planned |
@@ -33,7 +33,20 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login �
 | M1.7 | CI (`.github/workflows/ci.yml`): Python (lint, import contracts, all tests incl. DB against pgvector, backend coverage gate 60%), frontend, gitleaks full history, Docker build + compose smoke test (`infra/smoke-test.sh`) | Verified | 2026-12-05, Claude's workspace: full suite 161/161 with `CLAIMPILOT_REQUIRE_DB_TESTS=1` (and shown to error, not skip, without a database); backend coverage 94% (gate passes at 60, fails at 99); gitleaks 8.30.1 over full history: no leaks; workflow YAML parses. The workflow itself and the smoke test run only on GitHub. **GitHub Actions 2026-12-05:** PR #6 run 47560516026 all four jobs green (Python 161 passed, 0 skipped, backend coverage 94%; frontend; gitleaks; Docker smoke test passed). Gate check (throwaway branch `ci-gate-check`, run 47560553487): each job failed on its deliberate mistake (ESLint unused variable; failing pytest; fake GitHub-token string found by gitleaks; Dockerfile running a missing npm script). |
 | M1.8 | Ollama setup doc (`docs/runbook/ollama_setup_macos.md`), benchmark B1 harness (`ai/benchmarks/`, stdlib only), `infra/bench/run-b1.sh`, `infra/bench/system-monitor.sh`, manual `.github/workflows/eight_gb.yml`, ADR-005 written (Provisional) | In progress (first Mac run done, no model chosen) | 2026-12-05, Claude's workspace: 22 B1 tests pass, including the full harness against a scripted fake Ollama server (tool loop, scoring, timings, report); scoring shown to fail when a rule is removed; system monitor run locally. **Not run:** B1 with a real model (ollama.com and the model registry are blocked in this workspace). **Mac run 2026-12-25** (MacBook Air M4, 16 GB, Ollama 0.40.25, run by Sadique): completed for three models, none met the 90/95 rule; causes and raw results in docs/evidence/b1/. The 4B candidate was a thinking-only build and is replaced (ADR-005 amendment 1). Fix checked in Claude's workspace 2026-12-25: 186/186 tests (92 unit + 94 database and API), ruff and import contracts clean; the new scoring code gives the same baseline metrics and report. Merged in PR #11. **Mac run of the new 4B build 2026-12-25** (run by Sadique, twice, identical answers): 100% valid tool calls, 100% valid JSON, meets 90/95 on 16 GB; no model chosen. 8 GB preparation checked in Claude's workspace 2026-12-25: 188/188 tests (94 unit + 94 database and API). **Next:** the 8 GB workflow. |
 
-## Decisions made during M1
+## M2 modules
+
+M2 exit criteria: checksum test, re-run test, one-route test, clause-ID test, pipeline-role test and rule unit tests all pass.
+
+| # | Module | Status | Evidence |
+|---|---|---|---|
+| M2.1 | Policy wording and claims manual with clause IDs (`corpus/`), clause parser (`pipelines/corpus.py`), 30 blank coverage cases and [labelling guide](../testing/coverage_labelling_guide.md) | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 207/207 passed, ruff clean, 3/3 import contracts kept. The checks cover clause format, unique IDs, cross-references and the form of the case and label sheets. The text itself still needs Sadique's review |
+| M2.2 | 30 coverage labels, written by Sadique from the wording only | Planned | |
+| M2.3 | Seeded generator: 5,000 policies, 10,000 claims, truth file | Planned | |
+| M2.4 | `core/` rules (coverage, excess, indicators, triage) and first rules evaluation | Planned | |
+| M2.5 | Migration 0002, Gold tables, 7 DQ checks, publish, `process_fnol` | Planned | |
+| M2.6 | Queue reads Gold; compose runs the full data set | Planned | |
+
+## Decisions made during M1 and M2
 
 | Date | Decision | Approved by |
 |---|---|---|
@@ -51,6 +64,7 @@ M1 exit criteria: CI green on a PR; `docker compose up` shows the slice (login �
 | 2026-12-25 | Ollama pinned to 0.40.25 (was 0.40.21) in the guide, README and 8 GB workflow, to match the Mac results; B1 starts only when Ollama holds no model and records idle memory. | Sadique Ul Hussain |
 | 2026-12-25 | B1: 4B candidate changed to `qwen3:4b-instruct-2507-q4_K_M` (the `qwen3:4b` tag cannot turn thinking off); B1 records stop reason, step text and model digest; scoring unchanged. ADR-005 amendment 1, still Provisional. | Sadique Ul Hussain |
 | 2026-12-05 | DB container credentials (superuser + three role passwords) live in a fourth git-ignored file, `.env.db`, read only by the `db` container. The blueprint said the db gets the superuser password but named no file. Recorded in ADR-009. | Sadique Ul Hussain |
+| 2026-12-25 | Milestone 2 design approved with six changes to blueprint 2.1 (list in [requirements.md](../requirements/requirements.md#data-requirements)); first rules evaluation runs in M2.4 instead of only in M7; coverage rules are not shown before the labels are committed. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 
