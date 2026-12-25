@@ -23,7 +23,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | In progress |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | In progress |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
-| AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test | M3 | Planned |
+| AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test | M3 | In progress |
 | AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 | In progress |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | Planned |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |

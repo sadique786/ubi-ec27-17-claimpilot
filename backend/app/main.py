@@ -6,8 +6,6 @@ Start-up order: settings validated → engine created → database role verified
 step fails, the process exits before accepting requests.
 """
 
-import logging
-
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
@@ -16,6 +14,7 @@ from sqlalchemy.orm import sessionmaker
 from backend.app import errors
 from backend.app.api import auth, claims, health
 from backend.app.db.session import create_db_engine, verify_runtime_role
+from backend.app.logs import configure_logging
 from backend.app.settings import Settings
 
 API_PREFIX = "/api/v1"
@@ -24,7 +23,7 @@ PUBLIC_PATHS = {"/health", f"{API_PREFIX}/auth/token"}  # everything else needs 
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
     settings = settings or Settings()
-    logging.basicConfig(level=settings.log_level)
+    configure_logging(settings.log_level)
     engine = engine or create_db_engine(settings.database_url)
     verify_runtime_role(engine)
 
@@ -33,7 +32,6 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.state.engine = engine
     app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
 
-    errors.install(app)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -41,8 +39,9 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         allow_headers=["Authorization", "Content-Type", errors.REQUEST_ID_HEADER],
         expose_headers=[errors.REQUEST_ID_HEADER],
     )
+    errors.install(app)
 
-    api = APIRouter(prefix=API_PREFIX)
+    api = APIRouter(prefix=API_PREFIX, responses=errors.error_responses(500, 503))
     api.include_router(auth.public_router)
     api.include_router(auth.protected_router)
     api.include_router(claims.router)

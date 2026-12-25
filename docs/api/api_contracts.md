@@ -46,9 +46,29 @@ Every error, including 404, 405, 422 and 500, has the same shape and an `X-Reque
 | Status | code |
 |---|---|
 | 401 | UNAUTHENTICATED (missing, invalid, expired token; failed login, the same message for unknown user and wrong password) |
-| 403 | FORBIDDEN (role checks arrive in M3/M6) |
+| 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; first used on `/pipeline/runs` in M3.4) |
 | 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED |
-| 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed |
+| 409 | CONFLICT: a unique or foreign key rule in the database refused the write |
+| 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed. Also used, without details, when the database refuses a value |
 | 500 | INTERNAL_ERROR with the fixed message "Internal server error"; the real exception is only logged, with the request id |
+| 503 | SERVICE_UNAVAILABLE: the database cannot be reached or has no free connection |
 
 A client may send its own `X-Request-ID` (letters, digits, `.`, `_`, `-`, up to 64 characters); anything else is replaced by a generated id.
+
+Swagger shows this error schema for every error an endpoint can return. A new route declares its errors with `error_responses(...)` from `backend/app/errors.py`; a test fails if one shows FastAPI's own 422 format.
+
+## Saving
+
+A request's database changes are committed **before** the response is sent, so a 2xx answer always means "saved". This needs `Depends(get_session, scope="function")` (already in `SessionDep`): FastAPI's default runs the commit after the response, and a failed commit would still look like a success.
+
+## Logs
+
+The backend writes one JSON object per line to standard output (`backend/app/logs.py`), including uvicorn's own messages. Each request adds one line:
+
+```json
+{"time": "2026-12-25T21:30:00.123+00:00", "level": "INFO", "logger": "backend.requests", "message": "request", "request_id": "trace-9", "method": "GET", "route": "/api/v1/claims", "status": 200, "duration_ms": 31.4, "user_id": 1}
+```
+
+- `route` is the template (`/api/v1/claims/{claim_id}`), or null when nothing matched. Raw paths, query strings, bodies, tokens and passwords are never logged; uvicorn's access log is off because it prints query strings.
+- 5xx answers are logged at level ERROR, and the cause is on its own line with the same `request_id`.
+- For a database error the log has the SQLSTATE, table, constraint and the SQL without its values. PostgreSQL's own message is left out because it can quote a whole claim.

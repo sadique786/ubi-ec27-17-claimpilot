@@ -1,21 +1,29 @@
 """GET /health: public liveness and database reachability (Ollama is added in M5)."""
 
-from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from typing import Literal
+
+from fastapi import APIRouter, Request, Response
+from pydantic import BaseModel
 from sqlalchemy import text
 
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health")
-def health(request: Request) -> JSONResponse:
+class Health(BaseModel):
+    status: Literal["ok", "degraded"]
+    database: Literal["ok", "unreachable"]
+
+
+@router.get(
+    "/health",
+    response_model=Health,
+    responses={503: {"model": Health, "description": "The database is unreachable"}},
+)
+def health(request: Request, response: Response) -> Health:
     try:
         with request.app.state.engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        database = "ok"
     except Exception:  # reachability only; the reason is not exposed
-        database = "unreachable"
-    status = "ok" if database == "ok" else "degraded"
-    return JSONResponse(
-        {"status": status, "database": database}, status_code=200 if status == "ok" else 503
-    )
+        response.status_code = 503
+        return Health(status="degraded", database="unreachable")
+    return Health(status="ok", database="ok")
