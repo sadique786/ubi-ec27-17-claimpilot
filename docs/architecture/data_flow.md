@@ -9,7 +9,7 @@ Six flows move data through ClaimPilot. Batch data and single online claims shar
 
 | Data | Source of truth | Only writer | Readers | Notes |
 |---|---|---|---|---|
-| Bronze (data/bronze/) | Raw synthetic policies CSV, FNOL JSON, API-captured FNOL JSON | Pipeline (batch), pipelines.process_fnol (online) | Silver step | Never modified after write; one folder per run_date plus manifest |
+| Bronze (data/bronze/) | Raw synthetic policies CSV, FNOL JSON, API-captured FNOL JSON | Pipeline (batch). The online capture is not built yet: process_fnol writes no files (ADR-010), so M3 decides where it goes | Silver step | Never modified after write; one folder per run_date plus manifest |
 | Silver (data/silver/) | Validated, typed, deduplicated, joined records | Pipeline | Gold step | Rebuilt per run; Parquet; checksummed in pipeline_runs |
 | claims_triage_view (Gold, PostgreSQL only) | Gold read model: claim + policy context, coverage pre-check, preliminary route, indicators | Gold publish (batch or process_fnol) | GET /claims | Holds **no** workflow status |
 | queue_metrics (Gold, PostgreSQL only) | Batch analytics per preliminary route, loss type and day, with as_of run | Gold publish | Dashboard charts | Labelled "as of run X" |
@@ -32,7 +32,7 @@ GET /claims runs one SQL query: claims_triage_view JOIN claims on claim_id. Anal
 1. **Run identity.** Every run gets a run_id (UUID) and a params_hash (SHA-256 of the sorted parameters). Partitions are keyed by run_date and params_hash, so the same parameters always target the same partition.
 1. **Determinism.** The generator uses one seeded random generator; outputs are written with sorted rows and fixed column order, and each file's SHA-256 is stored in the run manifest. AC-06 compares manifests of two runs.
 1. **Idempotency.** Re-running with the same parameters overwrites the same Bronze and Silver partition and upserts by natural key in PostgreSQL; claims are inserted only if absent (ON CONFLICT DO NOTHING) with the workflow columns at their defaults, and the pipeline role has no right to update them.
-1. **Transactional publish.** Bronze and Silver files are written and checksummed first. Gold rows are computed in memory, validated (row counts, one route per claim, DQ gate), then published to PostgreSQL in one transaction (Gold tables, triage_scores and pipeline_runs status PUBLISHED). If that transaction fails, PostgreSQL is unchanged and the run is marked FAILED; its files stay under its run_id but are never read as current. The transaction covers PostgreSQL only; no atomicity across files and PostgreSQL is claimed.
+1. **Transactional publish.** Bronze and Silver files are written and checksummed first. One PostgreSQL transaction then stores the reference data and new claims, computes the Gold rows for every stored claim, checks that each claim has one route, and sets the pipeline_runs status to PUBLISHED. If that transaction fails, PostgreSQL is unchanged and the run is marked FAILED; its files stay under its run_id but are never read as current. The transaction covers PostgreSQL only; no atomicity across files and PostgreSQL is claimed.
 1. **Online claims.** process_fnol runs the same Silver and Gold functions for one claim inside the API transaction. The next batch recomputes that claim to an identical Gold row, which the test for ER-A checks.
 ## DQ checks (rubric needs 5 or more)
 
@@ -44,6 +44,6 @@ GET /claims runs one SQL query: claims_triage_view JOIN claims on claim_id. Anal
 | 4 | claim_id unique, no duplicate FNOL | Silver | [R] |
 | 5 | estimated_amount above 0 and below a sanity cap | Silver | [R] |
 | 6 | loss_date not in the future and not after reported_at | Silver | [R] |
-| 7 | Every Gold claim has exactly one preliminary route | Gold | AC-02 [R] |
+| 7 | Every claim has exactly one preliminary route | Gold | AC-02 [R] |
 
-Results go to dq_results (run_id, check, layer, passed, failed_count, sample IDs) and the DQ panel. Lineage: every Gold row carries run_id and source file; pipeline_runs stores parameters, timings, row counts per layer and status.
+Checks 1 to 6 have severity WARN: the claim is kept and the problem is recorded. Check 7 has severity BLOCK: if it fails, nothing is published. Results go to dq_results (run_id, check, layer, severity, passed, checked_count, failed_count, sample IDs) and the DQ panel (M4). Lineage: every Gold row carries run_id, and the run's checksums name its source files; pipeline_runs stores parameters, timings, row counts per layer and status.

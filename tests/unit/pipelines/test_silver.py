@@ -119,9 +119,14 @@ def test_conflicting_duplicates_are_all_rejected() -> None:
         ({"reported_at": "2026-05-02T10:00:00"}, "reported_at: timezone missing"),
         ({"estimated_amount": "abc"}, "estimated_amount: not a number"),
         ({"estimated_amount": 10.005}, "estimated_amount: more than 2 decimal places"),
+        ({"estimated_amount": 10**10}, "estimated_amount: too large"),  # over numeric(12,2)
+        ({"estimated_amount": "1e30"}, "estimated_amount: too large"),
         ({"injuries": "yes"}, "injuries: not true/false"),
         ({"description": "  "}, "description: missing"),
         ({"claim_id": None}, "claim_id: missing"),
+        ({"description": "a\x00b"}, "description: contains a character that cannot be stored"),
+        ({"claim_id": "\ud800"}, "claim_id: contains a character that cannot be stored"),
+        ({"reported_at": "0001-01-01T00:00:00+05:00"}, "reported_at: impossible time"),
     ],
 )
 def test_invalid_field_is_rejected_with_reason(change: dict, reason: str) -> None:
@@ -143,6 +148,27 @@ def test_valid_claim_is_typed() -> None:
     assert row["estimated_amount"] == Decimal("1234.50")
     assert bool(row["third_party"]) is True
     assert bool(row["policy_found"]) is True
+
+
+def test_record_that_is_not_an_object_is_rejected() -> None:
+    claims, rejected = silver.build_claims([_claim(), None, "text"], POLICIES)
+    assert len(claims) == 1
+    assert [r["reason"] for r in rejected] == ["record: not a JSON object"] * 2
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("vehicle_value", "0", "vehicle_value: zero"),
+        ("year", "99999999999", "year: too large"),
+    ],
+)
+def test_policy_number_out_of_range_is_rejected(sample_policies, field, value, reason) -> None:
+    raw = sample_policies.head(1).copy()
+    raw.loc[:, field] = value
+    policies, rejected = silver.build_policies(raw)
+    assert policies.empty
+    assert rejected[0]["reason"] == reason
 
 
 def test_policy_end_before_start_is_rejected(sample_policies) -> None:

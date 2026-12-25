@@ -1,6 +1,6 @@
-# Data pipeline (Bronze → Silver → publish)
+# Data pipeline (Bronze → Silver → Gold)
 
-Status: **M1.3 increment plus the M2.3 generator** (no rules, no Gold yet). DQ checks, Gold tables and `process_fnol` arrive in M2.5. Decisions: [ADR-003](../adr/ADR-003-local-medallion.md) (layers), [ADR-009](../adr/ADR-009-database-roles.md) (pipeline role).
+Status: complete for Milestone 2 (generator M2.3, Gold, quality checks and `process_fnol` M2.5). Decisions: [ADR-003](../adr/ADR-003-local-medallion.md) (layers), [ADR-007](../adr/ADR-007-pure-rules.md) (rules), [ADR-010](../adr/ADR-010-online-fnol.md) (online claims), [ADR-009](../adr/ADR-009-database-roles.md) (pipeline role).
 
 ## Run it
 
@@ -9,7 +9,7 @@ Needs `DATABASE_URL` (`claimpilot_pipeline`) and `DATA_DIR`, for example from `.
 ```bash
 uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
 ```
-Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED in `pipeline_runs`). On success it prints a JSON summary: run_id, params_hash, policies upserted, claims inserted / already present, orphan count.
+Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED in `pipeline_runs`). On success it prints a JSON summary: run_id, params_hash, policies upserted, claims inserted / already present / ignored because their facts changed, orphan count, claims per route and failed checks.
 
 ## Data flow
 
@@ -19,23 +19,52 @@ Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED 
 | Run log | `publish.start_run` | | `pipeline_runs` row, status RUNNING (own transaction) | Every run is visible, including failed ones |
 | Bronze | `bronze.py` | `policies.csv`, `fnol.json` | `DATA_DIR/bronze/run_date=…/params=…/` + `manifest.json` | Bytes copied unchanged; never edited |
 | Silver | `silver.py` (pure functions) | the **Bronze copies** | `DATA_DIR/silver/run_date=…/params=…/{policies,claims,rejected}.parquet` | Typed, validated, de-duplicated, joined; sorted rows and fixed columns so checksums repeat |
-| Publish | `publish.publish_silver` | the **Silver files on disk** | `policies`, `vehicles` (upsert), `claims` intake columns (insert if absent), run PUBLISHED | One PostgreSQL transaction |
-| Failure | `publish.fail_run` | | run FAILED (new transaction after the rollback) | PostgreSQL unchanged by the failed run |
+| Checks 1 to 6 | `quality.silver_checks` | the Silver files on disk | results in memory | They warn; the claim is kept |
+| Publish | `publish.publish` | the **Silver files on disk** | `policies`, `vehicles` (upsert), `claims` intake columns (insert if absent), then the Gold step below, `dq_results`, run PUBLISHED | One PostgreSQL transaction |
+| Gold | `gold.build_all` (pure functions) | **every claim in PostgreSQL**, online ones included | `triage_scores`, `claims_triage_view` (upsert), `queue_metrics` (rebuilt) | `core/` rules; check 7 must pass or everything rolls back |
+| Failure | `publish.fail_run` | | run FAILED and the check results so far (new transaction after the rollback) | PostgreSQL unchanged by the failed run |
 
-`pipelines` imports only `core` (import-linter). The policy-period rule is `core.policy_period.loss_within_period` (both ends inclusive until the M2 policy wording defines the boundary), so the online FNOL path in M2 will use the same rule.
+`pipelines` imports only `core` (import-linter). The rules live in `core/`; the pipeline only gathers their inputs and stores their results.
 
 ## Silver rules (decided 5 Dec 2026)
 
 - **Nothing is dropped silently.** Every input record ends in Silver or in `rejected.parquet` with a reason and the record exactly as received.
 - **Exact duplicates** (all fields identical): one copy kept, each extra copy recorded as `exact_duplicate_removed`.
 - **Conflicting duplicates** (same key, different content): all copies rejected as `conflicting_duplicate`; the pipeline does not guess which is right.
+- **One bad record never stops the run.** Values that PostgreSQL could not store (a number that is too large, a null character) reject only that record.
 - **All problems of a record are reported together**, e.g. `loss_type: 'meteor' not allowed; estimated_amount: negative`.
 - **Orphan claims** (policy number not in the valid policies) are kept: Silver keeps `policy_no` as received with `policy_found = false` and `loss_in_period = null`; the published `claims.policy_no` is NULL because it is a foreign key.
 - `loss_in_period` is a flag, not a rejection: the claim is still published (coverage decisions come from `core/` rules in M2).
 
+## Gold
+
+- **Computed from the stored claims, not from the file.** Claims from the API are in PostgreSQL but not in the batch input, and they need a route too.
+- **Each claim is judged on what was known when it was reported.** The frequent-claims indicator counts only claims reported earlier on the same policy (ties: lower claim ID first). A later claim never changes an older result.
+- **Report times are UTC.** The report day, the metric day and the target date (2, 5 or 10 days after the report, manual CM-7.1) all use UTC.
+- **One vehicle per policy.** If a policy ever has two vehicle rows, the one added last counts.
+- **Repeatable.** `pipeline_runs.checksums.gold.content` is a SHA-256 of all rule results. It leaves out run IDs and run times, so equal data gives an equal hash.
+
+`fnol.process_fnol` gives one online claim the same result as the batch (ADR-010). The API endpoint arrives in M3.
+
+## Quality checks (assignment 6.4)
+
+Every run saves seven rows in `dq_results`: how many records were checked, how many failed, and the first 20 failing IDs.
+
+| Check | What fails | Severity | Failed in the full data set |
+|---|---|---|---|
+| `loss_date_within_policy_period` | Loss date outside the policy period (claims with a known policy) | WARN | 300 |
+| `policy_number_exists` | Policy number not in the policy data | WARN | 100 |
+| `vehicle_registration_format` | Registration of a policy or claim is not a valid UK format | WARN | 200 |
+| `no_duplicate_claims` | Claim ID sent twice, claim ID already stored with other facts, or same policy, date and loss type as an earlier claim | WARN | 50 |
+| `estimate_plausible` | Estimate is £0 or above £500,000 | WARN | 30 |
+| `dates_in_order` | Loss after the report, or report after the run date | WARN | 30 |
+| `one_route_per_claim` | A claim without exactly one route (AC-02) | **BLOCK** | 0 |
+
+The six warnings equal the generator's truth file claim by claim, which a test checks.
+
 ## Idempotency and decisions (ER-E, D3)
 
-Re-running the same input targets the same Bronze and Silver partition (overwritten with identical bytes), upserts policies and vehicles, and inserts claims with `ON CONFLICT DO NOTHING`. The pipeline role has no UPDATE on `claims`, so a re-run can never change a claim's workflow columns, which the tests check end to end.
+Re-running the same input targets the same Bronze and Silver partition (overwritten with identical bytes), upserts policies and vehicles, and inserts claims with `ON CONFLICT DO NOTHING`. The pipeline role has no UPDATE on `claims`, so a re-run can never change a claim's workflow columns, which the tests check end to end. If a stored claim ID arrives again with different facts, the stored claim stays and the ID appears in `no_duplicate_claims`.
 
 ## Synthetic data generator (FR-M01, AC-06)
 
@@ -65,8 +94,6 @@ The defaults are `--seed 42 --policies 5000 --claims 10000 --as-of 2026-12-01`. 
 | 5 claims on one policy; the 4th and 5th count | 1% of policies | 100 claims |
 
 A small data set gets at least one claim per condition. Registrations use UK year codes 30 to 49, which are not issued before 2030.
-
-`circumstance` is generated now and stays in Bronze; Silver and PostgreSQL pick it up with migration 0002 (M2.5).
 
 ## Committed sample (`data/sample/bronze/`)
 

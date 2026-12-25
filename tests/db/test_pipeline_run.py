@@ -57,7 +57,7 @@ def test_ac1_one_command_publishes_the_sample(test_db, first_run) -> None:
         (first_run["run_id"],),
     )
     assert (status, rows_bronze, rows_silver) == ("PUBLISHED", 32, 26)
-    assert set(checksums) == {"bronze", "silver"}
+    assert set(checksums) == {"bronze", "silver", "gold"}
     assert set(checksums["silver"]) == {"policies.parquet", "claims.parquet", "rejected.parquet"}
 
 

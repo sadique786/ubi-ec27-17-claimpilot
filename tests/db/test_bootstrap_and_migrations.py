@@ -4,7 +4,10 @@ import pytest
 
 pytestmark = pytest.mark.db
 
-M1_TABLES = {"users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"}
+TABLES = {
+    *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),  # 0001
+    *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),  # 0002
+}
 
 
 def test_roles_exist_without_elevated_attributes(conn_as) -> None:
@@ -66,7 +69,7 @@ def test_every_table_is_owned_by_claimpilot_owner(conn_as) -> None:
         "SELECT tablename, tableowner FROM pg_tables WHERE schemaname = 'public'"
     )
     tables = dict(owners.fetchall())
-    assert M1_TABLES <= set(tables)
+    assert set(tables) == TABLES | {"alembic_version"}
     assert set(tables.values()) == {"claimpilot_owner"}
 
 
@@ -106,4 +109,4 @@ def test_downgrade_then_upgrade_round_trip(test_db, conn_as) -> None:
     up = test_db.alembic("upgrade", "head")
     assert up.returncode == 0, up.stderr
     current = test_db.alembic("current")
-    assert "0001 (head)" in current.stdout
+    assert "0002 (head)" in current.stdout

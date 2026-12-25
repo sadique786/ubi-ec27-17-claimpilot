@@ -1,10 +1,11 @@
-"""Triage score and preliminary route (FR-M03, AC-02; manual CM-4.1 and CM-4.2).
+"""Triage score, preliminary route and time target (FR-M03, AC-02; manual CM-4.1, CM-4.2, CM-7.1).
 
 Points add up and two thresholds give the route. There are no overrides, so the points
 explain every route. The route only sorts the queue: a team leader decides (ADR-008).
 """
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 
@@ -27,6 +28,10 @@ class Route(StrEnum):
     FAST_TRACK = "FAST_TRACK"
     STANDARD = "STANDARD"
     COMPLEX = "COMPLEX"
+
+
+# CM-7.1: calendar days from the report to a first decision.
+TARGET_DAYS = {Route.FAST_TRACK: 2, Route.STANDARD: 5, Route.COMPLEX: 10}
 
 
 @dataclass(frozen=True)
@@ -61,6 +66,10 @@ def triage(
     else:
         route = Route.FAST_TRACK
     return Triage(route, score, tuple((name, value) for name, value in points if value))
+
+
+def decision_due_at(route: Route, reported_at: datetime) -> datetime:
+    return reported_at + timedelta(days=TARGET_DAYS[route])
 
 
 def _estimate_points(amount: Decimal) -> int:

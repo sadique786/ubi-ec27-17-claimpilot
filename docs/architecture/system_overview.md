@@ -54,7 +54,7 @@ Arrows mean "may import". `core` imports nothing from the project; `ai` imports 
 | RecommendationService | Only writer of recommendations and of the workflow columns on claims; approval transaction with audit | Be reachable by the agent except through create_pending() | Repositories |
 | Database layer (backend/app/db + migrations) | SQLAlchemy models, repositories, Alembic (single DDL owner), DB roles | Be imported by ai/ or pipelines/ | PostgreSQL |
 | Pipeline runner (pipelines/ CLI) | Batch: generate, Bronze, Silver, Gold, DQ, run log, transactional Gold publish, corpus ingestion | Update workflow, recommendation or audit tables (no DB grant) | data/, PostgreSQL (pipeline role), Ollama embeddings, core/ |
-| pipelines/ library functions | process_fnol() and build_gold_rows(): the same transforms the batch uses | Know about HTTP or users | core/ |
+| pipelines/ library functions | process_fnol() and build_gold(): the same transforms the batch uses | Know about HTTP or users | core/ |
 | core/ | Coverage decision with clause IDs, triage score and preliminary route, fraud indicators, registration and field validators, excess calculation | Any I/O, clock reads, DB, HTTP or LLM | Nothing |
 | RAG (ai/rag) | Query embedding, top-k retrieval, prompt, answer schema, citation verification, refusal | Write any table | retrieve function, Ollama |
 | Agent orchestrator (ai/agent) | LangGraph state, tool-selection loop, step limit, timeout, error handling, output validation, trace events | Hold a DB session, approve, execute actions | Tool and retrieve functions passed in by the backend |
