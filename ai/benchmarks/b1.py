@@ -1,11 +1,12 @@
 """Benchmark B1 (D5, ADR-005): can a local model drive ClaimPilot's agent tools?
 
-    uv run python -m ai.benchmarks.b1 --model qwen3:4b --machine "MacBook Air M4, 16 GB"
+    uv run python -m ai.benchmarks.b1 --model qwen3:1.7b --machine "MacBook Air M4, 16 GB"
 
 For each of the ten scripted claims the model gets the four mock tools and must call
 them, then answer in a fixed JSON shape. Recorded per case: every tool call and whether
-it was valid, the final answer and whether it was valid JSON, steps, latency and
-Ollama's own token timings. Peak Ollama memory is sampled across the whole run.
+it was valid, the final answer and whether it was valid JSON, the text and stop reason
+of every step, latency and Ollama's own token timings. Peak Ollama memory is sampled
+across the whole run.
 Results are written as JSON; `ai.benchmarks.b1_report` turns them into markdown.
 """
 
@@ -58,8 +59,12 @@ def run_case(base_url: str, model: str, options: dict, case: dict) -> dict[str, 
             outcome = "TIMEOUT" if "timed out" in str(exc) else "ERROR"
             final["problem"] = str(exc)
             break
+        message = reply.get("message", {})
         llm_calls.append(
             {
+                "done_reason": reply.get("done_reason"),
+                "content": message.get("content", ""),
+                "thinking": message.get("thinking"),
                 "prompt_tokens": reply.get("prompt_eval_count", 0),
                 "output_tokens": reply.get("eval_count", 0),
                 "prompt_s": reply.get("prompt_eval_duration", 0) / 1e9,
@@ -68,7 +73,6 @@ def run_case(base_url: str, model: str, options: dict, case: dict) -> dict[str, 
                 "total_s": reply.get("total_duration", 0) / 1e9,
             }
         )
-        message = reply.get("message", {})
         messages.append(message)
         tool_calls = message.get("tool_calls") or []
         if not tool_calls:
@@ -79,7 +83,9 @@ def run_case(base_url: str, model: str, options: dict, case: dict) -> dict[str, 
                 "problem": problem,
                 "answer": answer,
             }
-            outcome = "ANSWERED"
+            # "length" = Ollama stopped at num_predict: the reply is cut off, not an answer.
+            # Only the label differs; the content is scored by the same rules either way.
+            outcome = "TRUNCATED" if reply.get("done_reason") == "length" else "ANSWERED"
             break
         for call in tool_calls:
             function = call.get("function", {})
@@ -127,7 +133,7 @@ def summarise(cases: list[dict]) -> dict[str, Any]:
         "coverage_agreement_pct": pct(sum(c["coverage_agrees"] for c in cases), len(cases)),
         "outcomes": {
             o: sum(c["outcome"] == o for c in cases)
-            for o in ("ANSWERED", "STEP_LIMIT", "TIMEOUT", "ERROR")
+            for o in ("ANSWERED", "TRUNCATED", "STEP_LIMIT", "TIMEOUT", "ERROR")
         },
         "mean_steps": round(statistics.mean(c["steps"] for c in cases), 2) if cases else None,
         "latency_p50_s": round(statistics.median(seconds), 2) if seconds else None,
@@ -166,6 +172,7 @@ def main(argv: list[str] | None = None) -> None:
     report = {
         "benchmark": "B1",
         "model": args.model,
+        "model_digest": ollama_client.model_digest(args.ollama_url, args.model),
         "model_details": ollama_client.show(args.ollama_url, args.model),
         "machine": args.machine,
         "platform": platform.platform(),

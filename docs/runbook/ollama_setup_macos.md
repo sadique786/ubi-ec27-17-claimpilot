@@ -45,10 +45,12 @@ launchctl getenv OLLAMA_MAX_LOADED_MODELS   # prints 2
 ## 3. Pull the models
 
 ```bash
-ollama pull qwen3:4b       # primary candidate, about 2.5 GB
-ollama pull qwen3:1.7b     # fallback, about 1.4 GB
-ollama pull llama3.2:3b    # lighter alternative, about 2 GB
+ollama pull qwen3:4b-instruct-2507-q4_K_M   # primary candidate, about 2.5 GB
+ollama pull qwen3:1.7b                      # fallback, about 1.4 GB
+ollama pull llama3.2:3b                     # lighter alternative, about 2 GB
 ```
+
+Use the full name of the 4B model. The short tag `qwen3:4b` is a different build that always "thinks" and ignores `think: false` ([ADR-005, amendment 1](../adr/ADR-005-local-models.md)). `ollama list` shows ID `0edcdef34593` for the right one and `359d7dd4bcda` for the thinking one.
 
 Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5 GB). The embedding models (nomic-embed-text, all-minilm) are pulled in M5.
 
@@ -70,12 +72,12 @@ From the repository root, with nothing else heavy running:
 ```bash
 MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
 # one model only:
-MODELS="qwen3:4b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
+MODELS="qwen3:4b-instruct-2507-q4_K_M" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
 # with qwen3:8b as well:
-MODELS="qwen3:4b qwen3:1.7b llama3.2:3b qwen3:8b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
+MODELS="qwen3:4b-instruct-2507-q4_K_M qwen3:1.7b llama3.2:3b qwen3:8b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
 ```
 
-Each model runs the ten B1 claims (a few minutes per model) and is then unloaded so the next one is measured alone. Results go to `docs/evidence/b1/macbook-air-m4-16-gb/`: one JSON per model and `report.md`. These are **16 GB development measurements**; 8 GB evidence comes only from the 8 GB runner.
+Each model runs the ten B1 claims (a few minutes per model) and is then unloaded so the next one is measured alone. Results go to `docs/evidence/b1/macbook-air-m4-16-gb/`: one JSON per model and `report.md`. Running a model again on the same machine overwrites its file, so commit results you want to keep first. These are **16 GB development measurements**; 8 GB evidence comes only from the 8 GB runner.
 
 To measure KV-cache quantisation, quit Ollama, then:
 ```bash

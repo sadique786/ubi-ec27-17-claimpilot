@@ -2,7 +2,7 @@
 # Runs benchmark B1 for each model against the Ollama server already running here.
 #
 #   MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
-#   MODELS="qwen3:4b" MACHINE="..." ./infra/bench/run-b1.sh      # one model only
+#   MODELS="qwen3:1.7b" MACHINE="..." ./infra/bench/run-b1.sh    # one model only
 #
 # MACHINE is required: every result is labelled with the hardware it ran on (a 16 GB
 # laptop is never reported as 8 GB evidence). Each model is pulled if missing, run on
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 : "${MACHINE:?Set MACHINE, e.g. MACHINE=\"MacBook Air M4, 16 GB\"}"
-MODELS="${MODELS:-qwen3:4b qwen3:1.7b llama3.2:3b}"
+MODELS="${MODELS:-qwen3:4b-instruct-2507-q4_K_M qwen3:1.7b llama3.2:3b}"
 OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
 NOTE="${NOTE:-}"
 
