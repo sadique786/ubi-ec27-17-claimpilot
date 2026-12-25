@@ -14,7 +14,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | FR-M06 | Agent gives coverage check + next steps | ai/agent + backend agent_tools.py | Fake-LLM graph tests; agent evaluation | M6 | Planned |
 | FR-M07 | Team-leader approval before any disposition or settlement | RecommendationService + approval matrix + Approval screen | 401/403/200 test per action; audit SQL test | M6 | Planned |
 | 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + DQ panel | Test per check; screenshot | M2, M4 | Planned |
-| AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M7 | In progress |
+| AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M2 (first), M7 (final) | Tested |
 | AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Planned |
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
