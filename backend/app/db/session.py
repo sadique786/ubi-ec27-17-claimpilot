@@ -14,7 +14,14 @@ class UnsafeDatabaseRole(RuntimeError):
 
 def create_db_engine(database_url: str) -> Engine:
     # pool_pre_ping: replace connections the database closed (e.g. after a restart).
-    return create_engine(database_url, pool_pre_ping=True)
+    # hide_parameters: SQLAlchemy error texts never contain the values of a query.
+    # connect_timeout: an unreachable database gives a 503 after 5 s instead of hanging.
+    return create_engine(
+        database_url,
+        pool_pre_ping=True,
+        hide_parameters=True,
+        connect_args={"connect_timeout": 5},
+    )
 
 
 def verify_runtime_role(engine: Engine) -> None:
@@ -35,7 +42,12 @@ def verify_runtime_role(engine: Engine) -> None:
 
 
 def session_scope(factory: sessionmaker[Session]) -> Iterator[Session]:
-    """One session per request; rolled back if the request fails, always closed."""
+    """One session per request: committed if the endpoint returns, rolled back if it raises.
+
+    Must be used with Depends(scope="function"): FastAPI's default scope runs the code
+    after `yield` once the response is already sent, so a failed commit would still look
+    like a success to the client.
+    """
     session = factory()
     try:
         yield session

@@ -8,11 +8,15 @@ from pydantic import BaseModel
 
 from backend.app.api.deps import CurrentUser, SessionDep, get_current_user
 from backend.app.db.queries.users import get_user_by_username
+from backend.app.errors import error_responses
 from backend.app.security import create_access_token, verify_password
 
 public_router = APIRouter(prefix="/auth", tags=["auth"])
 protected_router = APIRouter(
-    prefix="/auth", tags=["auth"], dependencies=[Depends(get_current_user)]
+    prefix="/auth",
+    tags=["auth"],
+    dependencies=[Depends(get_current_user)],
+    responses=error_responses(401),
 )
 
 Role = Literal["handler", "team_leader"]
@@ -30,7 +34,7 @@ class Me(BaseModel):
     role: Role
 
 
-@public_router.post("/token", response_model=Token)
+@public_router.post("/token", response_model=Token, responses=error_responses(401, 422))
 def login(
     request: Request,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],

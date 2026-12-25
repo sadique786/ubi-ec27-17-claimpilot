@@ -1,6 +1,6 @@
 """Shared FastAPI dependencies: database session and the current user."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
@@ -25,7 +25,8 @@ def get_session(request: Request) -> Iterator[Session]:
     yield from session_scope(request.app.state.session_factory)
 
 
-SessionDep = Annotated[Session, Depends(get_session)]
+# scope="function": commit before the response is sent (see session_scope).
+SessionDep = Annotated[Session, Depends(get_session, scope="function")]
 
 
 def get_current_user(
@@ -45,7 +46,23 @@ def get_current_user(
         raise UNAUTHENTICATED from None
     if user is None or not user.is_active:
         raise UNAUTHENTICATED
+    request.state.user_id = user.id  # for the request log line
     return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_role(role: str) -> Callable[[User], User]:
+    """Dependency for role-restricted routes: 401 without a login, 403 for another role.
+
+    The role comes from the users table on every request, not from the token, so a changed
+    role takes effect at once.
+    """
+
+    def check(user: CurrentUser) -> User:
+        if user.role != role:
+            raise HTTPException(status_code=403, detail=f"This action needs the {role} role")
+        return user
+
+    return check

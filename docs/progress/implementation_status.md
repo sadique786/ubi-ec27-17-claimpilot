@@ -11,7 +11,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M0 Blueprint freeze | 5 Dec | Verified: blueprint rev 2.1 approved in writing by Sadique Ul Hussain, 5 Dec 2026 |
 | M1 Foundation + thin slice | 6 to 25 Dec (planned 6 to 9 Dec) | Verified: exit criteria met, see the M1 review below |
 | M2 Wording, rules, pipeline | 25 to 27 Dec (planned 10 to 13 Dec) | In progress |
-| M3 Backend + database | 14 to 16 Dec | Planned |
+| M3 Backend + database | from 25 Dec (planned 14 to 16 Dec) | In progress |
 | M4 Frontend | 17 to 19 Dec | Planned |
 | M5 RAG + evaluation | 20 to 22 Dec | Planned |
 | M6 Agent + approval | 23 to 26 Dec | Planned |
@@ -56,7 +56,19 @@ M2 exit criteria: checksum test, re-run test, one-route test, clause-ID test, pi
 | M2.5 | Migration 0002, Gold tables, 7 DQ checks, publish, `process_fnol`, ADR-010 | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 365 passed, ruff clean, 3/3 import contracts kept. The full data set publishes in about 5 seconds; every claim has one route; the six warning checks equal the truth file; `process_fnol` gives the batch result for all 10,000 claims |
 | M2.6 | Queue reads Gold; compose generates and publishes the full data set | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 366 passed, ruff clean, 3/3 import contracts kept. The compose pipeline command, run outside Docker on an empty database: 10,000 claims in 7 seconds, 0 inserted on the second run. `GET /claims` on 10,000 claims through the test client: median 25 to 38 ms. **Not run here:** the Docker smoke test (runs in CI) |
 
-## Decisions made during M1 and M2
+## M3 modules
+
+M3 exit criteria: 401/403 matrix, default-deny test, OpenAPI snapshot, backend coverage at least 60%.
+
+| # | Module | Status | Evidence |
+|---|---|---|---|
+| M3.1 | Foundations: commit before the response, JSON logs with one line per request, database errors mapped to 409/422/503, `require_role`, error schemas in Swagger | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 382/382 passed (253 unit and acceptance + 129 database and API), ruff clean, 3/3 import contracts kept, backend coverage 94%. The commit test was shown to fail with FastAPI's default dependency scope. One test starts the real uvicorn server and checks that every output line is JSON. **Not run here:** the Docker smoke test (runs in CI) |
+| M3.2 | Reading: queue filters, claim detail, audit history, policy | Planned | |
+| M3.3 | New claim: migration 0003, FNOL service and endpoint | Planned | |
+| M3.4 | Dashboard data: metrics, quality checks, run history | Planned | |
+| M3.5 | Evidence: role matrix, OpenAPI snapshot, queue timing on 10,000 claims, documents | Planned | |
+
+## Decisions made during M1, M2 and M3
 
 | Date | Decision | Approved by |
 |---|---|---|
@@ -76,6 +88,7 @@ M2 exit criteria: checksum test, re-run test, one-route test, clause-ID test, pi
 | 2026-12-25 | B1: 4B candidate changed to `qwen3:4b-instruct-2507-q4_K_M` (the `qwen3:4b` tag cannot turn thinking off); B1 records stop reason, step text and model digest; scoring unchanged. ADR-005 amendment 1, still Provisional. | Sadique Ul Hussain |
 | 2026-12-05 | DB container credentials (superuser + three role passwords) live in a fourth git-ignored file, `.env.db`, read only by the `db` container. The blueprint said the db gets the superuser password but named no file. Recorded in ADR-009. | Sadique Ul Hussain |
 | 2026-12-25 | Milestone 2 design approved with six changes to blueprint 2.1 (list in [requirements.md](../requirements/requirements.md#data-requirements)); first rules evaluation runs in M2.4 instead of only in M7; coverage rules are not shown before the labels are committed. | Sadique Ul Hussain |
+| 2026-12-25 | Milestone 3 design approved with seven decisions: the raw JSON of an online claim is kept in its audit row, not in a Bronze file (changes blueprint 2.1); an unknown policy number is refused with 422; a repeated incident gets 409 unless the handler confirms it; the server sets claim ID and report time; `queue` means the approved decision, or the preliminary route while there is none; driver age is not returned by the API; only `/pipeline/runs` is limited to team leaders in M3. Each is documented with the module that builds it. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 
