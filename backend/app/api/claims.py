@@ -10,6 +10,8 @@ from pydantic import BaseModel
 from backend.app.api.deps import SessionDep, get_current_user
 from backend.app.db.queries.claims import ClaimFilters, list_claims
 
+MAX_PAGE = 100_000  # far beyond the data; larger values would overflow the SQL OFFSET
+
 router = APIRouter(prefix="/claims", tags=["claims"], dependencies=[Depends(get_current_user)])
 
 ClaimStatus = Literal["NEW", "UNDER_TRIAGE", "AWAITING_APPROVAL", "DISPOSITIONED", "INFO_REQUESTED"]
@@ -42,7 +44,7 @@ def get_claims(
     session: SessionDep,
     status: ClaimStatus | None = None,
     loss_type: LossType | None = None,
-    page: Annotated[int, Query(ge=1)] = 1,
+    page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> ClaimPage:
     rows, total = list_claims(session, ClaimFilters(status, loss_type), page, size)

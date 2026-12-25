@@ -4,8 +4,9 @@ Status: **M1.3 increment plus the M2.3 generator** (no rules, no Gold yet). DQ c
 
 ## Run it
 
+Needs `DATABASE_URL` (`claimpilot_pipeline`) and `DATA_DIR`, for example from `.env.pipeline`:
+
 ```bash
-# needs DATABASE_URL (claimpilot_pipeline) and DATA_DIR, e.g. from .env.pipeline
 uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
 ```
 Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED in `pipeline_runs`). On success it prints a JSON summary: run_id, params_hash, policies upserted, claims inserted / already present, orphan count.
@@ -39,10 +40,9 @@ Re-running the same input targets the same Bronze and Silver partition (overwrit
 ## Synthetic data generator (FR-M01, AC-06)
 
 ```bash
-uv run python -m pipelines generate --out data/generated      # 5,000 policies, 10,000 claims
-# all parameters: --seed 42 --policies 5000 --claims 10000 --as-of 2026-12-01
+uv run python -m pipelines generate --out data/generated
 ```
-It writes `policies.csv`, `fnol.json` and `truth.json`, and prints the counts and SHA-256 checksums. `data/generated` is git-ignored.
+The defaults are `--seed 42 --policies 5000 --claims 10000 --as-of 2026-12-01`. It writes `policies.csv`, `fnol.json` and `truth.json`, and prints the counts and SHA-256 checksums. `data/generated` is git-ignored.
 
 - **Clean first, then inject.** Ordinary claims cannot trigger a check or indicator by accident: losses start 15 days after the policy, reports come within 20 days, own-damage estimates stay under 95% of the vehicle value, and no policy has two claims on one date or more than 3 claims. Each condition is then injected into an exact number of claims.
 - **Same parameters, same bytes.** One seeded random generator, no clock, money in whole pence. A test compares the default output with stored checksums, so CI proves it on another machine. Change those checksums only together with `GENERATOR_VERSION`.

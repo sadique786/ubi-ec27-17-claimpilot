@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status: under construction (Milestone 1).** Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
+> **Status: under construction.** Milestone 1 (foundation and first working slice) is done; Milestone 2 (rules and pipeline) is in progress. Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
 
 ## 1. Overview
 ClaimPilot helps a motor insurer's claims team take in first notice of loss (FNOL) reports, triage them with deterministic rules, ask questions about the policy wording with cited answers, and get an AI triage recommendation that only a team leader can approve. All data is synthetic.
@@ -47,25 +47,27 @@ Each service has its own env file and its own database role ([ADR-009](docs/adr/
 ## 7. Run locally
 From the repository root:
 ```bash
-./infra/make-env.sh                                 # once
+./infra/make-env.sh
 docker compose -f infra/compose.yaml up --build
-# App: http://localhost:8080 (handler1 / teamlead1, passwords in .env.migrate)
-# API docs: http://localhost:8000/docs
 ```
+`make-env.sh` is needed once. App: http://localhost:8080 (`handler1` / `teamlead1`, passwords in `.env.migrate`). API docs: http://localhost:8000/docs.
+
 Start-up order, everyday commands and troubleshooting: [docs/runbook/docker_compose.md](docs/runbook/docker_compose.md).
 
-Backend on its own (needs a migrated database; environment from `.env`):
+Backend on its own (needs a migrated database). Create the demo users once, as `claimpilot_owner` with the environment from `.env.migrate`:
 ```bash
-uv run python -m backend.seed.seed_users          # once, as claimpilot_owner (.env.migrate)
+uv run python -m backend.seed.seed_users
+```
+Then start the API with the environment from `.env` (docs at http://localhost:8000/docs):
+```bash
 uv run uvicorn backend.app.main:create_app --factory --port 8000
-# API docs: http://localhost:8000/docs
 ```
 
-Frontend on its own (backend running on port 8000; the dev server forwards `/api` to it):
+Frontend on its own, at http://localhost:5173 (backend running on port 8000; the dev server forwards `/api` to it):
 ```bash
 cd frontend
 npm ci
-npm run dev        # http://localhost:5173
+npm run dev
 ```
 
 Pipeline on its own (needs a migrated database and the pipeline role's `DATABASE_URL` and `DATA_DIR`):
@@ -93,9 +95,9 @@ docker run -d --name claimpilot-testdb -e POSTGRES_PASSWORD=postgres -p 55432:54
 CLAIMPILOT_TEST_ADMIN_URL=postgresql://postgres:postgres@localhost:55432/postgres uv run pytest -v -m db
 docker rm -f claimpilot-testdb
 ```
-Docker smoke test (builds the images, starts the stack and checks login, `GET /claims` and an idempotent pipeline re-run through nginx):
+Docker smoke test (builds the images, starts the stack and checks login, `GET /claims` and an idempotent pipeline re-run through nginx). Skip `make-env.sh` if the env files exist:
 ```bash
-./infra/make-env.sh        # once
+./infra/make-env.sh
 ./infra/smoke-test.sh
 docker compose -f infra/compose.yaml down -v
 ```

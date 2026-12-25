@@ -3,9 +3,11 @@
 ## First run
 
 ```bash
-./infra/make-env.sh                                  # once: the four env files, random secrets
+./infra/make-env.sh
 docker compose -f infra/compose.yaml up --build
 ```
+
+`make-env.sh` is needed only once: it creates the four env files with random secrets.
 
 Open http://localhost:8080 and sign in as `handler1` or `teamlead1`; their passwords are the `SEED_*_PASSWORD` values in `.env.migrate`. API docs: http://localhost:8000/docs.
 
@@ -25,17 +27,17 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 
 ## Smoke test
 
-`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 26 claims, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 100 claims, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
 
 ## Everyday commands
 
-```bash
-docker compose -f infra/compose.yaml ps                      # status and health
-docker compose -f infra/compose.yaml logs -f backend         # follow one service
-docker compose -f infra/compose.yaml run --rm pipeline       # run the pipeline again (idempotent)
-docker compose -f infra/compose.yaml down                    # stop, keep data
-docker compose -f infra/compose.yaml down -v                 # stop and DELETE the database and pipeline volumes
-```
+| Command | What it does |
+|---|---|
+| `docker compose -f infra/compose.yaml ps` | Status and health |
+| `docker compose -f infra/compose.yaml logs -f backend` | Follow one service |
+| `docker compose -f infra/compose.yaml run --rm pipeline` | Run the pipeline again (idempotent) |
+| `docker compose -f infra/compose.yaml down` | Stop, keep the data |
+| `docker compose -f infra/compose.yaml down -v` | Stop and **delete** the database and pipeline volumes |
 
 Pipeline output (Bronze copies, Silver Parquet) lives in the `pipeline-data` volume. The committed sample in `data/sample/` is mounted read-only. To look at the output:
 ```bash

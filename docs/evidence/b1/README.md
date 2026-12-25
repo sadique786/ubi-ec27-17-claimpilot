@@ -54,6 +54,7 @@ Read these numbers with care:
 - **Ignore "Peak Ollama RSS" in this report (about 50 MB).** On Linux the model runs in a process called `llama-server`, which the sampler did not count. It is fixed for later runs. The Mac figures are not affected, because macOS prints the full path. The memory result here is the machine's own available memory.
 - **Swap:** `summary.md` counts 21 pages (84 KB) for the whole job. `system.csv` shows all of them between 15:45:25 and 15:45:30 UTC, while Ollama was being installed and before any model was loaded. None were swapped out while a model ran.
 - **Disk:** 106 MB was free at the end, with all three models downloaded. Later 8 GB runs should download only the models they need.
+- **Stack start (first check for AC-07):** from a clean checkout, building the images, starting the M1 stack and passing `infra/smoke-test.sh` took 69 seconds (67 in the first attempt). The limit is 30 minutes.
 - **Not AC-07:** the embedding model, document search and the agent are not part of this run. The full measurement is in M7.
 
 Sadique chose `qwen3:4b-instruct-2507-q4_K_M` as the chat model from these results ([ADR-005, amendment 2](../../adr/ADR-005-local-models.md)).
