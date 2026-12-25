@@ -7,15 +7,15 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ID | What must be true | Owning component | How we verify it | Milestone | Status |
 |---|---|---|---|---|---|
 | FR-M01 | 5,000 policies, 10,000 FNOL, seeded, indicators injected | pipelines/generate | Row-count test; checksum test (AC-06) | M2 | Tested |
-| FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | In progress |
-| FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | In progress |
+| FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | Tested |
+| FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | Tested |
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing | M3, M4 | In progress |
 | FR-M05 | RAG over student-written wording and manual | ai/rag + corpus/ | RAG evaluation (AC-12) | M5 | Planned |
 | FR-M06 | Agent gives coverage check + next steps | ai/agent + backend agent_tools.py | Fake-LLM graph tests; agent evaluation | M6 | Planned |
 | FR-M07 | Team-leader approval before any disposition or settlement | RecommendationService + approval matrix + Approval screen | 401/403/200 test per action; audit SQL test | M6 | Planned |
-| 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + DQ panel | Test per check; screenshot | M2, M4 | Planned |
+| 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + DQ panel | Test per check; screenshot | M2, M4 | In progress |
 | AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M2 (first), M7 (final) | Tested |
-| AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Planned |
+| AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Tested |
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | Planned |
@@ -33,11 +33,11 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | Tested |
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | In progress |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
-| ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Planned |
+| ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Tested |
 | ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | In progress |
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
-| ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | In progress |
+| ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Tested |
 | ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 | In progress |
 | ER-G | Untrusted context, citation verification | ai/rag | Injection, invalid-citation, unsupported tests | M5 | Planned |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports | M5 to M7 | Planned |

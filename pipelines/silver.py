@@ -14,7 +14,7 @@ Duplicate rule (decided 5 Dec 2026):
 import json
 import re
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -22,6 +22,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from core.coverage import CIRCUMSTANCES
 from core.policy_period import loss_within_period
 
 COVER_TYPES = ("TPO", "TPFT", "COMP")
@@ -35,7 +36,10 @@ LOSS_TYPES = (
     "third_party_injury",
 )
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# A null character or half of a surrogate pair: valid in JSON, refused by PostgreSQL.
+UNSTORABLE_TEXT = re.compile("[\x00\ud800-\udfff]")
 MONEY = pa.decimal128(12, 2)
+MONEY_LIMIT = Decimal(10) ** 10  # numeric(12,2) holds ten digits before the point
 
 POLICIES_SCHEMA = pa.schema(
     [
@@ -71,6 +75,7 @@ CLAIMS_SCHEMA = pa.schema(
         ("police_report_no", pa.string()),
         ("vehicle_reg", pa.string()),
         ("channel", pa.string()),
+        ("circumstance", pa.string()),
     ]
 )
 
@@ -95,6 +100,8 @@ def _text(record: dict, field: str, required: bool = True) -> str | None:
         return None
     if not isinstance(value, str):
         raise ValueError(f"{field}: not text")
+    if UNSTORABLE_TEXT.search(value):
+        raise ValueError(f"{field}: contains a character that cannot be stored")
     return value.strip()
 
 
@@ -116,7 +123,10 @@ def _timestamp(record: dict, field: str) -> datetime:
         raise ValueError(f"{field}: not an ISO-8601 timestamp") from None
     if parsed.tzinfo is None:
         raise ValueError(f"{field}: timezone missing")
-    return parsed
+    try:
+        return parsed.astimezone(UTC)
+    except OverflowError:  # year 1 or 9999, pushed out of range by the offset
+        raise ValueError(f"{field}: impossible time") from None
 
 
 def _money(record: dict, field: str) -> Decimal:
@@ -131,6 +141,8 @@ def _money(record: dict, field: str) -> Decimal:
         raise ValueError(f"{field}: not a number")
     if amount < 0:
         raise ValueError(f"{field}: negative")
+    if amount >= MONEY_LIMIT:
+        raise ValueError(f"{field}: too large")
     if amount != amount.quantize(Decimal("0.01")):
         raise ValueError(f"{field}: more than 2 decimal places")
     return amount.quantize(Decimal("0.01"))
@@ -141,9 +153,12 @@ def _integer(record: dict, field: str) -> int:
     try:
         if isinstance(value, bool):
             raise ValueError
-        return int(str(value).strip())
+        number = int(str(value).strip())
     except (TypeError, ValueError):
         raise ValueError(f"{field}: not an integer") from None
+    if abs(number) >= 2**31:
+        raise ValueError(f"{field}: too large")
+    return number
 
 
 def _boolean(record: dict, field: str) -> bool:
@@ -158,6 +173,13 @@ def _choice(record: dict, field: str, allowed: tuple[str, ...]) -> str:
     if value not in allowed:
         raise ValueError(f"{field}: {value!r} not allowed")
     return value
+
+
+def _circumstance(record: dict) -> str:
+    """A record without the field reported no circumstance (policy wording PW-N.6)."""
+    if record.get("circumstance") is None:
+        return "none_reported"
+    return _choice(record, "circumstance", CIRCUMSTANCES)
 
 
 def _collect(parsers: dict, record: dict) -> tuple[dict, list[str]]:
@@ -202,7 +224,7 @@ def split_duplicates(records: list[dict], key: str, source: str) -> tuple[list[d
 def _rejected(source: str, record_key: str, reason: str, record: dict) -> dict:
     return {
         "source": source,
-        "record_key": record_key,
+        "record_key": UNSTORABLE_TEXT.sub("\ufffd", record_key),
         "reason": reason,
         "raw_record": canonical(record),
     }
@@ -236,6 +258,8 @@ def build_policies(raw: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
         parsed, errors = _collect(POLICY_PARSERS, record)
         if not errors and parsed["end_date"] <= parsed["start_date"]:
             errors.append("end_date: not after start_date")
+        if not errors and parsed["vehicle_value"] == 0:
+            errors.append("vehicle_value: zero")
         if errors:
             rejected.append(
                 _rejected("policies", str(record.get("policy_no")), "; ".join(errors), record)
@@ -261,7 +285,13 @@ CLAIM_PARSERS = {
     "police_report_no": lambda r: _text(r, "police_report_no", required=False),
     "vehicle_reg": lambda r: _text(r, "vehicle_reg", required=False),
     "channel": lambda r: _text(r, "channel", required=False),
+    "circumstance": _circumstance,
 }
+
+
+def parse_claim(record: dict) -> tuple[dict, list[str]]:
+    """One raw FNOL record → (typed values, problems). Used by the batch and by process_fnol."""
+    return _collect(CLAIM_PARSERS, record)
 
 
 def build_claims(
@@ -272,10 +302,16 @@ def build_claims(
     Orphan claims (policy number not found) are kept: policy_found is False and the
     policy number is preserved exactly as received.
     """
-    unique, rejected = split_duplicates(raw_records, "claim_id", "fnol")
+    objects = [record for record in raw_records if isinstance(record, dict)]
+    unique, rejected = split_duplicates(objects, "claim_id", "fnol")
+    rejected += [
+        _rejected("fnol", "", "record: not a JSON object", record)
+        for record in raw_records
+        if not isinstance(record, dict)
+    ]
     valid = []
     for record in unique:
-        parsed, errors = _collect(CLAIM_PARSERS, record)
+        parsed, errors = parse_claim(record)
         if errors:
             rejected.append(
                 _rejected("fnol", str(record.get("claim_id")), "; ".join(errors), record)

@@ -56,6 +56,7 @@ class Claim(Base):
     injuries: Mapped[bool]
     third_party: Mapped[bool]
     police_report_no: Mapped[str | None]
+    circumstance: Mapped[str]
     source: Mapped[str]
     run_id: Mapped[UUID | None]
     created_at: Mapped[datetime]

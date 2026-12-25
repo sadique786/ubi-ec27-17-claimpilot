@@ -71,6 +71,11 @@ APP_FORBIDDEN = {
     "promote user": "UPDATE users SET role = 'team_leader'",
     "write policies": "UPDATE policies SET driver_age = 18",
     "write pipeline runs": "DELETE FROM pipeline_runs",
+    "update intake circumstance": "UPDATE claims SET circumstance = 'racing'",
+    "delete triage scores": "DELETE FROM triage_scores",
+    "delete gold": "DELETE FROM claims_triage_view",
+    "write queue metrics": "DELETE FROM queue_metrics",
+    "write check results": "UPDATE dq_results SET passed = true",
 }
 
 
@@ -79,9 +84,15 @@ def test_app_forbidden(conn_as, sql: str) -> None:
     assert_denied(conn_as("claimpilot_app"), sql)
 
 
-def test_app_reads_all_m1_tables(conn_as) -> None:
+APP_READS = (
+    *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),
+    *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),
+)
+
+
+def test_app_reads_every_table(conn_as) -> None:
     app = conn_as("claimpilot_app")
-    for table in ("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"):
+    for table in APP_READS:
         app.execute(f"SELECT count(*) FROM {table}").fetchone()  # noqa: S608 - fixed names
 
 
@@ -128,6 +139,9 @@ PIPELINE_FORBIDDEN = {
     "update claims": "UPDATE claims SET description = 'changed'",
     "delete claims": "DELETE FROM claims",
     "delete policies": "DELETE FROM policies",
+    "delete triage scores": "DELETE FROM triage_scores",
+    "rewrite check results": "UPDATE dq_results SET passed = true",
+    "delete check results": "DELETE FROM dq_results",
     "truncate policies": "TRUNCATE policies",
     "create table": "CREATE TABLE pipe_made (id integer)",
     "alter table": "ALTER TABLE policies ADD COLUMN sneaky integer",
@@ -205,12 +219,12 @@ def test_owner_cannot_change_audit_history(conn_as, sql: str) -> None:
 # --- column-level grants match the migration's column lists ---------------------------
 
 
-def _baseline_module():
+def _migration(name: str):
     import importlib.util
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[2] / "backend/migrations/versions/0001_m1_baseline.py"
-    spec = importlib.util.spec_from_file_location("m1_baseline", path)
+    path = Path(__file__).resolve().parents[2] / f"backend/migrations/versions/{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -226,9 +240,12 @@ def _column_privileges(conn: psycopg.Connection, role: str, privilege: str) -> s
 
 
 def test_column_grants_on_claims_match_the_migration(conn_as) -> None:
-    baseline = _baseline_module()
+    baseline = _migration("0001_m1_baseline")
     admin = conn_as("admin")
-    intake = set(baseline.CLAIMS_INTAKE_COLUMNS)
+    intake = {
+        *baseline.CLAIMS_INTAKE_COLUMNS,
+        *_migration("0002_m2_gold").ADDED_INTAKE_COLUMNS,
+    }
     workflow = set(baseline.CLAIMS_WORKFLOW_COLUMNS)
     assert not intake & workflow
     assert _column_privileges(admin, "claimpilot_pipeline", "INSERT") == intake

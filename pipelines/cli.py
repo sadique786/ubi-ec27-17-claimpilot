@@ -1,4 +1,4 @@
-"""Command line entry point: generate synthetic data, or run Bronze → Silver → publish.
+"""Command line entry point: generate synthetic data, or run Bronze → Silver → Gold.
 
     uv run python -m pipelines generate --out data/generated
     uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
@@ -15,8 +15,9 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import pyarrow.parquet as pq
 
-from pipelines import bronze, generate, publish, silver
+from pipelines import bronze, generate, publish, quality, silver
 from pipelines.config import PipelineConfig
 from pipelines.files import params_hash, partition, sha256_file
 
@@ -31,7 +32,7 @@ def _run_date(value: str) -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="pipelines", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    run = sub.add_parser("run", help="run Bronze → Silver → publish once")
+    run = sub.add_parser("run", help="run Bronze → Silver → Gold once")
     run.add_argument(
         "--input", type=Path, required=True, help="folder with policies.csv, fnol.json"
     )
@@ -71,6 +72,23 @@ def build_silver(bronze_dir: Path, silver_dir: Path) -> tuple[dict, int]:
     return {name: sha256_file(silver_dir / name) for name in outputs}, len(raw_claims)
 
 
+def silver_checks(silver_dir: Path, run_date: str) -> list[quality.CheckResult]:
+    policies, claims, rejected = (
+        pq.read_table(silver_dir / f"{name}.parquet").to_pylist()
+        for name in ("policies", "claims", "rejected")
+    )
+    checks = quality.silver_checks(policies, claims, rejected, date.fromisoformat(run_date))
+    for check in checks:
+        if not check.passed:
+            log.warning(
+                "check %s: %d of %d failed",
+                check.check_name,
+                len(check.failed_ids),
+                check.checked_count,
+            )
+    return checks
+
+
 def run(input_dir: Path, run_date: str, config: PipelineConfig) -> dict:
     inputs = bronze.input_checksums(input_dir)
     params = {"run_date": run_date, "inputs": inputs}
@@ -83,13 +101,17 @@ def run(input_dir: Path, run_date: str, config: PipelineConfig) -> dict:
     try:
         publish.start_run(conn, run_id, params, p_hash)
         log.info("run %s started (params_hash %s)", run_id, p_hash[:12])
+        checks: list[quality.CheckResult] = []
         try:
             bronze_sums = bronze.ingest(input_dir, bronze_dir, run_id)
             silver_sums, rows_bronze = build_silver(bronze_dir, silver_dir)
             checksums = {"bronze": bronze_sums, "silver": silver_sums}
-            counts = publish.publish_silver(conn, run_id, silver_dir, rows_bronze, checksums)
-        except Exception:
-            publish.fail_run(conn, run_id)
+            checks = silver_checks(silver_dir, run_date)
+            counts = publish.publish(conn, run_id, silver_dir, rows_bronze, checksums, checks)
+        except Exception as error:
+            if isinstance(error, quality.QualityGateError):
+                checks = [*checks, error.result]
+            publish.fail_run(conn, run_id, checks)
             log.exception("run %s FAILED; PostgreSQL publish rolled back", run_id)
             raise
     finally:
