@@ -41,7 +41,7 @@ M2 exit criteria: checksum test, re-run test, one-route test, clause-ID test, pi
 |---|---|---|---|
 | M2.1 | Policy wording and claims manual with clause IDs (`corpus/`), clause parser (`pipelines/corpus.py`), 30 blank coverage cases and [labelling guide](../testing/coverage_labelling_guide.md) | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 207/207 passed, ruff clean, 3/3 import contracts kept. The checks cover clause format, unique IDs, cross-references and the form of the case and label sheets. The text itself still needs Sadique's review |
 | M2.2 | 30 coverage labels, written by Sadique from the wording only | Planned | |
-| M2.3 | Seeded generator: 5,000 policies, 10,000 claims, truth file | Planned | |
+| M2.3 | Seeded generator (`pipelines/generate.py`): 5,000 policies, 10,000 claims, truth file; registration validator; committed sample is now generator output | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 227/227 passed, ruff clean, 3/3 import contracts kept. The full data set has exact counts, stored SHA-256 checksums, and flagged claims equal to the truth file for seed 42 and three other seeds. **Not run here:** the Docker smoke test with the new 100-claim sample (runs in CI) |
 | M2.4 | `core/` rules (coverage, excess, indicators, triage) and first rules evaluation | Planned | |
 | M2.5 | Migration 0002, Gold tables, 7 DQ checks, publish, `process_fnol` | Planned | |
 | M2.6 | Queue reads Gold; compose runs the full data set | Planned | |
@@ -68,6 +68,7 @@ M2 exit criteria: checksum test, re-run test, one-route test, clause-ID test, pi
 
 ## Known gaps and open items
 
+- The API tests expect the freshly published sample, so they must run before `tests/db` (pytest's default order does this). Running `tests/db` first makes one API test fail.
 - Linux hosts: a container cannot reach an Ollama bound to 127.0.0.1 through `host.docker.internal` (it is the Docker bridge address there). Not needed for B1 (runs on the host); to be designed and tested for the full-stack 8 GB run in M7 (Ollama on that machine's Docker bridge address, e.g. 172.17.0.1 but not guaranteed; never 0.0.0.0).
 - Mac: container-to-Ollama reachability verified 2026-12-25 by Sadique (setup guide step 4): the backend container reached Ollama through `host.docker.internal` while Ollama listened on 127.0.0.1 only.
 - B1 limits to decide on before ADR-005 is accepted: ten cases are few for a 95% rule; the M6 agent's single validation retry is not simulated; the test data says `NEEDS_REVIEW` where the approved design says `REFER`.
