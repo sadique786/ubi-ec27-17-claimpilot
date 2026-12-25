@@ -44,10 +44,15 @@ launchctl getenv OLLAMA_MAX_LOADED_MODELS
 
 ## 3. Pull the models
 
-The primary candidate (about 2.5 GB), the fallback (about 1.4 GB) and the lighter alternative (about 2 GB):
+ClaimPilot's chat model (about 2.5 GB), chosen from benchmark B1:
 
 ```bash
 ollama pull qwen3:4b-instruct-2507-q4_K_M
+```
+
+Only to repeat B1 with the two models that were not chosen (about 1.4 GB and 2 GB):
+
+```bash
 ollama pull qwen3:1.7b
 ollama pull llama3.2:3b
 ```
@@ -58,11 +63,16 @@ Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5
 
 ## 4. Check it
 
+Ollama answers, and only 127.0.0.1 is listening (not `*:11434`):
+
 ```bash
 curl -s http://127.0.0.1:11434/api/version
-# Only 127.0.0.1 is listening (not *:11434):
 lsof -nP -iTCP:11434 -sTCP:LISTEN
-# A container can reach it (stack running):
+```
+
+A container can reach it (with the stack running):
+
+```bash
 docker compose -f infra/compose.yaml exec backend python -c \
   "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:11434/api/version').read())"
 ```
@@ -73,9 +83,17 @@ From the repository root, with nothing else heavy running:
 
 ```bash
 MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
-# one model only:
+```
+
+One model only:
+
+```bash
 MODELS="qwen3:4b-instruct-2507-q4_K_M" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
-# with qwen3:8b as well:
+```
+
+With qwen3:8b as well:
+
+```bash
 MODELS="qwen3:4b-instruct-2507-q4_K_M qwen3:1.7b llama3.2:3b qwen3:8b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
 ```
 

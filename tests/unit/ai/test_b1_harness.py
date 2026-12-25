@@ -5,12 +5,13 @@ answer. This proves the loop, scoring, timings and report without downloading a 
 """
 
 import json
+import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from ai.benchmarks import b1, b1_report, ollama_client
+from ai.benchmarks import b1, b1_report, memory, ollama_client
 from ai.benchmarks.b1_cases import CASES
 
 TIMINGS = {
@@ -186,6 +187,22 @@ def test_run_refuses_to_start_while_another_model_stays_loaded(fake_ollama) -> N
     fake_ollama["loaded"] = True
     with pytest.raises(SystemExit, match="fake:1b"):
         b1.wait_until_unloaded(fake_ollama["url"], timeout=0)
+
+
+@pytest.mark.parametrize(
+    "ps_output",
+    [
+        "  51200 ollama\n3788800 llama-server\n  90000 python3\n",
+        "  51200 /Applications/Ollama.app/Contents/Resources/ollama\n"
+        "3788800 /Applications/Ollama.app/Contents/Resources/llama-server\n"
+        "  90000 /usr/bin/python3\n",
+    ],
+    ids=["linux", "macos"],
+)
+def test_memory_counts_the_server_and_the_model_process(monkeypatch, ps_output) -> None:
+    result = subprocess.CompletedProcess([], 0, stdout=ps_output)
+    monkeypatch.setattr(memory.subprocess, "run", lambda *args, **kwargs: result)
+    assert memory.ollama_rss_mb() == 3750.0
 
 
 def test_full_run_writes_results_and_report(fake_ollama, tmp_path) -> None:
