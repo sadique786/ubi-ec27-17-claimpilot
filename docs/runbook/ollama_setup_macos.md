@@ -4,21 +4,21 @@ ClaimPilot's local model runs in Ollama on the Mac itself, not in Docker, so it 
 
 ## 1. Install a pinned version
 
-ClaimPilot is measured with **Ollama 0.40.21**. Download it from the official GitHub release and check the checksum before opening it:
+ClaimPilot is measured with **Ollama 0.40.25**. Download it from the official GitHub release and check the checksum before opening it:
 
 ```bash
 cd ~/Downloads
-curl -fLO https://github.com/ollama/ollama/releases/download/v0.40.21/Ollama-darwin.zip
-echo "b5e12ce96e2d391271a1561d03a486b91691e96fd32d232c20d638fcdb509077  Ollama-darwin.zip" | shasum -a 256 -c
+curl -fLO https://github.com/ollama/ollama/releases/download/v0.40.25/Ollama-darwin.zip
+echo "f5aef5fd69ab8da5d075bff558caaae58f663cc10894e7ca1f5ce854aa765c2d  Ollama-darwin.zip" | shasum -a 256 -c
 ```
 
-`Ollama-darwin.zip: OK` means the file is the published one. Unzip it, move **Ollama.app** to Applications, open it once and allow it to install the `ollama` command-line tool. Check:
+`Ollama-darwin.zip: OK` means the file is the published one. Unzip it, move **Ollama.app** to Applications, open it once and allow it to install the `ollama` command-line tool. Check that this prints 0.40.25:
 
 ```bash
-ollama --version        # 0.40.21
+ollama --version
 ```
 
-The app can update itself. B1 records the Ollama version in every result, so an update is visible, but avoid updating in the middle of a benchmark.
+The app can update itself. B1 records the Ollama version in every result, so an update is visible, but avoid updating in the middle of a benchmark. The 8 GB workflow pins the same version, so results from both machines can be compared; change both together.
 
 ## 2. Settings
 
@@ -29,11 +29,11 @@ launchctl setenv OLLAMA_NUM_PARALLEL 1
 launchctl setenv OLLAMA_MAX_LOADED_MODELS 2
 ```
 
-These are the environment variables `OLLAMA_NUM_PARALLEL=1` and `OLLAMA_MAX_LOADED_MODELS=2`; `launchctl setenv NAME VALUE` is how macOS sets them for an app. Quit Ollama from the menu bar and open it again so it reads them, then confirm:
+These are the environment variables `OLLAMA_NUM_PARALLEL=1` and `OLLAMA_MAX_LOADED_MODELS=2`; `launchctl setenv NAME VALUE` is how macOS sets them for an app. Quit Ollama from the menu bar and open it again so it reads them, then confirm that these print 1 and 2:
 
 ```bash
-launchctl getenv OLLAMA_NUM_PARALLEL        # prints 1
-launchctl getenv OLLAMA_MAX_LOADED_MODELS   # prints 2
+launchctl getenv OLLAMA_NUM_PARALLEL
+launchctl getenv OLLAMA_MAX_LOADED_MODELS
 ```
 
 `launchctl getenv` shows what macOS will hand to apps it starts; Ollama only picks the values up when it is reopened, which is why the restart comes first.
@@ -44,10 +44,12 @@ launchctl getenv OLLAMA_MAX_LOADED_MODELS   # prints 2
 
 ## 3. Pull the models
 
+The primary candidate (about 2.5 GB), the fallback (about 1.4 GB) and the lighter alternative (about 2 GB):
+
 ```bash
-ollama pull qwen3:4b-instruct-2507-q4_K_M   # primary candidate, about 2.5 GB
-ollama pull qwen3:1.7b                      # fallback, about 1.4 GB
-ollama pull llama3.2:3b                     # lighter alternative, about 2 GB
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama pull qwen3:1.7b
+ollama pull llama3.2:3b
 ```
 
 Use the full name of the 4B model. The short tag `qwen3:4b` is a different build that always "thinks" and ignores `think: false` ([ADR-005, amendment 1](../adr/ADR-005-local-models.md)). `ollama list` shows ID `0edcdef34593` for the right one and `359d7dd4bcda` for the thinking one.
@@ -77,7 +79,7 @@ MODELS="qwen3:4b-instruct-2507-q4_K_M" MACHINE="MacBook Air M4, 16 GB" ./infra/b
 MODELS="qwen3:4b-instruct-2507-q4_K_M qwen3:1.7b llama3.2:3b qwen3:8b" MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b1.sh
 ```
 
-Each model runs the ten B1 claims (a few minutes per model) and is then unloaded so the next one is measured alone. Results go to `docs/evidence/b1/macbook-air-m4-16-gb/`: one JSON per model and `report.md`. Running a model again on the same machine overwrites its file, so commit results you want to keep first. These are **16 GB development measurements**; 8 GB evidence comes only from the 8 GB runner.
+Each model runs the ten B1 claims (a few minutes per model) and is then unloaded. B1 starts only when Ollama holds no model, so each one is measured alone; if a model stays loaded for a minute it stops and names it. Results go to `docs/evidence/b1/macbook-air-m4-16-gb/`: one JSON per model and `report.md`. Running a model again on the same machine overwrites its file, so commit results you want to keep first. These are **16 GB development measurements**; 8 GB evidence comes only from the 8 GB runner.
 
 To measure KV-cache quantisation, quit Ollama, then:
 ```bash
