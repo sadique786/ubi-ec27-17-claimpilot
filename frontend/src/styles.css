@@ -16,13 +16,15 @@ button.secondary { background: #fff; color: #1d4ed8; }
 a { color: #1d4ed8; }
 button.link { background: none; border: none; padding: 0; color: #1d4ed8; text-decoration: underline; }
 :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-input, select {
+input, select, textarea {
   font: inherit; padding: 0.4rem 0.5rem; border: 1px solid #9aa5b1; border-radius: 6px;
 }
 label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
 
 .error { color: #b42318; background: #fef3f2; padding: 0.5rem 0.75rem; border-radius: 6px; }
 .error p { margin: 0 0 0.5rem; }
+.claim-form + .error { margin-top: 1rem; }
+.success { color: #05603a; background: #ecfdf3; padding: 0.5rem 0.75rem; border-radius: 6px; }
 .small { font-size: 0.85rem; color: #52606d; }
 .notice { color: #854d0e; background: #fefce8; padding: 0.5rem 0.75rem; border-radius: 6px; }
 
@@ -83,6 +85,24 @@ th { background: #eef2f6; }
 .history p { margin: 0.15rem 0; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fa; padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; }
 
+/* New claim */
+.claim-form { max-width: 720px; }
+.claim-form > fieldset { border: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+.field { min-width: 0; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.field.wide, .claim-form .wide { grid-column: 1 / -1; }
+.field legend { padding: 0; margin-bottom: 0.25rem; }
+.field label, .field legend { font-size: 0.9rem; }
+.field input:not([type="radio"]), .field select, .field textarea { width: 100%; box-sizing: border-box; }
+.field [aria-invalid="true"] { border-color: #b42318; }
+.field p { margin: 0; }
+.field-error { color: #b42318; font-size: 0.85rem; }
+.choices { display: flex; gap: 1.5rem; }
+.choices label { flex-direction: row; align-items: center; gap: 0.4rem; }
+.preview, .conflict { background: #fff; border: 1px solid #cbd2d9; border-radius: 8px; padding: 0.75rem 1rem; }
+.conflict { border-color: #b54708; max-width: 720px; box-sizing: border-box; margin-top: 1rem; }
+.conflict h2 { font-size: 1.1rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1rem; }
+
 /* Narrow screens. 720 px is where the eleven queue columns stop being readable. */
 @media (min-width: 720px) {
   .narrow-only { display: none; }
@@ -111,5 +131,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fa; paddi
   .claims .claim-id { font-size: 1rem; justify-content: flex-start; }
   .claims .claim-id::before { content: none; }
   .pager { justify-content: space-between; }
-  .panels { grid-template-columns: minmax(0, 1fr); }
+  .panels, .claim-form > fieldset { grid-template-columns: minmax(0, 1fr); }
 }

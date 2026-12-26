@@ -9,9 +9,10 @@ React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thi
 | `/login` | Sign-in form | Public; a signed-in user goes to the page they wanted, or to `/claims` |
 | `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
 | `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, workflow, history | Signed in; the API enforces it again |
+| `/claims/new` | New claim form (first notice of loss) | Signed in, both roles; the API enforces it again |
 | anything else | Redirect to `/claims` | |
 
-Planned: new claim (M4.3), overview and data quality (M4.4), wording chat (M5), approvals (M6). A screen appears in the menu when it is built.
+Planned: overview and data quality (M4.4), wording chat (M5), approvals (M6). A screen appears in the menu when it is built.
 
 ## Where state lives
 
@@ -21,7 +22,7 @@ Every fact has one home, so two copies can never disagree.
 |---|---|---|
 | Server data (claims, counts) | PostgreSQL; a screen holds only the last answer | Opening a screen asks the API again |
 | Filters, search, sort, page of the queue; page of a claim's history | The URL | Back, Forward and bookmarks restore the view |
-| Form input | The form component | Leaving the page clears it |
+| Form input | The form's own inputs, read when it is submitted | Leaving the page clears it |
 | Session (token, user) | React context, in memory | A page reload signs the user out |
 
 ## Data flow
@@ -47,12 +48,13 @@ sequenceDiagram
 | File | Responsibility |
 |---|---|
 | `src/api/types.ts` | Hand-written copies of the API's response models, and the value lists for the filters |
-| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError`, builds the queue's path |
+| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError` (with the problem per field), builds the queue's path, saves a new claim |
 | `src/api/useApi.ts` | `useApi<ClaimPage>("/claims?page=2")`: loads a GET path, ignores outdated answers, retries, signs out on 401 |
 | `src/auth/AuthContext.tsx` | Signed-in session (token + user) in memory; `login`, `logout`, `useAuth()` |
 | `src/auth/RequireAuth.tsx` | Sends signed-out visitors to `/login` and remembers the page they wanted |
 | `src/components/Layout.tsx` | Menu, user and sign out around every signed-in screen |
 | `src/components/RequestState.tsx` | The loading and error display of every data view, with Retry and the request ID |
+| `src/components/Fact.tsx` | One name and value line, used by the claim detail and the new claim form |
 | `src/components/Pager.tsx` | Previous and Next for any paginated answer; offers the last page when the number in the URL is too high |
 | `src/pages/` | One file per screen |
 | `src/format.ts` | Display helpers (labels, UTC dates, money, counts); never change values |
@@ -72,12 +74,18 @@ sequenceDiagram
 - **Free text is never run as HTML.** React escapes it, and a test checks a description that contains tags.
 - **No "overdue" mark.** The synthetic claims were reported up to 1 December 2026, so every one of them would carry it. The queue shows the due date (approved with the M4 design, 2026-12-26).
 - **Below 720 px each queue row becomes a card**, by CSS only. Cover type, loss date and report date are left out there.
+- **The new claim form checks only what the browser can check without a rule:** required fields and maximum lengths. Whether an amount, a date or a policy is acceptable is decided once, on the server. Its answer names the field, the form shows the message there and moves the focus to it. The inputs have the same names as the API's fields, so no translation table is needed.
+- **Injuries and third party have no preselected answer.** A preselected "No" could hide an injury, and an injury adds points towards the complex route.
+- **The policy preview only informs.** A loss outside the policy period can still be saved; the rules then report that it is not covered.
+- **A possible repeat is a question, not an error.** When the server answers 409, the form shows the existing claim and asks whether this is a different incident. Only the answer "Yes" sends `confirm_duplicate: true`, and it sends exactly the claim that the question was about. Changing any field withdraws the question.
+- **After a network failure the claim may or may not exist.** The form keeps the input and says so. The next save never carries an earlier confirmation, so the server can notice the repeat.
+- **After saving, the claim replaces the form in the browser history,** so Back does not return to a form that is ready to be sent twice. The form is also disabled while the request runs.
 - **One error shape.** Every failed request becomes an `ApiError` with the server's safe message; network failures and non-JSON error pages get a fixed generic message.
 - No state, data-fetching or UI libraries (ADR-002): `useState`, `useEffect`, one context and plain CSS.
 
 ## Tests
 
-`npm test` (Vitest + React Testing Library, jsdom). `src/test/fakeBackend.ts` replaces `fetch` with a fake that answers like the FastAPI app and records every request, so tests check both what the user sees and what was sent.
+`npm test` (Vitest + React Testing Library, jsdom). `src/test/fakeBackend.ts` replaces `fetch` with a fake that answers like the FastAPI app and records every request, so tests check both what the user sees and what was sent. For a new claim the fake gives the answers a test asks for (saved, problems per field, repeat, no connection); the rules behind the real answers are tested in Python.
 
 `src/api/contract.test.ts` compares the value lists and the test data with [openapi.json](../api/openapi.json), so the hand-written types cannot drift from the backend unnoticed.
 

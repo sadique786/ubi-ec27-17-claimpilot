@@ -5,8 +5,16 @@
 import { describe, expect, it } from "vitest";
 import openApiText from "../../../docs/api/openapi.json?raw";
 import { COVERAGE_LABELS } from "../pages/ClaimDetailPage";
-import { sampleClaims, sampleDetail, sampleHistory, sampleWorkload } from "../test/fakeBackend";
 import {
+  sampleClaims,
+  sampleDetail,
+  sampleHistory,
+  sampleNewClaim,
+  samplePolicy,
+  sampleWorkload,
+} from "../test/fakeBackend";
+import {
+  CIRCUMSTANCES,
   CLAIM_STATUSES,
   COVER_TYPES,
   DISPOSITIONS,
@@ -57,6 +65,12 @@ describe("types.ts agrees with openapi.json", () => {
     expect(parameters.map((p) => p.name).sort()).toEqual([...known, "page", "size"].sort());
   });
 
+  it("offers every circumstance and loss type on the new claim form", () => {
+    const fields = openApi.components.schemas.NewClaim.properties;
+    expect(valuesOf(fields?.circumstance)).toEqual(CIRCUMSTANCES);
+    expect(valuesOf(fields?.loss_type)).toEqual(LOSS_TYPES);
+  });
+
   it("has a label for every coverage result", () => {
     const values = valuesOf(openApi.components.schemas.Assessment.properties?.coverage_result);
     expect(Object.keys(COVERAGE_LABELS).sort()).toEqual([...(values ?? [])].sort());
@@ -74,6 +88,8 @@ describe("types.ts agrees with openapi.json", () => {
     ["IndicatorOut", sampleDetail().assessment?.indicators[0]],
     ["Workflow", sampleDetail().workflow],
     ["AuditItem", sampleHistory()[0]],
+    ["PolicyDetail", samplePolicy()],
+    ["NewClaim", sampleNewClaim],
   ])("%s has the same fields", (schemaName, sample) => {
     expect(Object.keys(sample ?? {}).sort()).toEqual(fieldsOf(schemaName));
   });

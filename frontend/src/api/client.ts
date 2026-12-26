@@ -1,11 +1,14 @@
 // The one place that talks HTTP to the backend.
 import type {
+  ClaimDetail,
   ClaimStatus,
   CoverType,
   Disposition,
   ErrorBody,
+  ErrorDetail,
   LossType,
   Me,
+  NewClaim,
   Route,
   SortOrder,
   Token,
@@ -21,13 +24,21 @@ export class ApiError extends Error {
   status: number; // HTTP status, or 0 when the server could not be reached
   code: string;
   requestId: string | null;
+  details: ErrorDetail[]; // which field has which problem, if the server said so
 
-  constructor(status: number, code: string, message: string, requestId: string | null) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    requestId: string | null,
+    details: ErrorDetail[] = [],
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.requestId = requestId;
+    this.details = details;
   }
 }
 
@@ -38,13 +49,16 @@ export function isUnauthenticated(error: unknown): boolean {
 interface RequestOptions {
   token?: string;
   method?: "GET" | "POST";
-  body?: URLSearchParams;
+  body?: URLSearchParams | string; // form fields, or JSON text
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.token) {
     headers.Authorization = `Bearer ${options.token}`;
+  }
+  if (typeof options.body === "string") {
+    headers["Content-Type"] = "application/json"; // for form fields, fetch sets it itself
   }
 
   let response: Response;
@@ -67,8 +81,8 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 async function toApiError(response: Response): Promise<ApiError> {
   const requestId = response.headers.get("X-Request-ID");
   try {
-    const body = (await response.json()) as ErrorBody;
-    return new ApiError(response.status, body.error.code, body.error.message, requestId);
+    const { error } = (await response.json()) as ErrorBody;
+    return new ApiError(response.status, error.code, error.message, requestId, error.details);
   } catch {
     // Not our JSON error shape (for example a proxy error page): show a generic message.
     return new ApiError(response.status, "UNKNOWN_ERROR", "Request failed. Please try again.", requestId);
@@ -85,6 +99,14 @@ export function requestToken(username: string, password: string): Promise<Token>
 
 export function fetchMe(token: string): Promise<Me> {
   return apiFetch<Me>("/auth/me", { token });
+}
+
+export function createClaim(token: string, claim: NewClaim): Promise<ClaimDetail> {
+  return apiFetch<ClaimDetail>("/claims/fnol", {
+    token,
+    method: "POST",
+    body: JSON.stringify(claim),
+  });
 }
 
 export const PAGE_SIZE = 25;

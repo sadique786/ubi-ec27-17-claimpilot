@@ -32,8 +32,11 @@ export function Layout() {
         </button>
         <div id="main-menu" className={menuOpen ? "menu open" : "menu"}>
           <nav aria-label="Main">
-            <NavLink to="/claims" onClick={() => setMenuOpen(false)}>
+            <NavLink to="/claims" end onClick={() => setMenuOpen(false)}>
               Claims queue
+            </NavLink>
+            <NavLink to="/claims/new" onClick={() => setMenuOpen(false)}>
+              New claim
             </NavLink>
           </nav>
           {session && (
