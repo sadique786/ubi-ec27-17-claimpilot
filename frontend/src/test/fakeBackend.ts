@@ -3,6 +3,7 @@
 import { vi } from "vitest";
 import type {
   AuditItem,
+  ChatAnswer,
   ClaimDetail,
   ClaimQueueItem,
   ClaimStatus,
@@ -146,6 +147,30 @@ export function sampleQuality(): QualityReport {
     ],
   };
 }
+
+export function sampleChatAnswer(): ChatAnswer {
+  return {
+    answerable: true,
+    answer: "Third party only cover does not include damage to the windscreen.",
+    citations: [
+      {
+        document: "Motor Policy Wording",
+        section: "Section D: Windscreen and windows",
+        clause_id: "PW-D.4",
+        title: "No windscreen cover without comprehensive cover",
+        text: "Third party only does not include Section D.\n\n<b>Not HTML</b>",
+      },
+    ],
+    searched: [{ clause_id: "PW-D.4", similarity: 0.81 }],
+  };
+}
+
+export const NOT_FOUND: ChatAnswer = {
+  answerable: false,
+  answer: "Not found in the available sources.",
+  citations: [],
+  searched: [{ clause_id: "PW-1.3", similarity: 0.65 }],
+};
 
 // 26 runs, newest first. The newest one failed.
 export function sampleRuns(): PipelineRun[] {
@@ -295,6 +320,10 @@ export interface FakeBackend {
   history: AuditItem[];
   // The next POSTs of a new claim fail like this, one entry each. Then they succeed.
   fnolProblems: FnolProblem[];
+  // Answers to the next questions; after that, sampleChatAnswer().
+  chatReplies: (ChatAnswer | FnolProblem)[];
+  // When set, a question is answered only after this promise.
+  chatGate: Promise<void> | null;
   // Set to a promise to hold back the answer to a new claim until it resolves.
   fnolGate: Promise<void> | null;
   role: Role; // of the user who signs in
@@ -313,6 +342,8 @@ export function installFakeBackend(): FakeBackend {
     detail: sampleDetail(),
     history: [],
     fnolProblems: [],
+    chatReplies: [],
+    chatGate: null,
     fnolGate: null,
     role: "handler",
     metrics: sampleMetrics(),
@@ -386,6 +417,14 @@ export function installFakeBackend(): FakeBackend {
         return json(problem.status, errorBody("PROBLEM", problem.message, problem.details));
       }
       return json(201, onlineClaim());
+    }
+
+    if (url.pathname === "/api/v1/chat") {
+      if (state.chatGate) await state.chatGate;
+      const reply = state.chatReplies.shift() ?? sampleChatAnswer();
+      if (reply === "offline") throw new TypeError("Failed to fetch");
+      if ("status" in reply) return json(reply.status, errorBody("PROBLEM", reply.message));
+      return json(200, reply);
     }
 
     if (url.pathname === "/api/v1/claims/CLM-API-000001") {

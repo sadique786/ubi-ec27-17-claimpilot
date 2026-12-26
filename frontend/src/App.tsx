@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
+import { ChatPage } from "./pages/ChatPage";
 import { ClaimDetailPage } from "./pages/ClaimDetailPage";
 import { ClaimsQueuePage } from "./pages/ClaimsQueuePage";
 import { DataQualityPage } from "./pages/DataQualityPage";
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/claims" element={<ClaimsQueuePage />} />
         <Route path="/claims/new" element={<NewClaimPage />} />
         <Route path="/claims/:claimId" element={<ClaimDetailPage />} />
+        <Route path="/chat" element={<ChatPage />} />
         <Route path="/overview" element={<OverviewPage />} />
         <Route path="/data-quality" element={<DataQualityPage />} />
       </Route>

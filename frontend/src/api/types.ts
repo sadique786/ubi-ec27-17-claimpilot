@@ -316,6 +316,39 @@ export interface NewClaim {
   confirm_duplicate: boolean; // true: save it although the same incident was reported before
 }
 
+// The two documents that can be searched.
+export type DocumentId = "motor_policy_wording" | "claims_handling_manual";
+
+export const DOCUMENTS: DocumentId[] = ["motor_policy_wording", "claims_handling_manual"];
+
+// POST /api/v1/chat. null means "no filter".
+export interface ChatQuestion {
+  question: string;
+  cover_type: CoverType | null;
+  document: DocumentId | null;
+}
+
+// A clause that the answer rests on, as it is stored in the database.
+export interface Citation {
+  document: string;
+  section: string;
+  clause_id: string;
+  title: string;
+  text: string;
+}
+
+export interface SearchedClause {
+  clause_id: string;
+  similarity: number;
+}
+
+export interface ChatAnswer {
+  answerable: boolean;
+  answer: string; // "Not found in the available sources." when answerable is false
+  citations: Citation[];
+  searched: SearchedClause[]; // what the search found, closest first, also for a refusal
+}
+
 export interface ErrorDetail {
   field: string; // e.g. "body.loss_date"
   problem: string;

@@ -38,6 +38,9 @@ export function Layout() {
             <NavLink to="/claims/new" onClick={() => setMenuOpen(false)}>
               New claim
             </NavLink>
+            <NavLink to="/chat" onClick={() => setMenuOpen(false)}>
+              Wording chat
+            </NavLink>
             <NavLink to="/overview" onClick={() => setMenuOpen(false)}>
               Overview
             </NavLink>
