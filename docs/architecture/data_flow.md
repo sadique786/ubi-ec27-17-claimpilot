@@ -20,7 +20,7 @@ Six flows move data through ClaimPilot. Batch data and single online claims shar
 | recommendations | AI proposal + human decision | RecommendationService only | Approval screen | Agent reaches it only via create_pending() |
 | audit_log | Who did what, when; for an online claim also the JSON as received | Backend services, in the same transaction as the change | Detail, audit checks | Insert-only (trigger) |
 | agent_runs, agent_steps | Agent execution trace | Backend, from the LangGraph event stream | Trace panel | Append-only during a run |
-| chunks | Corpus chunks, metadata, embeddings | Corpus ingestion | retrieve function (/chat and search_wording) | Keyed by (doc_id, clause_id, chunk_no) |
+| chunks | `corpus/*.md`: one row per clause, with metadata and embedding | Corpus ingestion (`ingest-corpus`) | retrieve function (/chat and search_wording) | Keyed by (doc_id, clause_id, chunk_no). Only new or changed clauses are embedded; clauses removed from the files are deleted |
 | pipeline_runs, dq_results | Lineage and DQ results | Pipeline | DQ panel, run history | One row per run and per check |
 
 ## How the API combines Gold with live state

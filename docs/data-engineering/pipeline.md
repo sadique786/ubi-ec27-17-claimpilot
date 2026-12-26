@@ -1,6 +1,6 @@
 # Data pipeline (Bronze → Silver → Gold)
 
-Status: complete for Milestone 2 (generator M2.3, Gold, quality checks and `process_fnol` M2.5). Decisions: [ADR-003](../adr/ADR-003-local-medallion.md) (layers), [ADR-007](../adr/ADR-007-pure-rules.md) (rules), [ADR-010](../adr/ADR-010-online-fnol.md) (online claims), [ADR-009](../adr/ADR-009-database-roles.md) (pipeline role).
+Status: complete for Milestone 2 (generator M2.3, Gold, quality checks and `process_fnol` M2.5); loading the corpus was added in M5.2. Decisions: [ADR-003](../adr/ADR-003-local-medallion.md) (layers), [ADR-007](../adr/ADR-007-pure-rules.md) (rules), [ADR-010](../adr/ADR-010-online-fnol.md) (online claims), [ADR-009](../adr/ADR-009-database-roles.md) (pipeline role), [ADR-004](../adr/ADR-004-pgvector.md) (clause storage).
 
 ## Run it
 
@@ -75,6 +75,21 @@ The six warnings equal the generator's truth file claim by claim, which a test c
 ## Idempotency and decisions (ER-E, D3)
 
 Re-running the same input targets the same Bronze and Silver partition (overwritten with identical bytes), upserts policies and vehicles, and inserts claims with `ON CONFLICT DO NOTHING`. The pipeline role has no UPDATE on `claims`, so a re-run can never change a claim's workflow columns, which the tests check end to end. If a stored claim ID arrives again with different facts, the stored claim stays and the ID appears in `no_duplicate_claims`.
+
+## Corpus for document search (FR-M05)
+
+```bash
+uv run python -m pipelines ingest-corpus
+```
+
+Loads `corpus/motor_policy_wording.md` and `corpus/claims_handling_manual.md` into the table `chunks`, one row per clause (78). It is separate from `run`, writes no `pipeline_runs` row, and needs `DATABASE_URL` (`claimpilot_pipeline`), `OLLAMA_BASE_URL` and `EMBED_MODEL`. Ollama must be running and have the embedding model ([setup](../runbook/ollama_setup_macos.md#3-pull-the-models)).
+
+1. Read both files and check them (`corpus.py`): known clause form, cover types, no clause ID twice.
+2. Compare each clause with the stored one: checksum of its text and metadata, and the embedding model. Only new or changed clauses go to Ollama.
+3. Embed section, title and text together (`embedding.py`). No database transaction is open during this call.
+4. In one transaction, save the new and changed clauses and delete those that are no longer in the files.
+
+It prints a JSON summary: clauses, embedded, unchanged, removed. A second run embeds nothing and changes no row. Exit code 1 = nothing was changed, with the reason in the log: Ollama not reachable, model missing, or vectors of the wrong length for the table.
 
 ## Synthetic data generator (FR-M01, AC-06)
 

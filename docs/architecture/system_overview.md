@@ -2,7 +2,7 @@
 
 > Source: approved blueprint revision 2.1 (approved by Sadique Ul Hussain on 5 Dec 2026). When design and code disagree, fix one of them in the same change.
 
-ClaimPilot runs as four containers: frontend, backend, a one-shot pipeline runner, and PostgreSQL with pgvector, plus a one-shot migrate job that applies Alembic migrations with the owner credentials and exits before the backend starts. Ollama runs natively on the host as a README prerequisite (revision 2.1), and the backend reaches it at OLLAMA_BASE_URL. The RAG chain and the agent live inside the backend process as Python modules from ai/, not as separate services, because they need the backend's auth, services and transactions and nothing gains from a network hop. [R]
+ClaimPilot runs as four containers: frontend, backend, a one-shot pipeline runner, and PostgreSQL with pgvector, plus two more one-shot jobs: migrate applies Alembic migrations with the owner credentials and exits before the backend starts, and corpus loads the policy wording and the claims manual for document search. The corpus job runs the pipeline's image and is separate, so claims load even when Ollama is not running. Ollama runs natively on the host as a README prerequisite (revision 2.1), and the backend reaches it at OLLAMA_BASE_URL. The RAG chain and the agent live inside the backend process as Python modules from ai/, not as separate services, because they need the backend's auth, services and transactions and nothing gains from a network hop. [R]
 
 ## Deployment view
 
@@ -16,6 +16,7 @@ flowchart LR
             be[backend<br/>FastAPI + ai/ + pipelines/ + core/]
             mig[[migrate<br/>one-shot: Alembic + seed]]
             pipe[[pipeline<br/>one-shot CLI]]
+            corp[[corpus<br/>one-shot: embeds the clauses]]
             db[(db<br/>PostgreSQL 16 + pgvector)]
         end
         files[(data/<br/>Bronze CSV/JSON, Silver Parquet)]
@@ -26,10 +27,11 @@ flowchart LR
     pipe -- claimpilot_pipeline --> db
     pipe --> files
     be -- OLLAMA_BASE_URL --> ollama
-    pipe -- embeddings --> ollama
+    corp -- claimpilot_pipeline --> db
+    corp -- embeddings --> ollama
 ```
 
-`[[ ]]` marks one-shot containers: they run, finish and exit. `migrate` must finish successfully before `backend` and `pipeline` start.
+`[[ ]]` marks one-shot containers: they run, finish and exit. `migrate` must finish successfully before `backend`, `pipeline` and `corpus` start. Nothing waits for `corpus`.
 
 ## Code dependency view (ER-D)
 

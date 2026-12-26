@@ -1,9 +1,10 @@
-"""Command line entry point: generate synthetic data, or run Bronze → Silver → Gold.
+"""Command line entry point: generate data, run Bronze → Silver → Gold, load the corpus.
 
     uv run python -m pipelines generate --out data/generated
     uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
+    uv run python -m pipelines ingest-corpus
 
-Exit code 0 on success, 1 on failure (the reason is logged; a failed run is also recorded
+Exit code 0 on success, 1 on failure (the reason is logged; a failed `run` is also recorded
 as FAILED in pipeline_runs).
 """
 
@@ -17,8 +18,8 @@ from pathlib import Path
 import pandas as pd
 import pyarrow.parquet as pq
 
-from pipelines import bronze, generate, publish, quality, silver
-from pipelines.config import PipelineConfig
+from pipelines import bronze, generate, ingest, publish, quality, silver
+from pipelines.config import IngestConfig, PipelineConfig
 from pipelines.files import params_hash, partition, sha256_file
 
 log = logging.getLogger("pipelines")
@@ -43,6 +44,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     gen.add_argument("--claims", type=int, default=10000)
     gen.add_argument("--as-of", type=_run_date, default="2026-12-01", help="last possible report")
     gen.add_argument("--out", type=Path, required=True, help="folder to write to")
+    corpus = sub.add_parser("ingest-corpus", help="embed the clauses for document search")
+    corpus.add_argument("--corpus", type=Path, default=Path("corpus"), help="folder with the .md")
     return parser.parse_args(argv)
 
 
@@ -127,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "generate":
             summary = generate.run(args.seed, args.policies, args.claims, args.as_of, args.out)
+        elif args.command == "ingest-corpus":
+            summary = ingest.ingest(args.corpus, IngestConfig.from_env())
         else:
             summary = run(args.input, args.run_date, PipelineConfig.from_env())
     except Exception as error:  # top level: report and exit non-zero

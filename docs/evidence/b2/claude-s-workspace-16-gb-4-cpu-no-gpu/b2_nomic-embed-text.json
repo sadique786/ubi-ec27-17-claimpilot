@@ -1,0 +1,578 @@
+{
+  "model": "nomic-embed-text",
+  "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "dimensions": 768,
+  "machine": "Claude's workspace, 16 GB, 4 CPU, no GPU",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "ollama_version": "0.40.25",
+  "started_at": "2026-12-26T14:06:39+00:00",
+  "inputs": {
+    "tuning_questions.toml": "02e30633d6956d85271f33efb53200b12f73862cf66b21c998df98dc884e0d45",
+    "motor_policy_wording.md": "060cd1419877fb5ef794e189faaa702df31421adb78ca1c17c68bef7cc299e7e",
+    "claims_handling_manual.md": "908ce17b432ceb62b6f481564607aadff78fa49b85e7637bfd677fa8a1ffd3cd"
+  },
+  "clauses": 78,
+  "clauses_s": 6.89,
+  "questions": [
+    {
+      "id": "T01",
+      "answerable": true,
+      "rank": 3,
+      "best_similarity": 0.7576,
+      "top": [
+        "PW-A.4",
+        "PW-C.6",
+        "PW-C.1",
+        "PW-A.2",
+        "PW-A.1"
+      ],
+      "ms": 34.3
+    },
+    {
+      "id": "T02",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7078,
+      "top": [
+        "PW-1.4",
+        "PW-A.4",
+        "PW-1.3",
+        "PW-C.6",
+        "PW-1.5"
+      ],
+      "ms": 37.1
+    },
+    {
+      "id": "T03",
+      "answerable": true,
+      "rank": 2,
+      "best_similarity": 0.7697,
+      "top": [
+        "PW-1.4",
+        "PW-1.3",
+        "PW-N.1",
+        "PW-N.6",
+        "PW-X.7"
+      ],
+      "ms": 39.0
+    },
+    {
+      "id": "T04",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7567,
+      "top": [
+        "PW-A.1",
+        "PW-1.1",
+        "PW-A.4",
+        "PW-A.2",
+        "PW-C.6"
+      ],
+      "ms": 38.0
+    },
+    {
+      "id": "T05",
+      "answerable": true,
+      "rank": 7,
+      "best_similarity": 0.8119,
+      "top": [
+        "PW-A.1",
+        "PW-A.4",
+        "PW-X.7",
+        "PW-A.2",
+        "PW-C.6"
+      ],
+      "ms": 38.8
+    },
+    {
+      "id": "T06",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7774,
+      "top": [
+        "PW-A.4",
+        "PW-A.2",
+        "PW-X.7",
+        "PW-A.1",
+        "PW-C.6"
+      ],
+      "ms": 40.2
+    },
+    {
+      "id": "T07",
+      "answerable": true,
+      "rank": 8,
+      "best_similarity": 0.7434,
+      "top": [
+        "PW-B.4",
+        "PW-C.5",
+        "PW-B.1",
+        "PW-C.4",
+        "PW-A.4"
+      ],
+      "ms": 39.1
+    },
+    {
+      "id": "T08",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7174,
+      "top": [
+        "PW-B.4",
+        "PW-X.6",
+        "PW-C.5",
+        "CM-2.2",
+        "PW-1.1"
+      ],
+      "ms": 39.8
+    },
+    {
+      "id": "T09",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7852,
+      "top": [
+        "PW-B.5",
+        "PW-C.6",
+        "PW-A.4",
+        "PW-1.2",
+        "PW-D.4"
+      ],
+      "ms": 42.5
+    },
+    {
+      "id": "T10",
+      "answerable": true,
+      "rank": 3,
+      "best_similarity": 0.7648,
+      "top": [
+        "PW-X.6",
+        "PW-C.6",
+        "PW-C.2",
+        "PW-B.3",
+        "PW-C.1"
+      ],
+      "ms": 42.7
+    },
+    {
+      "id": "T11",
+      "answerable": true,
+      "rank": 16,
+      "best_similarity": 0.6903,
+      "top": [
+        "PW-X.3",
+        "PW-B.4",
+        "PW-C.5",
+        "PW-1.1",
+        "PW-A.4"
+      ],
+      "ms": 66.6
+    },
+    {
+      "id": "T12",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7346,
+      "top": [
+        "PW-C.5",
+        "PW-B.4",
+        "PW-X.6",
+        "PW-B.3",
+        "PW-1.1"
+      ],
+      "ms": 41.2
+    },
+    {
+      "id": "T13",
+      "answerable": true,
+      "rank": 2,
+      "best_similarity": 0.6674,
+      "top": [
+        "PW-C.5",
+        "PW-C.3",
+        "PW-C.6",
+        "PW-C.2",
+        "PW-C.1"
+      ],
+      "ms": 42.7
+    },
+    {
+      "id": "T14",
+      "answerable": true,
+      "rank": 2,
+      "best_similarity": 0.7441,
+      "top": [
+        "PW-D.1",
+        "PW-D.2",
+        "CM-2.5",
+        "PW-D.4",
+        "PW-E.4"
+      ],
+      "ms": 34.4
+    },
+    {
+      "id": "T15",
+      "answerable": true,
+      "rank": 4,
+      "best_similarity": 0.6874,
+      "top": [
+        "PW-D.1",
+        "PW-D.2",
+        "PW-D.4",
+        "PW-D.3",
+        "PW-C.6"
+      ],
+      "ms": 34.1
+    },
+    {
+      "id": "T16",
+      "answerable": true,
+      "rank": 3,
+      "best_similarity": 0.7392,
+      "top": [
+        "CM-1.2",
+        "PW-A.4",
+        "PW-X.7",
+        "PW-X.1",
+        "PW-N.6"
+      ],
+      "ms": 39.8
+    },
+    {
+      "id": "T17",
+      "answerable": true,
+      "rank": 3,
+      "best_similarity": 0.7384,
+      "top": [
+        "CM-1.2",
+        "PW-X.1",
+        "PW-X.7",
+        "PW-A.4",
+        "PW-N.6"
+      ],
+      "ms": 39.1
+    },
+    {
+      "id": "T18",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7802,
+      "top": [
+        "PW-X.3",
+        "CM-6.2",
+        "CM-6.4",
+        "CM-1.2",
+        "CM-8.1"
+      ],
+      "ms": 36.6
+    },
+    {
+      "id": "T19",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7413,
+      "top": [
+        "PW-E.4",
+        "PW-D.1",
+        "PW-D.2",
+        "CM-2.5",
+        "PW-D.4"
+      ],
+      "ms": 37.5
+    },
+    {
+      "id": "T20",
+      "answerable": true,
+      "rank": 15,
+      "best_similarity": 0.7015,
+      "top": [
+        "PW-A.4",
+        "PW-X.7",
+        "PW-X.3",
+        "PW-C.5",
+        "PW-A.2"
+      ],
+      "ms": 39.0
+    },
+    {
+      "id": "T21",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.8382,
+      "top": [
+        "PW-E.6",
+        "PW-E.5",
+        "PW-E.4",
+        "PW-E.1",
+        "PW-A.4"
+      ],
+      "ms": 38.2
+    },
+    {
+      "id": "T22",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.8188,
+      "top": [
+        "PW-N.2",
+        "CM-1.4",
+        "CM-2.2",
+        "PW-N.7",
+        "PW-N.4"
+      ],
+      "ms": 35.8
+    },
+    {
+      "id": "T23",
+      "answerable": true,
+      "rank": 2,
+      "best_similarity": 0.726,
+      "top": [
+        "CM-4.2",
+        "CM-4.1",
+        "CM-4.3",
+        "CM-5.3",
+        "CM-6.2"
+      ],
+      "ms": 34.7
+    },
+    {
+      "id": "T24",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7016,
+      "top": [
+        "CM-4.2",
+        "CM-2.7",
+        "PW-A.1",
+        "PW-X.7",
+        "PW-C.6"
+      ],
+      "ms": 36.4
+    },
+    {
+      "id": "T25",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.6866,
+      "top": [
+        "CM-7.1",
+        "CM-4.1",
+        "CM-5.1",
+        "PW-N.6",
+        "PW-N.7"
+      ],
+      "ms": 36.2
+    },
+    {
+      "id": "T26",
+      "answerable": true,
+      "rank": 6,
+      "best_similarity": 0.7281,
+      "top": [
+        "PW-N.8",
+        "CM-5.3",
+        "CM-5.2",
+        "CM-4.2",
+        "CM-5.4"
+      ],
+      "ms": 34.4
+    },
+    {
+      "id": "T27",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.725,
+      "top": [
+        "CM-5.2",
+        "CM-5.3",
+        "CM-5.4",
+        "CM-5.1",
+        "CM-4.2"
+      ],
+      "ms": 42.8
+    },
+    {
+      "id": "T28",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7888,
+      "top": [
+        "CM-6.2",
+        "CM-6.1",
+        "CM-6.4",
+        "CM-6.3",
+        "PW-C.5"
+      ],
+      "ms": 39.2
+    },
+    {
+      "id": "T29",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.8314,
+      "top": [
+        "CM-8.1",
+        "CM-8.4",
+        "CM-6.1",
+        "CM-6.3",
+        "CM-7.2"
+      ],
+      "ms": 34.7
+    },
+    {
+      "id": "T30",
+      "answerable": true,
+      "rank": 1,
+      "best_similarity": 0.7921,
+      "top": [
+        "CM-1.5",
+        "PW-N.5",
+        "CM-1.1",
+        "CM-4.2",
+        "PW-N.7"
+      ],
+      "ms": 39.1
+    },
+    {
+      "id": "T31",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.6957,
+      "top": [
+        "PW-C.6",
+        "PW-D.4",
+        "PW-A.4",
+        "PW-B.5",
+        "PW-X.6"
+      ],
+      "ms": 47.8
+    },
+    {
+      "id": "T32",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.6788,
+      "top": [
+        "CM-1.4",
+        "PW-N.4",
+        "CM-3.1",
+        "PW-1.4",
+        "CM-3.2"
+      ],
+      "ms": 40.1
+    },
+    {
+      "id": "T33",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.6599,
+      "top": [
+        "PW-B.4",
+        "PW-D.2",
+        "PW-D.1",
+        "PW-X.3",
+        "PW-C.5"
+      ],
+      "ms": 35.4
+    },
+    {
+      "id": "T34",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.7061,
+      "top": [
+        "PW-E.5",
+        "CM-4.2",
+        "CM-1.1",
+        "CM-5.1",
+        "PW-N.7"
+      ],
+      "ms": 36.3
+    },
+    {
+      "id": "T35",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.675,
+      "top": [
+        "PW-X.7",
+        "PW-X.3",
+        "PW-C.6",
+        "PW-D.4",
+        "PW-X.5"
+      ],
+      "ms": 39.6
+    },
+    {
+      "id": "T36",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.5671,
+      "top": [
+        "PW-E.5",
+        "PW-E.4",
+        "CM-6.2",
+        "PW-C.5",
+        "CM-4.2"
+      ],
+      "ms": 41.1
+    },
+    {
+      "id": "T37",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.6061,
+      "top": [
+        "PW-D.2",
+        "PW-D.1",
+        "CM-5.4",
+        "PW-X.5",
+        "PW-C.6"
+      ],
+      "ms": 40.5
+    },
+    {
+      "id": "T38",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.6935,
+      "top": [
+        "CM-8.4",
+        "CM-8.1",
+        "CM-3.2",
+        "CM-7.2",
+        "CM-8.3"
+      ],
+      "ms": 40.6
+    },
+    {
+      "id": "T39",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.6051,
+      "top": [
+        "PW-E.3",
+        "PW-X.1",
+        "PW-X.3",
+        "PW-X.7",
+        "CM-4.3"
+      ],
+      "ms": 40.9
+    },
+    {
+      "id": "T40",
+      "answerable": false,
+      "rank": null,
+      "best_similarity": 0.5663,
+      "top": [
+        "CM-4.2",
+        "CM-2.6",
+        "CM-6.2",
+        "CM-7.1",
+        "CM-4.1"
+      ],
+      "ms": 39.6
+    }
+  ]
+}

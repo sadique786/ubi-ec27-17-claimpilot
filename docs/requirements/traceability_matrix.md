@@ -10,7 +10,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | FR-M02 | Claims joined to policies, period checked | pipelines/silver + core/coverage | Boundary-date unit tests; DQ results | M2 | Tested |
 | FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | Tested |
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing; [screenshots](../evidence/m4/README.md) | M3, M4 | Tested |
-| FR-M05 | RAG over student-written wording and manual | ai/rag + corpus/ | RAG evaluation (AC-12) | M5 | Planned |
+| FR-M05 | RAG over student-written wording and manual | corpus/ + pipelines/ingest + ai/rag | Ingestion tests; RAG evaluation (AC-12) | M5 | In progress |
 | FR-M06 | Agent gives coverage check + next steps | ai/agent + backend agent_tools.py | Fake-LLM graph tests; agent evaluation | M6 | Planned |
 | FR-M07 | Team-leader approval before any disposition or settlement | RecommendationService + approval matrix + Approval screen | 401/403/200 test per action; audit SQL test | M6 | Planned |
 | 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + Data quality screen | Test per check; component tests; [screenshot](../evidence/m4/data-quality-1280.png) | M2, M4 | Tested |
@@ -25,7 +25,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
 | AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 (M6 adds the approval endpoints) | Tested |
-| AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | Planned |
+| AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | In progress |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |
 | AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Tested |

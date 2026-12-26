@@ -8,7 +8,7 @@ One PostgreSQL 16 database, one schema (public) with 14 tables, and three login 
 
 - **Bootstrap:** `infra/postgres/init/01-roles.sh` (roles, pgvector, database and schema privileges). Superuser, first start only, idempotent.
 - **Migrations:** `backend/migrations/versions/`, hand-written SQL, run only as `claimpilot_owner` (`env.py` enforces it): `uv run alembic -c backend/alembic.ini upgrade head`.
-- **Built so far (M1.2, migration `0001`):** users, policies, vehicles, claims, pipeline_runs, audit_log, their grants and the audit triggers. **Added in M2.5 (migration `0002`):** `claims.circumstance`, triage_scores, claims_triage_view, queue_metrics, dq_results and their grants. Each later module adds its tables in its own migration (decided 5 Dec 2026): recommendations, agent_runs, agent_steps and `claims.decided_recommendation_id` (M6); chunks (M5, after benchmark B2 fixes the vector dimension).
+- **Built so far (M1.2, migration `0001`):** users, policies, vehicles, claims, pipeline_runs, audit_log, their grants and the audit triggers. **Added in M2.5 (migration `0002`):** `claims.circumstance`, triage_scores, claims_triage_view, queue_metrics, dq_results and their grants. **Added in M3.3 (migration `0003`):** the sequence for online claim IDs. **Added in M5.2 (migration `0004`):** chunks. Each later module adds its tables in its own migration (decided 5 Dec 2026): recommendations, agent_runs, agent_steps and `claims.decided_recommendation_id` (M6).
 - **Tests:** `tests/db/` against a real PostgreSQL 16 + pgvector.
 
 ## Roles and grants
@@ -32,7 +32,7 @@ One PostgreSQL 16 database, one schema (public) with 14 tables, and three login 
 | queue_metrics [M] (Gold) | metric_date, preliminary_route, loss_type, claim_count, avg_estimate, indicator_rate, run_id | PK (metric_date, preliminary_route, loss_type) | — |
 | pipeline_runs | run_id, params JSONB, params_hash, started_at, ended_at, rows_bronze, rows_silver, rows_gold, checksums JSONB, status | PK run_id; CHECK status IN ('RUNNING','PUBLISHED','FAILED') | params_hash |
 | dq_results | id, run_id, check_name, layer, severity, passed, checked_count, failed_count, sample_ids JSONB | PK id; FK run_id; UNIQUE (run_id, check_name); CHECK severity IN ('WARN','BLOCK') | (run_id, check_name) |
-| chunks | id, doc_id, doc_title, section, clause_id, chunk_no, cover_types TEXT[], content, content_sha256, embedding vector(768) | PK id; UNIQUE (doc_id, clause_id, chunk_no) | HNSW (embedding vector_cosine_ops); doc_id |
+| chunks | id, doc_id, clause_id, chunk_no (always 1), doc_title, section, title, content, cover_types TEXT[], content_sha256, embed_model, embedding vector(768), embedded_at | PK id; UNIQUE (doc_id, clause_id, chunk_no); CHECK chunk_no >= 1; CHECK cover_types is a non-empty subset of TPO, TPFT, COMP | None for the vectors: exact search over 78 rows (ADR-004, amendment 1) |
 
 **Sequence `online_claim_number`** (migration 0003) gives the number in the ID of an online claim, `CLM-API-000001` onwards. claimpilot_app has USAGE, so it can take the next number but not reset it; claimpilot_pipeline has no right to it.
 
@@ -40,7 +40,7 @@ One PostgreSQL 16 database, one schema (public) with 14 tables, and three login 
 
 policies 1–N vehicles · policies 1–N claims · claims 1–1 triage_scores · claims 1–1 claims_triage_view · claims 1–N agent_runs · agent_runs 1–N agent_steps · agent_runs 1–1 recommendations · claims N–1 recommendations (decided_recommendation_id: the one that set the disposition) · users 1–N recommendations (decided_by) · users 1–N audit_log · pipeline_runs 1–N dq_results. The runbook ER diagram is generated from the migrated schema so it always matches the code.
 
-Volumes are small (5,000 policies, 10,000 claims, a few hundred chunks), so all queries stay on indexes and the AC-05 two-second budget has ample room; it will still be measured, not assumed.
+Volumes are small (5,000 policies, 10,000 claims, 78 clauses), so claim queries stay on indexes, clause search reads the whole small table, and the AC-05 two-second budget has ample room; it will still be measured, not assumed.
 
 
 ## Least-privilege grants (decided 5 Dec 2026)

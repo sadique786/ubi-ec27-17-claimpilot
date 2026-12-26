@@ -32,7 +32,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 All data is synthetic, so no source URL, licence or download date applies. The seeded generator (version 1.0.0, seed 42) writes 5,000 policies and 10,000 FNOL records with documented, injected defects: `uv run python -m pipelines generate --out data/generated` ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). A 50-policy, 100-claim sample is committed in `data/sample/bronze/`.
 
 ## 5. Prerequisites
-Docker with Docker Compose v2; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md); not needed before M5); uv for local Python development; Node.js 22.22 or newer for local frontend development.
+Docker with Docker Compose v2; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md), with its two models; only document search and the agent need it); uv for local Python development; Node.js 22.22 or newer for local frontend development.
 
 ## 6. Configuration
 Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). `./infra/make-env.sh` creates all four from the examples with random passwords that match across files and a random JWT secret; it never overwrites an existing file. (By hand: copy each example and replace every `change-me`, using the same role password in `.env.db` and in the service's `DATABASE_URL`.) **Never commit the real files.**
@@ -68,6 +68,11 @@ Frontend on its own, at http://localhost:5173 (backend running on port 8000; the
 cd frontend
 npm ci
 npm run dev
+```
+
+Load the clauses for document search (needs Ollama with `nomic-embed-text`, a migrated database and the environment from `.env.pipeline`; in Docker the `corpus` job does this):
+```bash
+uv run python -m pipelines ingest-corpus
 ```
 
 Pipeline on its own (needs a migrated database and the pipeline role's `DATABASE_URL` and `DATA_DIR`):
