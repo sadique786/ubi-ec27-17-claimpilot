@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status: under construction.** Milestone 1 (foundation and first working slice) and Milestone 2 (policy wording, rules and data pipeline) are done. Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
+> **Status: under construction.** Milestone 1 (foundation and first working slice), Milestone 2 (policy wording, rules and data pipeline) and Milestone 3 (backend API for claims and the dashboard) are done. Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
 
 ## 1. Overview
 ClaimPilot helps a motor insurer's claims team take in first notice of loss (FNOL) reports, triage them with deterministic rules, ask questions about the policy wording with cited answers, and get an AI triage recommendation that only a team leader can approve. All data is synthetic.
@@ -22,7 +22,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 ## 3. Features
 - [x] FR-M01 – Seeded synthetic generator: 5,000 policies, 10,000 FNOL records, injected indicators
 - [x] FR-M02 – Claims joined to policies with coverage-period checks
-- [ ] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
+- [x] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
 - [ ] FR-M04 – Claims queue dashboard with filters
 - [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations
 - [ ] FR-M06 – Claims triage agent: coverage check and next steps

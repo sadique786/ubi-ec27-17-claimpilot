@@ -6,7 +6,7 @@
 
 ## Context
 
-A claim can arrive in a batch file or through `POST /claims` (M3). Both must get the same validation, coverage result, indicators and route. Two implementations would drift apart.
+A claim can arrive in a batch file or through `POST /claims/fnol` (M3). Both must get the same validation, coverage result, indicators and route. Two implementations would drift apart.
 
 ## Decision
 

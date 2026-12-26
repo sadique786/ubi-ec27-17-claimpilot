@@ -11,7 +11,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M0 Blueprint freeze | 5 Dec | Verified: blueprint rev 2.1 approved in writing by Sadique Ul Hussain, 5 Dec 2026 |
 | M1 Foundation + thin slice | 6 to 25 Dec (planned 6 to 9 Dec) | Verified: exit criteria met, see the M1 review below |
 | M2 Wording, rules, pipeline | 25 to 26 Dec (planned 10 to 13 Dec) | Verified: exit criteria met, see the M2 review below |
-| M3 Backend + database | from 25 Dec (planned 14 to 16 Dec) | In progress |
+| M3 Backend + database | 25 to 26 Dec (planned 14 to 16 Dec) | Verified: exit criteria met, see the M3 review below |
 | M4 Frontend | 17 to 19 Dec | Planned |
 | M5 RAG + evaluation | 20 to 22 Dec | Planned |
 | M6 Agent + approval | 23 to 26 Dec | Planned |
@@ -81,7 +81,24 @@ M3 exit criteria: 401/403 matrix, default-deny test, OpenAPI snapshot, backend c
 | M3.2 | Reading: queue filters, search and sorting, claim detail, audit history, policy | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 411/411 passed (253 unit and acceptance + 158 database and API), ruff clean, 3/3 import contracts kept, backend coverage 95%; frontend 22/22 tests, lint and typecheck clean. Queue on 10,000 claims through the test client, 12 combinations of filter, search and sort, 20 requests each: medians 15 to 36 ms, slowest single request 131 ms. The Docker smoke test passed in CI. Merged in PR #23 |
 | M3.3 | New claim: migration 0003, FNOL service, `POST /claims/fnol`, ADR-010 amendment 1 | Tested (local) | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 468/468 passed (253 unit and acceptance + 215 database and API), ruff clean, 3/3 import contracts kept, backend coverage 96%. Two identical requests at the same moment give one claim; with the lock removed, that test failed as expected. A failure at each of the four writes, or at the commit, leaves no row. A batch run after six online claims gives them the same rows. The Docker smoke test, which now also captures a claim, passed in CI. Merged in PR #24 |
 | M3.4 | Dashboard data: batch metrics, live workload, quality checks, run history (team leaders only) | Tested (local) | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 475/475 passed (253 unit and acceptance + 222 database and API), ruff clean, 3/3 import contracts kept, backend coverage 97%. The batch metrics are recomputed from `GET /claims` and agree. On 10,000 claims through the test client, 20 requests each: medians 12 to 22 ms, slowest 54 ms. Merged in PR #25 |
-| M3.5 | Evidence: role matrix, committed OpenAPI file, queue timing script and first run on 10,000 claims | Tested (local) | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 490/490 passed (260 unit and acceptance + 230 database and API), ruff clean, 3/3 import contracts kept, backend coverage 97%. All 12 endpoints are checked for no login, handler and team leader. [Queue timing](../evidence/ac05/README.md) from the API's log: slowest of 965 requests 127 ms (limit 2,000 ms); the final run on Sadique's Mac is in M7. **Not run here:** the Docker smoke test (runs in CI) |
+| M3.5 | Evidence: role matrix, committed OpenAPI file, queue timing script and first run on 10,000 claims | Tested (local) | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 490/490 passed (260 unit and acceptance + 230 database and API), ruff clean, 3/3 import contracts kept, backend coverage 97%. All 12 endpoints are checked for no login, handler and team leader. [Queue timing](../evidence/ac05/README.md) from the API's log: slowest of 965 requests 127 ms (limit 2,000 ms); the final run on Sadique's Mac is in M7. Merged in PR #26 |
+
+**M3 review, 26 December 2026.** All four exit criteria are met. The tests below passed on `main` after the last merge (`49cf761`, run 51953567252: 490 tests, all four jobs green).
+
+| Exit criterion | Evidence |
+|---|---|
+| 401/403 matrix (AC-11) | `test_role_matrix.py`: the answer of all 12 endpoints without a login, to a handler and to a team leader |
+| Default-deny test | `test_security_and_errors.py`: every endpoint except `/health` and the login answers 401 without a token |
+| OpenAPI snapshot (AC-10) | `test_openapi.py`: the code equals the committed [openapi.json](../api/openapi.json), and every endpoint has request and response schemas |
+| Backend coverage at least 60% (AC-09) | 97% in the same CI run |
+
+The seven decisions of the approved design are all built. The Docker smoke test in that run also captured a claim through the real stack and found it in the queue.
+
+**Not part of M3:**
+- No screen uses the new endpoints yet: the filters, claim detail, new-claim form and dashboard come in M4.
+- `/chat` comes in M5; the agent and the approval endpoints come in M6. Only `/pipeline/runs` is limited to team leaders so far.
+- The final AC-05 measurement on Sadique's Mac is in M7. M3 has not been run on the Mac yet.
+- Login has no limit on repeated attempts (known limitation; the stack only listens on the local machine).
 
 ## Decisions made during M1, M2 and M3
 
