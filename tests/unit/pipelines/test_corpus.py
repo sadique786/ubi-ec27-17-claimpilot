@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pipelines.corpus import CLAUSE_ID, parse_clauses
+from pipelines.corpus import CLAUSE_ID, parse_clauses, read_corpus
 
 CORPUS = Path(__file__).resolve().parents[3] / "corpus"
 DOCUMENTS = {"motor_policy_wording.md": "PW-", "claims_handling_manual.md": "CM-"}
@@ -50,3 +50,11 @@ def test_every_clause_mentioned_in_the_corpus_exists() -> None:
     known = {c.clause_id for name in DOCUMENTS for c in parse_clauses(_text(name))}
     mentioned = {found for name in DOCUMENTS for found in CLAUSE_ID.findall(_text(name))}
     assert mentioned - known == set()
+
+
+def test_read_corpus_gives_both_documents_and_the_text_to_embed() -> None:
+    wording, manual = read_corpus(CORPUS)
+    assert (wording.doc_id, wording.title) == ("motor_policy_wording", "Motor Policy Wording")
+    assert (len(wording.clauses), len(manual.clauses)) == (45, 33)
+    [clause] = parse_clauses(VALID)
+    assert clause.search_text == "Section B\nTheft\nWe cover theft."

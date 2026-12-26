@@ -13,7 +13,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M2 Wording, rules, pipeline | 25 to 26 Dec (planned 10 to 13 Dec) | Verified: exit criteria met, see the M2 review below |
 | M3 Backend + database | 25 to 26 Dec (planned 14 to 16 Dec) | Verified: exit criteria met, see the M3 review below |
 | M4 Frontend | 26 Dec (planned 17 to 19 Dec) | Verified: exit criteria met, see the M4 review below |
-| M5 RAG + evaluation | 20 to 22 Dec | Planned |
+| M5 RAG + evaluation | from 26 Dec (planned 20 to 22 Dec) | In progress |
 | M6 Agent + approval | 23 to 26 Dec | Planned |
 | M7 Acceptance evidence | 27 to 28 Dec | Planned |
 | M8 Docs + deck | 29 to 30 Dec | Planned |
@@ -126,7 +126,19 @@ The seven choices of the approved design are all built.
 - M4 has not been run on Sadique's Mac yet. The final AC-05 measurement there is in M7.
 - The browser checks are a manual step. CI runs the component tests and the Docker smoke test, but no real browser.
 
-## Decisions made during M1 to M4
+## M5 modules
+
+M5 exit criteria, fixed before any result: all 4 unanswerable final questions refused, an expected clause among the first five for at least 15 of 16, at least 14 of 16 answers correct (marked by Sadique), every shown answer with a valid citation.
+
+| # | Module | Status | Evidence |
+|---|---|---|---|
+| M5.1 | 40 tuning questions, blank sheet and [guide](../testing/rag_question_guide.md) for the 20 final questions, embedding client (`pipelines/embedding.py`), benchmark B2 (`infra/bench/b2_embeddings.py`, `run-b2.sh`) | Tested (local); B2 not run yet | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 528/528 passed (298 unit and acceptance + 230 database and API), ruff clean, 3/3 import contracts kept. A half-filled question sheet was shown to fail the check. The B2 script also ran end to end with a real copy of all-MiniLM-L6-v2 behind a test server instead of Ollama: 25 of 30, which is not a B2 result |
+| M5.2 | Table `chunks`, `ingest-corpus`, `corpus` job in Docker, ADR-004 and ADR-005 amendments | Planned | |
+| M5.3 | `ai/rag`, search query, `POST /chat`, ADR-012 | Planned | |
+| M5.4 | Wording chat screen | Planned | |
+| M5.5 | Evaluation run and report, ADR-013, milestone review | Planned | |
+
+## Decisions made during M1 to M5
 
 | Date | Decision | Approved by |
 |---|---|---|
@@ -148,6 +160,7 @@ The seven choices of the approved design are all built.
 | 2026-12-25 | Milestone 2 design approved with six changes to blueprint 2.1 (list in [requirements.md](../requirements/requirements.md#data-requirements)); first rules evaluation runs in M2.4 instead of only in M7; coverage rules are not shown before the labels are committed. | Sadique Ul Hussain |
 | 2026-12-25 | Milestone 3 design approved with seven decisions: the raw JSON of an online claim is kept in its audit row, not in a Bronze file (changes blueprint 2.1); an unknown policy number is refused with 422; a repeated incident gets 409 unless the handler confirms it; the server sets claim ID and report time; `queue` means the approved decision, or the preliminary route while there is none; driver age is not returned by the API; only `/pipeline/runs` is limited to team leaders in M3. Each is documented with the module that builds it. | Sadique Ul Hussain |
 | 2026-12-26 | Milestone 4 design approved with seven choices: charts on their own Overview screen; due dates without an "overdue" mark; no menu entries for unbuilt screens; queue cards below 720 px; business rules only on the server; return to the same page after a session ends, but an unsent form is lost; four modules. | Sadique Ul Hussain |
+| 2026-12-26 | Milestone 5 design approved with eight choices, seven of them changes or additions to blueprint 2.1: the similarity limit stops only far-off questions; every number in an answer must be in a cited clause or the question; exact search without an HNSW index; one chunk per clause; an unusable model reply is an error, not "not found"; separate tuning (40) and final (20) question sets; a separate container job loads the clauses; each question stands alone. Sadique writes the final 20. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 

@@ -59,7 +59,7 @@ ollama pull llama3.2:3b
 
 Use the full name of the 4B model. The short tag `qwen3:4b` is a different build that always "thinks" and ignores `think: false` ([ADR-005, amendment 1](../adr/ADR-005-local-models.md)). `ollama list` shows ID `0edcdef34593` for the right one and `359d7dd4bcda` for the thinking one.
 
-Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5 GB). The embedding models (nomic-embed-text, all-minilm) are pulled in M5.
+Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5 GB). The script for benchmark B2 pulls the embedding models (section 6).
 
 ## 4. Check it
 
@@ -105,6 +105,16 @@ launchctl setenv OLLAMA_FLASH_ATTENTION 1
 launchctl setenv OLLAMA_KV_CACHE_TYPE q8_0
 ```
 reopen Ollama, and run again with `NOTE="kv=q8_0"`. Undo with `launchctl unsetenv` for both.
+
+## 6. Run benchmark B2
+
+B2 compares the two embedding models `all-minilm` (46 MB) and `nomic-embed-text` (274 MB). From the repository root:
+
+```bash
+MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b2.sh
+```
+
+The script pulls both models if they are missing, tests each on the 40 tuning questions and writes two JSON files and `report.md` to `docs/evidence/b2/macbook-air-m4-16-gb/`. Running it again overwrites them.
 
 ## Troubleshooting
 

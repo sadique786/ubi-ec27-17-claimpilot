@@ -119,6 +119,8 @@ The workflow token is read-only, no repository secrets are used, and third-party
 
 **Model benchmark B1** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b1.sh` on a machine with Ollama, and the manual **8 GB measurement** workflow on a real 8 GB runner. Results in [docs/evidence/b1/](docs/evidence/b1/README.md).
 
+**Embedding benchmark B2** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b2.sh` on a machine with Ollama. Results in [docs/evidence/b2/](docs/evidence/b2/README.md).
+
 ## 9. Deployment
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).
 
