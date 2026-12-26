@@ -1,15 +1,22 @@
 // Small display helpers. They only change how values look, never the values themselves.
-import type { Role } from "./api/types";
+import type { CoverType, Role } from "./api/types";
 
-// "AWAITING_APPROVAL" -> "Awaiting approval", "third_party_injury" -> "Third party injury"
+// "AWAITING_APPROVAL" -> "Awaiting approval", "third_party_injury" -> "Third party injury",
+// "SIU_REFERRAL" -> "SIU referral" (an abbreviation: special investigations unit)
 export function humanize(value: string): string {
-  const words = value.toLowerCase().replaceAll("_", " ");
+  const words = value.toLowerCase().replaceAll("_", " ").replace(/\bsiu\b/, "SIU");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function roleLabel(role: Role): string {
   return role === "team_leader" ? "Team leader" : "Claims handler";
 }
+
+export const COVER_LABELS: Record<CoverType, string> = {
+  TPO: "Third party",
+  TPFT: "Third party, fire, theft",
+  COMP: "Comprehensive",
+};
 
 // Shown in UTC so every user (and every test run) sees the same text.
 const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {

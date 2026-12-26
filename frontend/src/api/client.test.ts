@@ -5,6 +5,7 @@ import {
   apiFetch,
   claimsPath,
   isUnauthenticated,
+  readPage,
   requestToken,
   type ClaimFilters,
 } from "./client";
@@ -109,6 +110,19 @@ describe("claimsPath", () => {
       "/claims?page=3&size=25&queue=SIU_REFERRAL&route=COMPLEX&status=DISPOSITIONED" +
         "&loss_type=theft&cover_type=TPFT&q=AB12+%26+page%3D9&sort=highest_score",
     );
+  });
+});
+
+describe("readPage", () => {
+  it.each([
+    [null, 1],
+    ["3", 3],
+    ["0", 1],
+    ["-4", 1],
+    ["abc", 1],
+    ["999999999", 100_000],
+  ])("turns %s into %i", (text, page) => {
+    expect(readPage(text)).toBe(page);
   });
 });
 

@@ -5,6 +5,7 @@ describe("format helpers", () => {
   it("humanizes enum values", () => {
     expect(humanize("AWAITING_APPROVAL")).toBe("Awaiting approval");
     expect(humanize("third_party_injury")).toBe("Third party injury");
+    expect(humanize("SIU_REFERRAL")).toBe("SIU referral");
   });
 
   it("labels roles", () => {

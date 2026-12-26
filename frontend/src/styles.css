@@ -13,6 +13,7 @@ button {
 }
 button:disabled { opacity: 0.5; cursor: default; }
 button.secondary { background: #fff; color: #1d4ed8; }
+a { color: #1d4ed8; }
 button.link { background: none; border: none; padding: 0; color: #1d4ed8; text-decoration: underline; }
 :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 input, select {
@@ -61,6 +62,27 @@ th { background: #eef2f6; }
 .claim-id { font-weight: 600; white-space: nowrap; }
 .pager { display: flex; gap: 1rem; align-items: center; justify-content: flex-end; margin-top: 1rem; }
 
+/* Claim detail */
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; align-items: start; }
+.panel { background: #fff; border: 1px solid #cbd2d9; border-radius: 8px; padding: 1rem 1.25rem; }
+.panel.wide { grid-column: 1 / -1; }
+.panel h2 { font-size: 1.1rem; }
+.panel h3 { font-size: 0.95rem; margin: 1rem 0 0.35rem; }
+.panel ul { margin: 0; padding-left: 1.2rem; }
+.facts { margin: 0; }
+.facts div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; border-bottom: 1px solid #e4e7eb; }
+.facts dt { color: #52606d; flex-shrink: 0; }
+.facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.free-text { white-space: pre-line; overflow-wrap: anywhere; margin: 0.25rem 0 0; }
+.coverage { padding: 0.5rem 0.75rem; border-left: 4px solid #b54708; background: #fffaeb; }
+.coverage.covered { border-color: #067647; background: #ecfdf3; }
+.coverage.not_covered { border-color: #b42318; background: #fef3f2; }
+.coverage p { margin: 0.25rem 0 0; }
+.panel .history { list-style: none; padding: 0; }
+.history li { padding: 0.6rem 0; border-bottom: 1px solid #e4e7eb; }
+.history p { margin: 0.15rem 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fa; padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; }
+
 /* Narrow screens. 720 px is where the eleven queue columns stop being readable. */
 @media (min-width: 720px) {
   .narrow-only { display: none; }
@@ -89,4 +111,5 @@ th { background: #eef2f6; }
   .claims .claim-id { font-size: 1rem; justify-content: flex-start; }
   .claims .claim-id::before { content: none; }
   .pager { justify-content: space-between; }
+  .panels { grid-template-columns: minmax(0, 1fr); }
 }

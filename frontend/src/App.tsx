@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
+import { ClaimDetailPage } from "./pages/ClaimDetailPage";
 import { ClaimsQueuePage } from "./pages/ClaimsQueuePage";
 import { LoginPage } from "./pages/LoginPage";
 
@@ -17,6 +18,7 @@ export function App() {
         }
       >
         <Route path="/claims" element={<ClaimsQueuePage />} />
+        <Route path="/claims/:claimId" element={<ClaimDetailPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/claims" replace />} />
     </Routes>

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { roleLabel } from "../format";
 
@@ -8,6 +8,14 @@ import { roleLabel } from "../format";
 export function Layout() {
   const { session, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false); // matters only on narrow screens
+
+  // A link to another screen starts at its top. After Back or Forward ("POP") the browser
+  // decides the position itself.
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
 
   return (
     <>
