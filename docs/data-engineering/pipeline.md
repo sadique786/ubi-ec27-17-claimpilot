@@ -44,7 +44,7 @@ Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED 
 - **One vehicle per policy.** If a policy ever has two vehicle rows, the one added last counts.
 - **Repeatable.** `pipeline_runs.checksums.gold.content` is a SHA-256 of all rule results. It leaves out run IDs and run times, so equal data gives an equal hash.
 
-`fnol.process_fnol` gives one online claim the same result as the batch (ADR-010). The API endpoint arrives in M3.
+`fnol.process_fnol` gives one online claim the same result as the batch (ADR-010). `POST /claims/fnol` calls it ([API contracts](../api/api_contracts.md)).
 
 Routes in the full data set (seed 42, rules 1.0.0):
 
