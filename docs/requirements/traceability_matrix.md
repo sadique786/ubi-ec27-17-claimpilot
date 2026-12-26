@@ -33,7 +33,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | Tested |
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | In progress |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
-| ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal | M2 | Tested |
+| ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal; claim sent through the API, then a batch run | M2 | Tested |
 | ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | In progress |
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |

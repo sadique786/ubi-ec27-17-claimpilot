@@ -75,6 +75,7 @@ APP_FORBIDDEN = {
     "delete triage scores": "DELETE FROM triage_scores",
     "delete gold": "DELETE FROM claims_triage_view",
     "write queue metrics": "DELETE FROM queue_metrics",
+    "reset claim numbers": "SELECT setval('online_claim_number', 1)",
     "write check results": "UPDATE dq_results SET passed = true",
 }
 
@@ -128,6 +129,7 @@ def test_app_appends_and_reads_audit(conn_as) -> None:
 # --- claimpilot_pipeline: batch CLI --------------------------------------------------
 
 PIPELINE_FORBIDDEN = {
+    "take a claim number": "SELECT nextval('online_claim_number')",
     "read users": "SELECT * FROM users",
     "read audit": "SELECT * FROM audit_log",
     "write audit": "INSERT INTO audit_log (actor_type, action, entity_type, entity_id)"

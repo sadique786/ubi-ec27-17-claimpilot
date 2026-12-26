@@ -20,7 +20,8 @@ router = APIRouter(
 
 CoverType = Literal["TPO", "TPFT", "COMP"]
 # Every claim ID and policy number in the system fits this pattern.
-RecordId = Annotated[str, Path(pattern=r"^[A-Za-z0-9-]{1,40}$")]
+RECORD_ID_PATTERN = r"^[A-Za-z0-9-]{1,40}$"
+RecordId = Annotated[str, Path(pattern=RECORD_ID_PATTERN)]
 
 
 class PolicyOut(BaseModel):

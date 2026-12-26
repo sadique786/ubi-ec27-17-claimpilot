@@ -4,7 +4,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 **Default deny:** every route except `/health` and `/api/v1/auth/token` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
 
-## Implemented (M1.4, M3.1, M3.2)
+## Implemented (M1.4, M3.1 to M3.3)
 
 | Method and path | Auth | Purpose |
 |---|---|---|
@@ -12,6 +12,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | POST `/api/v1/auth/token` | public | OAuth2 password flow (form fields `username`, `password`) → `{"access_token", "token_type": "bearer", "expires_in": 1800}` |
 | GET `/api/v1/auth/me` | any role | `{"id", "username", "role"}`, role is `handler` or `team_leader` |
 | GET `/api/v1/claims` | any role | Paginated queue with filters, search and sorting |
+| POST `/api/v1/claims/fnol` | any role | Capture one claim and score it at once |
 | GET `/api/v1/claims/{claim_id}` | any role | One claim with policy, vehicle, assessment and workflow |
 | GET `/api/v1/claims/{claim_id}/audit` | any role | The claim's history, newest first, paginated |
 | GET `/api/v1/policies/{policy_no}` | any role | A policy and its vehicle |
@@ -62,9 +63,38 @@ Five blocks, so a rule result is never mixed with a human decision:
 
 ### GET /api/v1/claims/{claim_id}/audit
 
-`{items, total, page, size}`; each item has `id`, `occurred_at`, `actor_type` (user or system), `actor` (username or null), `action`, `before`, `after`, `request_id`. Empty until something changes the claim; M3.3 writes the first entries.
+`{items, total, page, size}`; each item has `id`, `occurred_at`, `actor_type` (user or system), `actor` (username or null), `action`, `before`, `after`, `request_id`. Empty until something changes the claim: an online claim starts with `CLAIM_CREATED`, a batch claim with nothing.
 
 An unknown ID gives 404, an impossible one (other characters than letters, digits and `-`, or longer than 40) gives 422.
+
+### POST /api/v1/claims/fnol
+
+```json
+{"policy_no": "POL-000007", "loss_date": "2026-11-20", "loss_type": "collision",
+ "circumstance": "none_reported", "description": "Hit a gate post while parking",
+ "estimated_amount": "1234.50", "injuries": false, "third_party": false,
+ "police_report_no": null, "confirm_duplicate": false}
+```
+
+| Field | Rule |
+|---|---|
+| `policy_no` | Must exist |
+| `loss_date` | `YYYY-MM-DD`, not after today. Today is the UTC date |
+| `loss_type` | One of the seven loss types above |
+| `circumstance` | none_reported, unlicensed_driver, alcohol_or_drugs, hire_or_reward, racing, wear_or_breakdown, keys_left_in_vehicle |
+| `description` | 1 to 2,000 characters |
+| `estimated_amount` | Above 0, up to 500000, at most 2 decimal places |
+| `injuries`, `third_party` | `true` or `false` |
+| `police_report_no` | Optional, up to 50 characters |
+| `confirm_duplicate` | Optional, default `false` |
+
+All other fields must be sent, and an unknown field is refused. The server sets the claim ID, report time, status and source.
+
+- **201:** the same body as `GET /claims/{claim_id}`, and its path in the `Location` header.
+- **409:** the policy already has a claim with this loss date and loss type. `details` is `[{"field": "existing_claim_id", "problem": "CLM-API-000001"}]`. If it really is another incident, send the claim again with `confirm_duplicate: true`.
+- **422:** `details` names each field, for example `body.policy_no`.
+
+A loss outside the policy period is accepted and scored, because it can really happen. The claim, its rule results, its queue row and its first audit row are saved together or not at all ([ADR-010](../adr/ADR-010-online-fnol.md), amendment 1).
 
 ## Tokens
 
@@ -83,7 +113,7 @@ Every error, including 404, 405, 422 and 500, has the same shape and an `X-Reque
 | 401 | UNAUTHENTICATED (missing, invalid, expired token; failed login, the same message for unknown user and wrong password) |
 | 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; first used on `/pipeline/runs` in M3.4) |
 | 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED |
-| 409 | CONFLICT: a unique or foreign key rule in the database refused the write |
+| 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), or a unique or foreign key rule in the database refused the write |
 | 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed. Also used, without details, when the database refuses a value |
 | 500 | INTERNAL_ERROR with the fixed message "Internal server error"; the real exception is only logged, with the request id |
 | 503 | SERVICE_UNAVAILABLE: the database cannot be reached or has no free connection |

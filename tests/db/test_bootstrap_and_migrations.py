@@ -109,4 +109,4 @@ def test_downgrade_then_upgrade_round_trip(test_db, conn_as) -> None:
     up = test_db.alembic("upgrade", "head")
     assert up.returncode == 0, up.stderr
     current = test_db.alembic("current")
-    assert "0002 (head)" in current.stdout
+    assert "0003 (head)" in current.stdout

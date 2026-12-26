@@ -78,8 +78,8 @@ M3 exit criteria: 401/403 matrix, default-deny test, OpenAPI snapshot, backend c
 | # | Module | Status | Evidence |
 |---|---|---|---|
 | M3.1 | Foundations: commit before the response, JSON logs with one line per request, database errors mapped to 409/422/503, `require_role`, error schemas in Swagger | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 382/382 passed (253 unit and acceptance + 129 database and API), ruff clean, 3/3 import contracts kept, backend coverage 94%. The commit test was shown to fail with FastAPI's default dependency scope. One test starts the real uvicorn server and checks that every output line is JSON. Merged in PR #22 |
-| M3.2 | Reading: queue filters, search and sorting, claim detail, audit history, policy | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 411/411 passed (253 unit and acceptance + 158 database and API), ruff clean, 3/3 import contracts kept, backend coverage 95%; frontend 22/22 tests, lint and typecheck clean. Queue on 10,000 claims through the test client, 12 combinations of filter, search and sort, 20 requests each: medians 15 to 36 ms, slowest single request 131 ms. **Not run here:** the Docker smoke test (runs in CI) |
-| M3.3 | New claim: migration 0003, FNOL service and endpoint | Planned | |
+| M3.2 | Reading: queue filters, search and sorting, claim detail, audit history, policy | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 411/411 passed (253 unit and acceptance + 158 database and API), ruff clean, 3/3 import contracts kept, backend coverage 95%; frontend 22/22 tests, lint and typecheck clean. Queue on 10,000 claims through the test client, 12 combinations of filter, search and sort, 20 requests each: medians 15 to 36 ms, slowest single request 131 ms. The Docker smoke test passed in CI. Merged in PR #23 |
+| M3.3 | New claim: migration 0003, FNOL service, `POST /claims/fnol`, ADR-010 amendment 1 | Tested (local) | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 468/468 passed (253 unit and acceptance + 215 database and API), ruff clean, 3/3 import contracts kept, backend coverage 96%. Two identical requests at the same moment give one claim; with the lock removed, that test failed as expected. A failure at each of the four writes, or at the commit, leaves no row. A batch run after six online claims gives them the same rows. **Not run here:** the Docker smoke test, which now also captures a claim (runs in CI) |
 | M3.4 | Dashboard data: metrics, quality checks, run history | Planned | |
 | M3.5 | Evidence: role matrix, OpenAPI snapshot, queue timing on 10,000 claims, documents | Planned | |
 
@@ -107,6 +107,7 @@ M3 exit criteria: 401/403 matrix, default-deny test, OpenAPI snapshot, backend c
 
 ## Known gaps and open items
 
+- "Today" for an online claim is the UTC date. In India between midnight and 05:30, a loss dated that same morning is refused until UTC reaches that date.
 - The API tests expect the freshly published sample, so they must run before `tests/db` (pytest's default order does this). Running `tests/db` first makes one API test fail.
 - Linux hosts: a container cannot reach an Ollama bound to 127.0.0.1 through `host.docker.internal` (it is the Docker bridge address there). Not needed for B1 (runs on the host); to be designed and tested for the full-stack 8 GB run in M7 (Ollama on that machine's Docker bridge address, e.g. 172.17.0.1 but not guaranteed; never 0.0.0.0).
 - Mac: container-to-Ollama reachability verified 2026-12-25 by Sadique (setup guide step 4): the backend container reached Ollama through `host.docker.internal` while Ollama listened on 127.0.0.1 only.
