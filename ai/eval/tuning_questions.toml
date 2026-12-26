@@ -1,0 +1,314 @@
+# 40 tuning questions for document search, written by Claude for Milestone 5.
+# They choose the embedding model (benchmark B2), the similarity limit and the prompt.
+# The final result comes from final_questions.toml only.
+# Do not open this file before the final questions are committed.
+
+[[question]]
+id = "T01"
+text = "Is my car covered if the crash was my own fault?"
+answerable = true
+expected_clauses = ["PW-C.1"]
+key_facts = ["Comprehensive cover pays for collision damage whoever was at fault"]
+
+[[question]]
+id = "T02"
+text = "My cover ended yesterday, but the accident was last week. Can I still claim?"
+answerable = true
+expected_clauses = ["PW-1.4"]
+key_facts = ["Yes, if the loss date was inside the period of insurance"]
+
+[[question]]
+id = "T03"
+text = "Is a loss on the last day of the policy still covered?"
+answerable = true
+expected_clauses = ["PW-1.3"]
+key_facts = ["Yes, the end date is included, until 23:59"]
+
+[[question]]
+id = "T04"
+text = "A passenger in the insured car was hurt. Which cover pays for that?"
+answerable = true
+expected_clauses = ["PW-A.1"]
+key_facts = [
+    "Section A, liability to third parties",
+    "Passengers in the insured vehicle are included",
+]
+
+[[question]]
+id = "T05"
+text = "Does third party cover pay for injuries to the person who was driving the insured car?"
+answerable = true
+expected_clauses = ["PW-A.3"]
+key_facts = ["No, injury to the driver of the insured vehicle is not covered"]
+
+[[question]]
+id = "T06"
+text = "A third party only customer hit another car. Is there anything for us to pay?"
+answerable = true
+expected_clauses = ["PW-A.4", "PW-A.2"]
+key_facts = [
+    "Yes, the third party's loss is covered",
+    "Damage to the insured vehicle is not covered",
+]
+
+[[question]]
+id = "T07"
+text = "The engine caught fire because of a faulty part. Do we pay to fix that part?"
+answerable = true
+expected_clauses = ["PW-B.2"]
+key_facts = ["No, repairing the fault that started the fire is not covered"]
+
+[[question]]
+id = "T08"
+text = "The stolen car turned up after we had already paid out. Who owns it?"
+answerable = true
+expected_clauses = ["PW-B.4"]
+key_facts = ["The insurer owns it"]
+
+[[question]]
+id = "T09"
+text = "Is a fire covered if the customer has third party only?"
+answerable = true
+expected_clauses = ["PW-B.5", "PW-1.2"]
+key_facts = [
+    "No, third party only does not include fire damage to the insured vehicle",
+]
+
+[[question]]
+id = "T10"
+text = "Someone scratched the customer's car with a key on purpose. Is that covered?"
+answerable = true
+expected_clauses = ["PW-C.2"]
+key_facts = [
+    "Yes, under comprehensive cover",
+    "Not if it was the customer, their household or a permitted driver",
+]
+
+[[question]]
+id = "T11"
+text = "Do we pay the customer's taxi costs while the car is off the road?"
+answerable = true
+expected_clauses = ["PW-C.4"]
+key_facts = ["No, loss of use, such as travel costs, is not covered"]
+
+[[question]]
+id = "T12"
+text = "A laptop was stolen from the car. Can we pay for it?"
+answerable = true
+expected_clauses = ["PW-C.5"]
+key_facts = ["No, computers are not covered as personal belongings"]
+
+[[question]]
+id = "T13"
+text = "Water rose in the street and got into the car. Which customers are covered for this?"
+answerable = true
+expected_clauses = ["PW-C.3", "PW-1.2"]
+key_facts = ["Customers with comprehensive cover"]
+
+[[question]]
+id = "T14"
+text = "The windscreen only has a small chip. Do we replace it?"
+answerable = true
+expected_clauses = ["PW-D.2"]
+key_facts = [
+    "The glass is repaired when a repair is safe",
+    "It is replaced only when it cannot be repaired safely",
+]
+
+[[question]]
+id = "T15"
+text = "Is a broken door mirror part of the glass cover?"
+answerable = true
+expected_clauses = ["PW-D.3"]
+key_facts = ["No, mirrors are not included"]
+
+[[question]]
+id = "T16"
+text = "The driver had been drinking and hit a tree. Nobody else was involved. Is the claim covered?"
+answerable = true
+expected_clauses = ["PW-X.2", "PW-X.7"]
+key_facts = ["No, the alcohol exclusion applies in full"]
+
+[[question]]
+id = "T17"
+text = "The driver had no licence and injured a cyclist. What happens to the claim?"
+answerable = true
+expected_clauses = ["PW-X.7"]
+key_facts = [
+    "The whole claim is referred to a person, because a third party's loss is included",
+]
+
+[[question]]
+id = "T18"
+text = "Is driving to the office treated as hire or reward?"
+answerable = true
+expected_clauses = ["PW-X.3"]
+key_facts = ["No, driving to and from your own workplace is not hire or reward"]
+
+[[question]]
+id = "T19"
+text = "How much does the customer pay towards a new windscreen?"
+answerable = true
+expected_clauses = ["PW-E.4"]
+key_facts = ["A fixed excess of £75"]
+
+[[question]]
+id = "T20"
+text = "What does the customer pay if only the other driver's car is damaged?"
+answerable = true
+expected_clauses = ["PW-E.5"]
+key_facts = ["No excess, £0"]
+
+[[question]]
+id = "T21"
+text = "The repair costs less than the excess. Is it still a covered claim?"
+answerable = true
+expected_clauses = ["PW-E.6"]
+key_facts = [
+    "Yes, it is still a covered claim",
+    "There is nothing for the insurer to pay",
+]
+
+[[question]]
+id = "T22"
+text = "Is a theft claim declined when there is no police report number?"
+answerable = true
+expected_clauses = ["PW-N.2", "CM-2.2"]
+key_facts = [
+    "No, cover cannot be confirmed yet and the claim is referred, or the number is asked for",
+]
+
+[[question]]
+id = "T23"
+text = "What score makes a claim complex?"
+answerable = true
+expected_clauses = ["CM-4.1"]
+key_facts = ["60 or more"]
+
+[[question]]
+id = "T24"
+text = "How many points does an injury add to the triage score?"
+answerable = true
+expected_clauses = ["CM-4.2"]
+key_facts = ["60 points"]
+
+[[question]]
+id = "T25"
+text = "How long do we have to decide a standard claim?"
+answerable = true
+expected_clauses = ["CM-7.1"]
+key_facts = ["5 days"]
+
+[[question]]
+id = "T26"
+text = "Which signs of possible fraud does the system look for?"
+answerable = true
+expected_clauses = ["CM-5.1"]
+key_facts = [
+    "Early loss",
+    "Late report",
+    "Estimate above value",
+    "Theft without police report",
+    "Frequent claims",
+]
+
+[[question]]
+id = "T27"
+text = "May I tell a customer that we suspect fraud because the system raised an indicator?"
+answerable = true
+expected_clauses = ["CM-5.2"]
+key_facts = ["No, never because of an indicator"]
+
+[[question]]
+id = "T28"
+text = "What is the highest amount we can offer in a settlement?"
+answerable = true
+expected_clauses = ["CM-6.2"]
+key_facts = [
+    "The agreed cost of the covered loss minus the excess",
+    "Never more than the vehicle's value for the insured vehicle",
+]
+
+[[question]]
+id = "T29"
+text = "What must a team leader write down when they reject a proposal?"
+answerable = true
+expected_clauses = ["CM-8.1"]
+key_facts = ["A written reason"]
+
+[[question]]
+id = "T30"
+text = "Two claims look like the same accident reported twice. Should I delete one?"
+answerable = true
+expected_clauses = ["CM-1.5"]
+key_facts = ["No, do not delete either claim", "Note which one continues"]
+
+[[question]]
+id = "T31"
+text = "Is the car covered while driving in another country?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T32"
+text = "How do I cancel my policy, and do I get money back?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T33"
+text = "Will the customer get a courtesy car during the repair?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T34"
+text = "How much no claims bonus is lost after one claim?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T35"
+text = "Does the policy include roadside assistance?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T36"
+text = "What does a comprehensive policy cost per year?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T37"
+text = "Which garages are approved for repairs?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T38"
+text = "How can a customer complain about our decision?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T39"
+text = "Can I add my son as a second driver?"
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "T40"
+text = "What is the boiling point of water?"
+answerable = false
+expected_clauses = []
+key_facts = []

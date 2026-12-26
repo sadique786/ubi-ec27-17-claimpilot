@@ -9,11 +9,12 @@ the cover types it applies to, then its text:
     We cover loss of or damage to ...
 
 The format is strict on purpose: a clause that cannot be read fails loudly here instead
-of quietly missing from citations. M5 turns each clause into search chunks.
+of quietly missing from citations. For document search, one clause is one chunk (M5).
 """
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 COVER_TYPES = ("TPO", "TPFT", "COMP")
 CLAUSE_ID = re.compile(r"(?:PW|CM)-(?:[A-Z]|\d+)\.\d+")
@@ -28,6 +29,32 @@ class Clause:
     section: str
     cover_types: tuple[str, ...]
     text: str
+
+    @property
+    def search_text(self) -> str:
+        """What is embedded: section and title say what a short clause is about."""
+        return f"{self.section}\n{self.title}\n{self.text}"
+
+
+@dataclass(frozen=True)
+class Document:
+    doc_id: str  # the file name without .md
+    title: str
+    clauses: tuple[Clause, ...]
+
+
+# The documents that can be searched, in a fixed order.
+DOCUMENTS = {
+    "motor_policy_wording": "Motor Policy Wording",
+    "claims_handling_manual": "Claims Handling Manual",
+}
+
+
+def read_corpus(folder: Path) -> list[Document]:
+    return [
+        Document(doc_id, title, tuple(parse_clauses((folder / f"{doc_id}.md").read_text("utf-8"))))
+        for doc_id, title in DOCUMENTS.items()
+    ]
 
 
 def parse_clauses(markdown: str) -> list[Clause]:

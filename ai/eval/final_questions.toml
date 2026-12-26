@@ -1,0 +1,144 @@
+# The 20 final questions for the document search evaluation (AC-12).
+# Written by Sadique Ul Hussain. Guide: docs/testing/rag_question_guide.md
+# F01 to F16: the documents answer the question. F17 to F20: they do not.
+# Never use this file to choose a model, a limit or a prompt.
+
+[[question]]
+id = "F01"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F02"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F03"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F04"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F05"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F06"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F07"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F08"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F09"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F10"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F11"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F12"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F13"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F14"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F15"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F16"
+text = ""
+answerable = true
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F17"
+text = ""
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F18"
+text = ""
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F19"
+text = ""
+answerable = false
+expected_clauses = []
+key_facts = []
+
+[[question]]
+id = "F20"
+text = ""
+answerable = false
+expected_clauses = []
+key_facts = []
