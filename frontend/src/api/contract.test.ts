@@ -4,7 +4,8 @@
 // data. The compiler already forces the test data to have exactly the fields of the types.
 import { describe, expect, it } from "vitest";
 import openApiText from "../../../docs/api/openapi.json?raw";
-import { sampleClaims, sampleWorkload } from "../test/fakeBackend";
+import { COVERAGE_LABELS } from "../pages/ClaimDetailPage";
+import { sampleClaims, sampleDetail, sampleHistory, sampleWorkload } from "../test/fakeBackend";
 import {
   CLAIM_STATUSES,
   COVER_TYPES,
@@ -56,11 +57,24 @@ describe("types.ts agrees with openapi.json", () => {
     expect(parameters.map((p) => p.name).sort()).toEqual([...known, "page", "size"].sort());
   });
 
+  it("has a label for every coverage result", () => {
+    const values = valuesOf(openApi.components.schemas.Assessment.properties?.coverage_result);
+    expect(Object.keys(COVERAGE_LABELS).sort()).toEqual([...(values ?? [])].sort());
+  });
+
   it.each([
     ["ClaimQueueItem", sampleClaims()[0]],
     ["Workload", sampleWorkload()],
     ["WorkloadItem", sampleWorkload().items[0]],
+    ["ClaimDetail", sampleDetail()],
+    ["ClaimFacts", sampleDetail().claim],
+    ["PolicyOut", sampleDetail().policy],
+    ["VehicleOut", sampleDetail().vehicle],
+    ["Assessment", sampleDetail().assessment],
+    ["IndicatorOut", sampleDetail().assessment?.indicators[0]],
+    ["Workflow", sampleDetail().workflow],
+    ["AuditItem", sampleHistory()[0]],
   ])("%s has the same fields", (schemaName, sample) => {
-    expect(Object.keys(sample).sort()).toEqual(fieldsOf(schemaName));
+    expect(Object.keys(sample ?? {}).sort()).toEqual(fieldsOf(schemaName));
   });
 });

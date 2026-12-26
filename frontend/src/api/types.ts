@@ -30,6 +30,18 @@ export type LossType =
   | "flood"
   | "third_party_injury";
 
+export type Circumstance =
+  | "none_reported"
+  | "unlicensed_driver"
+  | "alcohol_or_drugs"
+  | "hire_or_reward"
+  | "racing"
+  | "wear_or_breakdown"
+  | "keys_left_in_vehicle";
+
+// REFER: the wording says that a person must decide, or a fact is missing.
+export type CoverageResult = "COVERED" | "NOT_COVERED" | "REFER";
+
 // The same values as lists, for the filter controls. Typing them as ClaimStatus[],
 // LossType[] and so on means the compiler rejects a misspelt value.
 export const ROUTES: Route[] = ["FAST_TRACK", "STANDARD", "COMPLEX"];
@@ -91,6 +103,99 @@ export interface ClaimQueueItem {
 
 export interface ClaimPage {
   items: ClaimQueueItem[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+// GET /api/v1/claims/{claim_id}: five blocks, so that a rule result is never mixed up
+// with what a person decided.
+export interface ClaimDetail {
+  claim: ClaimFacts;
+  policy: Policy | null; // null for an unknown policy number
+  vehicle: Vehicle | null;
+  assessment: Assessment | null; // null only while the rules have not run on the claim
+  workflow: Workflow;
+}
+
+// The facts as reported. They never change.
+export interface ClaimFacts {
+  claim_id: string;
+  policy_no: string | null;
+  loss_date: string;
+  reported_at: string;
+  loss_type: LossType;
+  circumstance: Circumstance;
+  description: string;
+  estimated_amount: string;
+  injuries: boolean;
+  third_party: boolean;
+  police_report_no: string | null;
+  source: "batch" | "api"; // from the pipeline, or captured on the New claim screen
+}
+
+export interface Policy {
+  policy_no: string;
+  start_date: string;
+  end_date: string;
+  cover_type: CoverType;
+  compulsory_excess: string;
+  voluntary_excess: string;
+  young_driver_excess: string;
+}
+
+export interface Vehicle {
+  registration: string;
+  make: string;
+  model: string;
+  year: number;
+  value: string;
+}
+
+// What the rules in core/ calculated. Nobody has decided anything yet.
+export interface Assessment {
+  coverage_result: CoverageResult;
+  coverage_clause_ids: string[]; // e.g. ["PW-1.3"], clauses of the policy wording
+  coverage_reason: string;
+  excess_applicable: string | null; // null when the claim is not covered or referred
+  preliminary_route: Route;
+  score: number;
+  score_points: Record<string, number>; // e.g. {"injury": 60}; they add up to the score
+  indicators: Indicator[];
+  rules_version: string;
+  computed_at: string;
+}
+
+export interface Indicator {
+  code: string;
+  detail: string;
+}
+
+export interface Workflow {
+  status: ClaimStatus;
+  disposition: Disposition | null; // the team leader's decision
+  settlement_offer_amount: string | null;
+  sla_due_at: string | null;
+  updated_by: string | null;
+  updated_at: string | null;
+  version: number;
+}
+
+// One entry of GET /api/v1/claims/{claim_id}/audit. `before` and `after` depend on the
+// action, so their values are unknown until they are checked.
+export interface AuditItem {
+  id: number;
+  occurred_at: string;
+  actor_type: "user" | "system";
+  actor: string | null;
+  action: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  request_id: string | null;
+}
+
+export interface AuditPage {
+  items: AuditItem[];
   total: number;
   page: number;
   size: number;

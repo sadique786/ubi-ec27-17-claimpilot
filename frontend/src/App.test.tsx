@@ -1,22 +1,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { installFakeBackend, TOKEN, VALID_USER, type FakeBackend } from "./test/fakeBackend";
-import { renderApp } from "./test/renderApp";
+import { installFakeBackend, TOKEN, type FakeBackend } from "./test/fakeBackend";
+import { renderApp, signIn } from "./test/renderApp";
 
 let backend: FakeBackend;
 
 beforeEach(() => {
   backend = installFakeBackend();
 });
-
-async function signIn(username = VALID_USER.username, password = VALID_USER.password) {
-  const user = userEvent.setup();
-  await user.type(screen.getByLabelText("Username"), username);
-  await user.type(screen.getByLabelText("Password"), password);
-  await user.click(screen.getByRole("button", { name: "Sign in" }));
-  return user;
-}
 
 async function signInAndWaitForQueue(path = "/login") {
   renderApp(path);

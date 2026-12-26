@@ -1,7 +1,14 @@
 // A fake backend for tests: replaces window.fetch and answers like the FastAPI app.
 // It records every request so tests can check what the frontend sent.
 import { vi } from "vitest";
-import type { ClaimQueueItem, ClaimStatus, LossType, Workload } from "../api/types";
+import type {
+  AuditItem,
+  ClaimDetail,
+  ClaimQueueItem,
+  ClaimStatus,
+  LossType,
+  Workload,
+} from "../api/types";
 
 export const VALID_USER = { username: "handler1", password: "handler-password-123" };
 export const TOKEN = "test-token";
@@ -49,6 +56,88 @@ export function sampleWorkload(): Workload {
   };
 }
 
+// CLM-S-0001 in full: a theft that a person must look at.
+export function sampleDetail(): ClaimDetail {
+  return {
+    claim: {
+      claim_id: "CLM-S-0001",
+      policy_no: "POL-S-0001",
+      loss_date: "2026-06-03",
+      reported_at: "2026-06-04T09:30:00Z",
+      loss_type: "theft",
+      circumstance: "keys_left_in_vehicle",
+      description: "Car taken from a <b>station</b> car park.",
+      estimated_amount: "57145.00",
+      injuries: false,
+      third_party: true,
+      police_report_no: null,
+      source: "batch",
+    },
+    policy: {
+      policy_no: "POL-S-0001",
+      start_date: "2026-01-10",
+      end_date: "2027-01-09",
+      cover_type: "COMP",
+      compulsory_excess: "250.00",
+      voluntary_excess: "100.00",
+      young_driver_excess: "300.00",
+    },
+    vehicle: {
+      registration: "FP41 JGW",
+      make: "BMW",
+      model: "3 Series",
+      year: 2025,
+      value: "37350.00",
+    },
+    assessment: {
+      coverage_result: "REFER",
+      coverage_clause_ids: ["PW-N.2", "PW-B.3"],
+      coverage_reason: "The theft has no police report number.",
+      excess_applicable: null,
+      preliminary_route: "COMPLEX",
+      score: 75,
+      score_points: { theft_or_fire: 15, estimate: 60 },
+      indicators: [{ code: "THEFT_NO_POLICE_REPORT", detail: "Theft without a police report" }],
+      rules_version: "1.0.0",
+      computed_at: "2026-06-10T08:00:00Z",
+    },
+    workflow: {
+      status: "NEW",
+      disposition: null,
+      settlement_offer_amount: null,
+      sla_due_at: "2026-06-14T09:30:00Z",
+      updated_by: null,
+      updated_at: null,
+      version: 1,
+    },
+  };
+}
+
+export function sampleHistory(): AuditItem[] {
+  return [
+    {
+      id: 2,
+      occurred_at: "2026-06-05T10:00:00Z",
+      actor_type: "system",
+      actor: null,
+      action: "STATUS_CHANGED",
+      before: { status: "NEW", disposition: null },
+      after: { status: "AWAITING_APPROVAL", disposition: "SIU_REFERRAL" },
+      request_id: null,
+    },
+    {
+      id: 1,
+      occurred_at: "2026-06-04T09:30:00Z",
+      actor_type: "user",
+      actor: "handler1",
+      action: "CLAIM_CREATED",
+      before: null,
+      after: { status: "NEW", submitted: { policy_no: "POL-S-0001" } },
+      request_id: "req-1",
+    },
+  ];
+}
+
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -65,10 +154,21 @@ export interface FakeBackend {
   // Set to make GET /claims answer with this status (401 = expired token, 500 = failure).
   failClaimsWith: number | null;
   failWorkloadWith: number | null;
+  failHistoryWith: number | null;
+  // What GET /claims/CLM-S-0001 and its /audit answer. Tests change these.
+  detail: ClaimDetail;
+  history: AuditItem[];
 }
 
 export function installFakeBackend(): FakeBackend {
-  const state: FakeBackend = { requests: [], failClaimsWith: null, failWorkloadWith: null };
+  const state: FakeBackend = {
+    requests: [],
+    failClaimsWith: null,
+    failWorkloadWith: null,
+    failHistoryWith: null,
+    detail: sampleDetail(),
+    history: [],
+  };
   const claims = sampleClaims();
 
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -125,6 +225,19 @@ export function installFakeBackend(): FakeBackend {
       );
       const items = matching.slice((page - 1) * size, page * size);
       return json(200, { items, total: matching.length, page, size });
+    }
+
+    if (url.pathname === "/api/v1/claims/CLM-S-0001") {
+      return json(200, state.detail);
+    }
+
+    if (url.pathname === "/api/v1/claims/CLM-S-0001/audit") {
+      if (state.failHistoryWith !== null) {
+        return json(state.failHistoryWith, errorBody("INTERNAL_ERROR", "Internal server error"));
+      }
+      const page = Number(url.searchParams.get("page") ?? "1");
+      const items = state.history.slice((page - 1) * 25, page * 25);
+      return json(200, { items, total: state.history.length, page, size: 25 });
     }
 
     if (url.pathname === "/api/v1/metrics/workload") {

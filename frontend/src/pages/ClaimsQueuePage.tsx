@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router";
-import { claimsPath, type ClaimFilters } from "../api/client";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { claimsPath, readPage, type ClaimFilters } from "../api/client";
 import {
   CLAIM_STATUSES,
   COVER_TYPES,
@@ -15,23 +15,17 @@ import {
   type Workload,
 } from "../api/types";
 import { useApi } from "../api/useApi";
+import { Pager } from "../components/Pager";
 import { RequestState } from "../components/RequestState";
-import { formatCount, formatDate, formatMoney, humanize } from "../format";
+import { COVER_LABELS, formatCount, formatDate, formatMoney, humanize } from "../format";
 
-const MAX_SEARCH_LENGTH = 50; // the API's limits
-const MAX_PAGE = 100_000;
+const MAX_SEARCH_LENGTH = 50; // the API's limit
 
-const COVER_LABELS = { TPO: "Third party", TPFT: "Third party, fire, theft", COMP: "Comprehensive" };
 const SORT_LABELS: Record<SortOrder, string> = {
   newest: "Newest first",
   due_soonest: "Decision due first",
   highest_score: "Highest score first",
 };
-
-// "FAST_TRACK" -> "Fast track", but SIU is an abbreviation.
-function queueLabel(queue: Disposition): string {
-  return queue === "SIU_REFERRAL" ? "SIU referral" : humanize(queue);
-}
 
 // Values from the URL are untrusted text: keep one only if it is in the allowed list.
 function oneOf<T extends string>(allowed: T[], value: string | null): T | null {
@@ -39,7 +33,6 @@ function oneOf<T extends string>(allowed: T[], value: string | null): T | null {
 }
 
 function readFilters(params: URLSearchParams): ClaimFilters {
-  const page = Number.parseInt(params.get("page") ?? "1", 10) || 1;
   return {
     queue: oneOf(DISPOSITIONS, params.get("queue")),
     route: oneOf(ROUTES, params.get("route")),
@@ -48,7 +41,7 @@ function readFilters(params: URLSearchParams): ClaimFilters {
     coverType: oneOf(COVER_TYPES, params.get("cover_type")),
     search: (params.get("q") ?? "").trim().slice(0, MAX_SEARCH_LENGTH),
     sort: oneOf(SORT_ORDERS, params.get("sort")) ?? "newest",
-    page: Math.min(MAX_PAGE, Math.max(1, page)),
+    page: readPage(params.get("page")),
   };
 }
 
@@ -116,7 +109,7 @@ function QueueTabs({
             aria-pressed={selected === queue}
             onClick={() => onSelect(queue)}
           >
-            {queueLabel(queue)}
+            {humanize(queue)}
             {countText(queue)}
           </button>
         ))}
@@ -260,16 +253,9 @@ function ClaimsTable({ data, onPage }: { data: ClaimPage; onPage: (page: number)
   if (data.total === 0) {
     return <p>No claims match these filters.</p>;
   }
-  const totalPages = Math.ceil(data.total / data.size);
-  if (data.page > totalPages) {
-    return (
-      <p>
-        There is no page {formatCount(data.page)}.{" "}
-        <button type="button" className="link" onClick={() => onPage(totalPages)}>
-          Go to the last page ({formatCount(totalPages)})
-        </button>
-      </p>
-    );
+  const pager = <Pager data={data} what="claim" onPage={onPage} />;
+  if (data.items.length === 0) {
+    return pager; // the page number is too high; the pager offers the last page
   }
 
   return (
@@ -301,30 +287,21 @@ function ClaimsTable({ data, onPage }: { data: ClaimPage; onPage: (page: number)
       <p className="small">
         Dates are in UTC. Signals are facts that deserve a closer look, not proof of fraud.
       </p>
-      <nav className="pager" aria-label="Pagination">
-        <button type="button" disabled={data.page <= 1} onClick={() => onPage(data.page - 1)}>
-          Previous
-        </button>
-        <span>
-          Page {formatCount(data.page)} of {formatCount(totalPages)} ({formatCount(data.total)}{" "}
-          {data.total === 1 ? "claim" : "claims"})
-        </span>
-        <button
-          type="button"
-          disabled={data.page >= totalPages}
-          onClick={() => onPage(data.page + 1)}
-        >
-          Next
-        </button>
-      </nav>
+      {pager}
     </>
   );
 }
 
 function ClaimRow({ claim }: { claim: ClaimQueueItem }) {
+  // The detail screen gets the current filters, so that its back link restores them.
+  const { search } = useLocation();
   return (
     <tr>
-      <td className="claim-id">{claim.claim_id}</td>
+      <td className="claim-id">
+        <Link to={`/claims/${claim.claim_id}`} state={{ queueSearch: search }}>
+          {claim.claim_id}
+        </Link>
+      </td>
       <td data-label="Policy">{claim.policy_no ?? <em>Unknown policy</em>}</td>
       <td className="wide-only">{claim.cover_type ?? "–"}</td>
       <td data-label="Loss type">{humanize(claim.loss_type)}</td>
@@ -336,7 +313,7 @@ function ClaimRow({ claim }: { claim: ClaimQueueItem }) {
       <td data-label="Suggested route">{humanize(claim.preliminary_route)}</td>
       <td data-label="Status">
         {humanize(claim.status)}
-        {claim.disposition && ` (${queueLabel(claim.disposition)})`}
+        {claim.disposition && ` (${humanize(claim.disposition)})`}
       </td>
       <td data-label="Signals">{claim.indicator_codes.map(humanize).join(", ") || "None"}</td>
       <td data-label="Decision due">{formatDate(claim.sla_due_at)}</td>

@@ -106,8 +106,8 @@ M4 exit criteria: component tests, screenshots at 375 and 1280 px, queue timing 
 
 | # | Module | Status | Evidence |
 |---|---|---|---|
-| M4.1 | Queue: menu, live counts per queue, every filter of `GET /claims`, search, sorting, phone cards; `useApi`; contract test against `openapi.json` | Tested (local) | 2026-12-26, Claude's workspace: 49/49 Vitest tests, ESLint and `tsc` clean, production build OK. The late-answer test was shown to fail without its guard. Checked in Chromium against the real backend with 10,000 claims: no sideways page scroll at 375 or 1280 px, and 47 to 108 ms from changing a filter to seeing the rows (10 changes, development server, no Docker). **Not run:** the Docker smoke test (runs in CI) |
-| M4.2 | Claim detail and history | Planned | |
+| M4.1 | Queue: menu, live counts per queue, every filter of `GET /claims`, search, sorting, phone cards; `useApi`; contract test against `openapi.json` | Tested (local) | 2026-12-26, Claude's workspace: 49/49 Vitest tests, ESLint and `tsc` clean, production build OK. The late-answer test was shown to fail without its guard. Checked in Chromium against the real backend with 10,000 claims: no sideways page scroll at 375 or 1280 px, and 47 to 108 ms from changing a filter to seeing the rows (10 changes, development server, no Docker). All four CI jobs passed on PR #28, including the Docker smoke test. Merged in PR #28 |
+| M4.2 | Claim detail: reported facts, policy context, rule results, workflow, history; links from the queue and back | Tested (local) | 2026-12-26, Claude's workspace: 78/78 Vitest tests, ESLint and `tsc` clean, production build OK. Checked in Chromium against the real backend with 10,000 claims at 375 and 1280 px, without sideways page scroll: a covered theft with two indicators, a claim with an unknown policy, and a claim captured through the API with its history |
 | M4.3 | New claim form | Planned | |
 | M4.4 | Overview, data quality, evidence | Planned | |
 

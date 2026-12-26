@@ -88,6 +88,13 @@ export function fetchMe(token: string): Promise<Me> {
 }
 
 export const PAGE_SIZE = 25;
+const MAX_PAGE = 100_000; // the API refuses higher page numbers
+
+// Turns the page number in a URL, which can be any text, into one the API accepts.
+export function readPage(text: string | null): number {
+  const page = Number.parseInt(text ?? "1", 10) || 1;
+  return Math.min(MAX_PAGE, Math.max(1, page));
+}
 
 // What the queue can be narrowed by. null (or "" for the search text) means "not used".
 export interface ClaimFilters {
