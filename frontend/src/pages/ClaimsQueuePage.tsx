@@ -262,7 +262,7 @@ function ClaimsTable({ data, onPage }: { data: ClaimPage; onPage: (page: number)
     <>
       {/* Below 720 px the CSS turns each row into a card, with data-label as the heading
           of each value; "wide-only" cells are left out there. */}
-      <table className="claims">
+      <table className="cards">
         <thead>
           <tr>
             <th>Claim</th>

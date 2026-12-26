@@ -9,8 +9,11 @@ import {
   sampleClaims,
   sampleDetail,
   sampleHistory,
+  sampleMetrics,
   sampleNewClaim,
   samplePolicy,
+  sampleQuality,
+  sampleRuns,
   sampleWorkload,
 } from "../test/fakeBackend";
 import {
@@ -90,6 +93,14 @@ describe("types.ts agrees with openapi.json", () => {
     ["AuditItem", sampleHistory()[0]],
     ["PolicyDetail", samplePolicy()],
     ["NewClaim", sampleNewClaim],
+    ["QueueMetrics", sampleMetrics()],
+    ["RouteMetrics", sampleMetrics().by_route[0]],
+    ["LossTypeMetrics", sampleMetrics().by_loss_type[0]],
+    ["MonthMetrics", sampleMetrics().by_month[0]],
+    ["QualityReport", sampleQuality()],
+    ["RunSummary", sampleQuality().run],
+    ["QualityCheck", sampleQuality().checks[0]],
+    ["PipelineRunOut", sampleRuns()[0]],
   ])("%s has the same fields", (schemaName, sample) => {
     expect(Object.keys(sample ?? {}).sort()).toEqual(fieldsOf(schemaName));
   });

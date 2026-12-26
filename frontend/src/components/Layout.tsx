@@ -38,6 +38,12 @@ export function Layout() {
             <NavLink to="/claims/new" onClick={() => setMenuOpen(false)}>
               New claim
             </NavLink>
+            <NavLink to="/overview" onClick={() => setMenuOpen(false)}>
+              Overview
+            </NavLink>
+            <NavLink to="/data-quality" onClick={() => setMenuOpen(false)}>
+              Data quality
+            </NavLink>
           </nav>
           {session && (
             <div className="user">

@@ -10,9 +10,11 @@ React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thi
 | `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
 | `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, workflow, history | Signed in; the API enforces it again |
 | `/claims/new` | New claim form (first notice of loss) | Signed in, both roles; the API enforces it again |
+| `/overview` | Live work per queue and status, and three charts of the last pipeline run | Signed in; the API enforces it again |
+| `/data-quality` | The checks of the last pipeline run; run history | Signed in; the run history only for team leaders, which the API enforces (403) |
 | anything else | Redirect to `/claims` | |
 
-Planned: overview and data quality (M4.4), wording chat (M5), approvals (M6). A screen appears in the menu when it is built.
+Planned: wording chat (M5), approvals (M6). A screen appears in the menu when it is built.
 
 ## Where state lives
 
@@ -21,7 +23,7 @@ Every fact has one home, so two copies can never disagree.
 | Kind of state | Home | What the user notices |
 |---|---|---|
 | Server data (claims, counts) | PostgreSQL; a screen holds only the last answer | Opening a screen asks the API again |
-| Filters, search, sort, page of the queue; page of a claim's history | The URL | Back, Forward and bookmarks restore the view |
+| Filters, search, sort, page of the queue; page of a claim's history or of the run history | The URL | Back, Forward and bookmarks restore the view |
 | Form input | The form's own inputs, read when it is submitted | Leaving the page clears it |
 | Session (token, user) | React context, in memory | A page reload signs the user out |
 
@@ -56,6 +58,8 @@ sequenceDiagram
 | `src/components/RequestState.tsx` | The loading and error display of every data view, with Retry and the request ID |
 | `src/components/Fact.tsx` | One name and value line, used by the claim detail and the new claim form |
 | `src/components/Pager.tsx` | Previous and Next for any paginated answer; offers the last page when the number in the URL is too high |
+| `src/components/BarChart.tsx` | A table with a bar in each row, for claims by route and by loss type |
+| `src/components/MonthChart.tsx` | Stacked columns per month (SVG), with the same numbers as a table |
 | `src/pages/` | One file per screen |
 | `src/format.ts` | Display helpers (labels, UTC dates, money, counts); never change values |
 
@@ -80,6 +84,11 @@ sequenceDiagram
 - **A possible repeat is a question, not an error.** When the server answers 409, the form shows the existing claim and asks whether this is a different incident. Only the answer "Yes" sends `confirm_duplicate: true`, and it sends exactly the claim that the question was about. Changing any field withdraws the question.
 - **After a network failure the claim may or may not exist.** The form keeps the input and says so. The next save never carries an earlier confirmation, so the server can notice the repeat.
 - **After saving, the claim replaces the form in the browser history,** so Back does not return to a form that is ready to be sent twice. The form is also disabled while the request runs.
+- **Live counts and batch charts are kept apart.** A claim captured online is in "Work now" at once, and in the charts only after the next pipeline run. Each part says when it was measured and loads on its own, so one failure does not hide the other.
+- **The charts are drawn by hand in SVG** (ADR-002). Horizontal positions are percentages, so a drawing fits any width while its text keeps its size. All numbers are also in a table, so nobody depends on colour or on a mouse. The three route colours go from light to dark and were checked for contrast with a script.
+- **A month without claims stays in the chart.** The API has no row for it, so `everyMonth` fills the gap; otherwise the time axis would be wrong.
+- **A failed pipeline run is shown, never hidden.** A failed warning check means "published and flagged"; a failed blocking check means that the run published nothing. Example claims are links only after a published run, because a stopped run may name claims that are not in the database.
+- **A handler's browser never asks for the run history.** This is only convenience: the API refuses the request anyway.
 - **One error shape.** Every failed request becomes an `ApiError` with the server's safe message; network failures and non-JSON error pages get a fixed generic message.
 - No state, data-fetching or UI libraries (ADR-002): `useState`, `useEffect`, one context and plain CSS.
 

@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status: under construction.** Milestone 1 (foundation and first working slice), Milestone 2 (policy wording, rules and data pipeline) and Milestone 3 (backend API for claims and the dashboard) are done. Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
+> **Status: under construction.** Milestone 1 (foundation and first working slice), Milestone 2 (policy wording, rules and data pipeline), Milestone 3 (backend API for claims and the dashboard) and Milestone 4 (screens for the queue, claims, overview and data quality) are done. Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
 
 ## 1. Overview
 ClaimPilot helps a motor insurer's claims team take in first notice of loss (FNOL) reports, triage them with deterministic rules, ask questions about the policy wording with cited answers, and get an AI triage recommendation that only a team leader can approve. All data is synthetic.
@@ -23,7 +23,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [x] FR-M01 – Seeded synthetic generator: 5,000 policies, 10,000 FNOL records, injected indicators
 - [x] FR-M02 – Claims joined to policies with coverage-period checks
 - [x] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
-- [ ] FR-M04 – Claims queue dashboard with filters
+- [x] FR-M04 – Claims queue dashboard with filters
 - [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations
 - [ ] FR-M06 – Claims triage agent: coverage check and next steps
 - [ ] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
@@ -126,7 +126,9 @@ The workflow token is read-only, no repository secrets are used, and third-party
 *Planned (M5).*
 
 ## 11. Screenshots
-*Planned (M4 onward)* in `docs/evidence/screenshots/`.
+Every screen at 1280 and 375 px is in [docs/evidence/m4/](docs/evidence/m4/README.md). The wording chat and the approval screen follow in Milestones 5 and 6.
+
+![Overview: live work per queue and status, and three charts of the last pipeline run](docs/evidence/m4/overview-1280.png)
 
 ## 12. Acknowledgements and AI assistance
 Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). The policy wording and claims manual in `corpus/` were drafted with Claude, then reviewed and edited by the candidate. The 30 coverage labels are written by the candidate alone ([labelling guide](docs/testing/coverage_labelling_guide.md)). Details will be expanded before submission.

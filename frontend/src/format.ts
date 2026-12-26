@@ -36,12 +36,34 @@ export function formatDate(isoDate: string): string {
   return dateFormat.format(new Date(isoDate));
 }
 
+const monthFormat = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// "2026-08-01" -> "Aug 2026"
+export function formatMonth(isoDate: string): string {
+  return monthFormat.format(new Date(isoDate));
+}
+
 const moneyFormat = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 
 // "4137.50" -> "£4,137.50". The API sends money as a decimal string, and Intl formats the
 // string itself, so the amount is never turned into a binary floating-point number.
 export function formatMoney(amount: string): string {
   return moneyFormat.format(amount as `${number}`);
+}
+
+const shareFormat = new Intl.NumberFormat("en-GB", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+// "0.0883" -> "8.8%"
+export function formatShare(share: string): string {
+  return shareFormat.format(share as `${number}`);
 }
 
 export function formatCount(count: number): string {
