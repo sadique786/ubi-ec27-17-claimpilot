@@ -27,7 +27,20 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 
 ## Smoke test
 
-`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+
+## Queue timing (AC-05)
+
+With the stack running and 10,000 claims in the queue:
+
+```bash
+export QUEUE_TIMING_PASSWORD="$(grep '^SEED_HANDLER_PASSWORD=' .env.migrate | cut -d= -f2-)"
+python3 infra/bench/queue_timing.py send
+docker compose -f infra/compose.yaml logs --no-log-prefix backend \
+    | python3 infra/bench/queue_timing.py report --claims 10000 --machine "MacBook Air M4, 16 GB"
+```
+
+`send` only reads claims. `report` prints a Markdown table made from the backend's own log, and refuses if a request is missing or failed. Results are in [docs/evidence/ac05/](../evidence/ac05/README.md).
 
 ## Everyday commands
 

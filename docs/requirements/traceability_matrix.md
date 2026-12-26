@@ -18,18 +18,18 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Tested |
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
-| AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs; timed demo | M3, M7 | In progress |
+| AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs ([first run](../evidence/ac05/README.md)); timed demo | M3, M7 | In progress |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | In progress |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | In progress |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
-| AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test | M3 | In progress |
-| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 | In progress |
+| AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
+| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 (M6 adds the approval endpoints) | Tested |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | Planned |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |
 | AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Tested |
-| NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | In progress |
+| NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | Tested |
 | NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | Tested |
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; screenshots | M4 | In progress |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
@@ -38,7 +38,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
 | ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Tested |
-| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 | In progress |
+| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 (M6 adds the approval endpoints) | Tested |
 | ER-G | Untrusted context, citation verification | ai/rag | Injection, invalid-citation, unsupported tests | M5 | Planned |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports | M5 to M7 | Planned |
 | FR-G01..G03 | Photo metadata, SLA per queue, repairer suggestion | Deferred | Only after all ACs are Verified | After M7 | Planned |

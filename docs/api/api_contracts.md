@@ -4,6 +4,10 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 **Default deny:** every route except `/health` and `/api/v1/auth/token` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
 
+**Access per role:** `tests/api/test_role_matrix.py` lists what every endpoint answers without a login, to a handler and to a team leader. It fails if an endpoint is missing from the list.
+
+**Exact contract:** [openapi.json](openapi.json) is generated from the code, and a test fails if the two differ. This page explains it.
+
 ## Implemented (M1.4, M3.1 to M3.4)
 
 | Method and path | Auth | Purpose |

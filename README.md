@@ -95,7 +95,7 @@ docker run -d --name claimpilot-testdb -e POSTGRES_PASSWORD=postgres -p 55432:54
 CLAIMPILOT_TEST_ADMIN_URL=postgresql://postgres:postgres@localhost:55432/postgres uv run pytest -v -m db
 docker rm -f claimpilot-testdb
 ```
-Docker smoke test (builds the images, starts the stack and checks login, `GET /claims` and an idempotent pipeline re-run through nginx). Skip `make-env.sh` if the env files exist:
+Docker smoke test (builds the images, starts the stack and checks login, `GET /claims`, capturing a claim and an idempotent pipeline re-run through nginx). Skip `make-env.sh` if the env files exist:
 ```bash
 ./infra/make-env.sh
 ./infra/smoke-test.sh
@@ -112,6 +112,10 @@ docker compose -f infra/compose.yaml down -v
 | Docker | `make-env.sh` with throwaway secrets, then `infra/smoke-test.sh`: all three images built and the stack checked in real containers |
 
 The workflow token is read-only, no repository secrets are used, and third-party actions are pinned to commit SHAs.
+
+**API contract** (AC-10): `docs/api/openapi.json` is the committed copy of the API description, and a test fails if the code differs from it. After an intended change, run `UPDATE_OPENAPI=1 uv run pytest tests/api/test_openapi.py` (it needs the test database) and review the diff.
+
+**Queue timing** (AC-05): `infra/bench/queue_timing.py`, see the [runbook](docs/runbook/docker_compose.md#queue-timing-ac-05). Results in [docs/evidence/ac05/](docs/evidence/ac05/README.md).
 
 **Model benchmark B1** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b1.sh` on a machine with Ollama, and the manual **8 GB measurement** workflow on a real 8 GB runner. Results in [docs/evidence/b1/](docs/evidence/b1/README.md).
 
