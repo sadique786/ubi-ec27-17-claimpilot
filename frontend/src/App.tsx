@@ -4,6 +4,7 @@ import { Layout } from "./components/Layout";
 import { ClaimDetailPage } from "./pages/ClaimDetailPage";
 import { ClaimsQueuePage } from "./pages/ClaimsQueuePage";
 import { LoginPage } from "./pages/LoginPage";
+import { NewClaimPage } from "./pages/NewClaimPage";
 
 export function App() {
   return (
@@ -18,6 +19,7 @@ export function App() {
         }
       >
         <Route path="/claims" element={<ClaimsQueuePage />} />
+        <Route path="/claims/new" element={<NewClaimPage />} />
         <Route path="/claims/:claimId" element={<ClaimDetailPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/claims" replace />} />

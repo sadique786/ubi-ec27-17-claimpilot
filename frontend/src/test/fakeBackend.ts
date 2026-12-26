@@ -6,7 +6,10 @@ import type {
   ClaimDetail,
   ClaimQueueItem,
   ClaimStatus,
+  ErrorDetail,
   LossType,
+  NewClaim,
+  PolicyDetail,
   Workload,
 } from "../api/types";
 
@@ -113,6 +116,31 @@ export function sampleDetail(): ClaimDetail {
   };
 }
 
+export function samplePolicy(): PolicyDetail {
+  const { policy, vehicle } = sampleDetail();
+  if (policy === null) throw new Error("the sample claim has a policy");
+  return { policy, vehicle };
+}
+
+export const sampleNewClaim: NewClaim = {
+  policy_no: "POL-S-0001",
+  loss_date: "2026-06-03",
+  loss_type: "vandalism",
+  circumstance: "none_reported",
+  description: "Scratched door",
+  estimated_amount: "250.00",
+  injuries: false,
+  third_party: true,
+  police_report_no: null,
+  confirm_duplicate: false,
+};
+
+// What the server makes of a new claim.
+function onlineClaim(): ClaimDetail {
+  const detail = sampleDetail();
+  return { ...detail, claim: { ...detail.claim, claim_id: "CLM-API-000001", source: "api" } };
+}
+
 export function sampleHistory(): AuditItem[] {
   return [
     {
@@ -145,9 +173,12 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-function errorBody(code: string, message: string) {
-  return { error: { code, message, details: [], request_id: "req-test" } };
+function errorBody(code: string, message: string, details: ErrorDetail[] = []) {
+  return { error: { code, message, details, request_id: "req-test" } };
 }
+
+// How POST /claims/fnol can go wrong. "offline": the request gets no answer.
+export type FnolProblem = "offline" | { status: number; message: string; details?: ErrorDetail[] };
 
 export interface FakeBackend {
   requests: RecordedRequest[];
@@ -158,6 +189,10 @@ export interface FakeBackend {
   // What GET /claims/CLM-S-0001 and its /audit answer. Tests change these.
   detail: ClaimDetail;
   history: AuditItem[];
+  // The next POSTs of a new claim fail like this, one entry each. Then they succeed.
+  fnolProblems: FnolProblem[];
+  // Set to a promise to hold back the answer to a new claim until it resolves.
+  fnolGate: Promise<void> | null;
 }
 
 export function installFakeBackend(): FakeBackend {
@@ -168,6 +203,8 @@ export function installFakeBackend(): FakeBackend {
     failHistoryWith: null,
     detail: sampleDetail(),
     history: [],
+    fnolProblems: [],
+    fnolGate: null,
   };
   const claims = sampleClaims();
 
@@ -225,6 +262,28 @@ export function installFakeBackend(): FakeBackend {
       );
       const items = matching.slice((page - 1) * size, page * size);
       return json(200, { items, total: matching.length, page, size });
+    }
+
+    if (url.pathname === "/api/v1/claims/fnol") {
+      if (state.fnolGate) await state.fnolGate;
+      const problem = state.fnolProblems.shift();
+      if (problem === "offline") throw new TypeError("Failed to fetch");
+      if (problem) {
+        return json(problem.status, errorBody("PROBLEM", problem.message, problem.details));
+      }
+      return json(201, onlineClaim());
+    }
+
+    if (url.pathname === "/api/v1/claims/CLM-API-000001") {
+      return json(200, onlineClaim());
+    }
+
+    if (url.pathname === "/api/v1/claims/CLM-API-000001/audit") {
+      return json(200, { items: [sampleHistory()[1]], total: 1, page: 1, size: 25 });
+    }
+
+    if (url.pathname === "/api/v1/policies/POL-S-0001") {
+      return json(200, samplePolicy());
     }
 
     if (url.pathname === "/api/v1/claims/CLM-S-0001") {

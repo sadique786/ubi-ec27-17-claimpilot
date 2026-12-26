@@ -70,6 +70,16 @@ export const LOSS_TYPES: LossType[] = [
   "third_party_injury",
 ];
 
+export const CIRCUMSTANCES: Circumstance[] = [
+  "none_reported",
+  "unlicensed_driver",
+  "alcohol_or_drugs",
+  "hire_or_reward",
+  "racing",
+  "wear_or_breakdown",
+  "keys_left_in_vehicle",
+];
+
 // POST /api/v1/auth/token
 export interface Token {
   access_token: string;
@@ -152,6 +162,12 @@ export interface Vehicle {
   value: string;
 }
 
+// GET /api/v1/policies/{policy_no}
+export interface PolicyDetail {
+  policy: Policy;
+  vehicle: Vehicle | null;
+}
+
 // What the rules in core/ calculated. Nobody has decided anything yet.
 export interface Assessment {
   coverage_result: CoverageResult;
@@ -215,12 +231,32 @@ export interface Workload {
   items: WorkloadItem[];
 }
 
+// POST /api/v1/claims/fnol. The server sets the claim ID, report time and status, and
+// answers with a ClaimDetail.
+export interface NewClaim {
+  policy_no: string;
+  loss_date: string;
+  loss_type: LossType;
+  circumstance: Circumstance;
+  description: string;
+  estimated_amount: string; // sent as typed; the server checks it
+  injuries: boolean;
+  third_party: boolean;
+  police_report_no: string | null;
+  confirm_duplicate: boolean; // true: save it although the same incident was reported before
+}
+
+export interface ErrorDetail {
+  field: string; // e.g. "body.loss_date"
+  problem: string;
+}
+
 // Every backend error has this shape (backend/app/errors.py).
 export interface ErrorBody {
   error: {
     code: string;
     message: string;
-    details: { field: string; problem: string }[];
+    details: ErrorDetail[];
     request_id: string;
   };
 }

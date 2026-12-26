@@ -13,6 +13,7 @@ import type {
   Workflow,
 } from "../api/types";
 import { useApi } from "../api/useApi";
+import { Fact } from "../components/Fact";
 import { Pager } from "../components/Pager";
 import { RequestState } from "../components/RequestState";
 import { COVER_LABELS, formatDate, formatDateTime, formatMoney, humanize } from "../format";
@@ -36,7 +37,8 @@ export function ClaimDetailPage() {
   // The queue passes its filters along. Without them (a bookmark, for example) the link
   // opens the plain queue.
   const location = useLocation();
-  const queueSearch = (location.state as { queueSearch?: string } | null)?.queueSearch ?? "";
+  const linkState = location.state as { queueSearch?: string; justSaved?: boolean } | null;
+  const queueSearch = linkState?.queueSearch ?? "";
 
   // 404: no such claim. 422: the text in the URL cannot be a claim ID. Retrying either
   // would give the same answer, so they get their own message.
@@ -50,6 +52,11 @@ export function ClaimDetailPage() {
         <Link to={`/claims${queueSearch}`}>Back to the queue</Link>
       </p>
       <h1>Claim {claimId}</h1>
+      {linkState?.justSaved && (
+        <p role="status" className="success">
+          Claim saved. The rules have already scored it.
+        </p>
+      )}
       {notFound ? (
         <p role="alert">There is no claim with this ID.</p>
       ) : (
@@ -76,16 +83,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
       <h2>{title}</h2>
       {children}
     </section>
-  );
-}
-
-// One line of a <dl>: a name and its value.
-function Fact({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt>{name}</dt>
-      <dd>{children}</dd>
-    </div>
   );
 }
 

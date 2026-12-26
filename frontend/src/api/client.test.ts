@@ -4,11 +4,13 @@ import {
   ApiError,
   apiFetch,
   claimsPath,
+  createClaim,
   isUnauthenticated,
   readPage,
   requestToken,
   type ClaimFilters,
 } from "./client";
+import { sampleNewClaim } from "../test/fakeBackend";
 
 function stubFetch(response: Response | Error) {
   const mock = vi.fn<typeof fetch>(async () => {
@@ -73,6 +75,23 @@ describe("endpoint functions", () => {
     expect(init?.method).toBe("POST");
     expect(init?.body).toBeInstanceOf(URLSearchParams);
     expect(String(init?.body)).toBe("username=handler1&password=secret+value");
+  });
+});
+
+describe("createClaim", () => {
+  it("sends JSON and keeps the server's details about each field", async () => {
+    const details = [{ field: "body.loss_date", problem: "The loss date is in the future (UTC)" }];
+    const body = {
+      error: { code: "VALIDATION_ERROR", message: "Not valid", details, request_id: "r" },
+    };
+    const mock = stubFetch(new Response(JSON.stringify(body), { status: 422 }));
+    const error = await createClaim("abc", sampleNewClaim).catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 422, details });
+    const [url, init] = mock.mock.calls[0];
+    expect(url).toBe("/api/v1/claims/fnol");
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(String(init?.body))).toEqual(sampleNewClaim);
   });
 });
 
