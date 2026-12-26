@@ -18,8 +18,8 @@ async function signIn(username = VALID_USER.username, password = VALID_USER.pass
   return user;
 }
 
-async function signInAndWaitForQueue() {
-  renderApp("/login");
+async function signInAndWaitForQueue(path = "/login") {
+  renderApp(path);
   const user = await signIn();
   await screen.findByText("CLM-S-0001");
   return user;
@@ -59,10 +59,20 @@ describe("login", () => {
     expect(document.cookie).not.toContain(TOKEN);
   });
 
-  it("signs out back to the login page", async () => {
-    const user = await signInAndWaitForQueue();
+  it("returns to the page the visitor asked for after signing in", async () => {
+    renderApp("/claims?status=NEW");
+    await signIn();
+    await screen.findByText("Page 1 of 1 (13 claims)");
+    expect(claimRequests()[0].path).toBe("/claims?page=1&size=25&status=NEW");
+  });
+
+  it("signs out to the login page, and the next user starts without the old filters", async () => {
+    const user = await signInAndWaitForQueue("/claims?status=NEW");
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
+    await signIn();
+    await screen.findByText("Page 1 of 2 (26 claims)");
+    expect(claimRequests().at(-1)?.path).toBe("/claims?page=1&size=25");
   });
 });
 
@@ -74,10 +84,13 @@ describe("claims queue", () => {
     expect(claimRequests()[0].path).toBe("/claims?page=1&size=25");
   });
 
-  it("shows money exactly as the API sends it and marks orphan claims", async () => {
+  it("shows money with all its digits, signals, decisions and unknown policies", async () => {
     await signInAndWaitForQueue();
     const first = screen.getByText("CLM-S-0001").closest("tr") as HTMLElement;
-    expect(within(first).getByText("1000000.10")).toBeTruthy();
+    expect(within(first).getByText("£1,000,000.10")).toBeTruthy();
+    expect(within(first).getByText("Late report, Early loss")).toBeTruthy();
+    const decided = screen.getByText("CLM-S-0003").closest("tr") as HTMLElement;
+    expect(within(decided).getByText("New (SIU referral)")).toBeTruthy();
     const orphan = screen.getByText("CLM-S-0009").closest("tr") as HTMLElement;
     expect(within(orphan).getByText("Unknown policy")).toBeTruthy();
   });
@@ -110,6 +123,99 @@ describe("claims queue", () => {
     );
   });
 
+  it.each([
+    ["Suggested route", "COMPLEX", "route=COMPLEX"],
+    ["Cover type", "TPFT", "cover_type=TPFT"],
+    ["Sort by", "due_soonest", "sort=due_soonest"],
+  ])("sends the %s choice", async (label, value, expected) => {
+    const user = await signInAndWaitForQueue();
+    await user.selectOptions(screen.getByLabelText(label), value);
+    await waitFor(() =>
+      expect(claimRequests().at(-1)?.path).toBe(`/claims?page=1&size=25&${expected}`),
+    );
+  });
+
+  it("searches on Enter, not on every key", async () => {
+    const user = await signInAndWaitForQueue();
+    await user.type(screen.getByLabelText("Search"), " CLM-S-0007 ");
+    expect(claimRequests()).toHaveLength(1);
+    await user.keyboard("{Enter}");
+    await screen.findByText("Page 1 of 1 (1 claim)");
+    expect(claimRequests()).toHaveLength(2);
+    expect(claimRequests().at(-1)?.path).toBe("/claims?page=1&size=25&q=CLM-S-0007");
+  });
+
+  it("shows live counts per queue and filters by queue", async () => {
+    const user = await signInAndWaitForQueue();
+    await screen.findByRole("button", { name: "All 1,236" });
+    expect(screen.getByRole("button", { name: "Standard 1,235" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fast track 0" })).toBeTruthy();
+    const siu = screen.getByRole("button", { name: "SIU referral 1" });
+    await user.click(siu);
+    await screen.findByText("Page 1 of 1 (1 claim)");
+    expect(screen.getByText("CLM-S-0003")).toBeTruthy();
+    expect(siu.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps working without the counts and can load them again", async () => {
+    backend.failWorkloadWith = 500;
+    const user = await signInAndWaitForQueue();
+    await screen.findByText("The counts could not be loaded.");
+    expect(screen.getByRole("button", { name: "Standard" })).toBeTruthy();
+    backend.failWorkloadWith = null;
+    await user.click(screen.getByRole("button", { name: "Load counts again" }));
+    expect(await screen.findByRole("button", { name: "Standard 1,235" })).toBeTruthy();
+  });
+
+  it("reads every filter from the URL and ignores values it does not know", async () => {
+    renderApp(
+      "/claims?queue=STANDARD&route=STANDARD&status=NEW&loss_type=collision&cover_type=COMP" +
+        "&q=CLM&sort=highest_score&page=1",
+    );
+    const user = await signIn();
+    await screen.findByText(/^Page 1 of 1/);
+    expect(claimRequests()[0].path).toBe(
+      "/claims?page=1&size=25&queue=STANDARD&route=STANDARD&status=NEW&loss_type=collision" +
+        "&cover_type=COMP&q=CLM&sort=highest_score",
+    );
+    await user.click(screen.getByRole("button", { name: "Clear all filters" }));
+    await screen.findByText("Page 1 of 2 (26 claims)");
+    expect((screen.getByLabelText("Search") as HTMLInputElement).value).toBe("");
+  });
+
+  it("falls back to the plain queue for unknown values in the URL", async () => {
+    await signInAndWaitForQueue("/claims?queue=x&route=SIU_REFERRAL&status=new&sort=up&page=-4");
+    expect(claimRequests()[0].path).toBe("/claims?page=1&size=25");
+  });
+
+  it("offers the last page when the page number is too high", async () => {
+    renderApp("/claims?page=9");
+    const user = await signIn();
+    await user.click(await screen.findByRole("button", { name: "Go to the last page (2)" }));
+    expect(await screen.findByText("CLM-S-0026")).toBeTruthy();
+  });
+
+  it("never shows a late answer to an old filter", async () => {
+    const user = await signInAndWaitForQueue();
+    const answerNow = window.fetch;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    // Only the request for theft waits; the fire request that follows is answered at once.
+    window.fetch = async (input, init) => {
+      if (String(input).includes("loss_type=theft")) await gate;
+      return answerNow(input, init);
+    };
+    await user.selectOptions(screen.getByLabelText("Loss type"), "theft");
+    expect(screen.getByText("Loading claims…")).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText("Loss type"), "fire");
+    await screen.findByText("CLM-S-0003");
+    release();
+    await waitFor(() => expect(claimRequests().at(-1)?.path).toContain("loss_type=theft"));
+    await new Promise((resolve) => setTimeout(resolve, 20)); // let the late answer arrive
+    expect(screen.getByText("CLM-S-0003")).toBeTruthy();
+    expect(screen.queryByText("CLM-S-0002")).toBeNull();
+  });
+
   it("says so when no claim matches", async () => {
     const user = await signInAndWaitForQueue();
     await user.selectOptions(screen.getByLabelText("Loss type"), "flood");
@@ -124,10 +230,38 @@ describe("claims queue", () => {
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
   });
 
-  it("shows the server's safe message when loading fails", async () => {
+  it("returns to the same view after a session that ended by itself", async () => {
+    const user = await signInAndWaitForQueue();
+    backend.failClaimsWith = 401;
+    await user.selectOptions(screen.getByLabelText("Status"), "NEW");
+    await screen.findByText("Your session has ended. Please sign in again.");
+    backend.failClaimsWith = null;
+    await signIn();
+    expect(await screen.findByText("Page 1 of 1 (13 claims)")).toBeTruthy();
+  });
+
+  it("shows the server's safe message with the request ID, and retries", async () => {
     backend.failClaimsWith = 500;
     renderApp("/login");
-    await signIn();
-    expect((await screen.findByRole("alert")).textContent).toBe("Internal server error");
+    const user = await signIn();
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("Internal server error")).toBeTruthy();
+    expect(within(alert).getByText("Request ID: req-test")).toBeTruthy();
+    backend.failClaimsWith = null;
+    await user.click(within(alert).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("CLM-S-0001")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("menu", () => {
+  it("opens and closes on narrow screens and says so to screen readers", async () => {
+    const user = await signInAndWaitForQueue();
+    const button = screen.getByRole("button", { name: "Menu" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    await user.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    await user.click(screen.getByRole("link", { name: "Claims queue" }));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 });

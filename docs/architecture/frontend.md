@@ -1,16 +1,27 @@
-# Frontend design (M1.5)
+# Frontend design
 
 React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thin client: it shows data and collects input, and **makes no security decisions**. The backend decides who may see or do what (401/403); hiding a page or a button in the UI is only convenience.
 
-## Screens in M1
+## Screens
 
 | Route | Screen | Access |
 |---|---|---|
-| `/login` | Sign-in form | Public; a signed-in user is sent to `/claims` |
-| `/claims` | Claims queue: table, status and loss-type filters, paging | Signed in (`RequireAuth`); the API enforces it again |
+| `/login` | Sign-in form | Public; a signed-in user goes to the page they wanted, or to `/claims` |
+| `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
 | anything else | Redirect to `/claims` | |
 
-Claim detail, approvals and charts arrive in M4 and M6.
+Planned: claim detail (M4.2), new claim (M4.3), overview and data quality (M4.4), wording chat (M5), approvals (M6). A screen appears in the menu when it is built.
+
+## Where state lives
+
+Every fact has one home, so two copies can never disagree.
+
+| Kind of state | Home | What the user notices |
+|---|---|---|
+| Server data (claims, counts) | PostgreSQL; a screen holds only the last answer | Opening a screen asks the API again |
+| Filters, search, sort, page | The URL | Back, Forward and bookmarks restore the view |
+| Form input | The form component | Leaving the page clears it |
+| Session (token, user) | React context, in memory | A page reload signs the user out |
 
 ## Data flow
 
@@ -25,8 +36,8 @@ sequenceDiagram
     FE->>API: GET /auth/me (Bearer token)
     API-->>FE: id, username, role
     Note over FE: token + user kept in React state only
-    FE->>API: GET /claims?page&size&status&loss_type (Bearer token)
-    API-->>FE: ClaimPage (money as decimal strings)
+    FE->>API: GET /claims?page&size&... and GET /metrics/workload (Bearer token)
+    API-->>FE: ClaimPage (money as decimal strings), Workload
     Note over FE,API: any 401 → token dropped → login page with a notice
 ```
 
@@ -34,22 +45,34 @@ sequenceDiagram
 
 | File | Responsibility |
 |---|---|
-| `src/api/types.ts` | Hand-written copies of the Pydantic response models; status and loss type as string-literal unions |
-| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError`, endpoint functions |
+| `src/api/types.ts` | Hand-written copies of the API's response models, and the value lists for the filters |
+| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError`, builds the queue's path |
+| `src/api/useApi.ts` | `useApi<ClaimPage>("/claims?page=2")`: loads a GET path, ignores outdated answers, retries, signs out on 401 |
 | `src/auth/AuthContext.tsx` | Signed-in session (token + user) in memory; `login`, `logout`, `useAuth()` |
-| `src/auth/RequireAuth.tsx` | Sends signed-out visitors to `/login` |
-| `src/pages/LoginPage.tsx`, `src/pages/ClaimsQueuePage.tsx` | The two screens |
-| `src/format.ts` | Display helpers (labels, UTC date-times); never change values |
+| `src/auth/RequireAuth.tsx` | Sends signed-out visitors to `/login` and remembers the page they wanted |
+| `src/components/Layout.tsx` | Menu, user and sign out around every signed-in screen |
+| `src/components/RequestState.tsx` | The loading and error display of every data view, with Retry and the request ID |
+| `src/pages/` | One file per screen |
+| `src/format.ts` | Display helpers (labels, UTC dates, money, counts); never change values |
 
 ## Design choices
 
 - **Token in memory, not localStorage.** Script injected into the page (XSS) cannot read it from storage, and it disappears when the tab closes. The cost: a page reload signs the user out. Tokens last 30 minutes, so this is acceptable for an internal claims tool.
 - **Same-origin API calls.** The app calls `/api/v1`; the Vite dev server (and nginx in Docker, M1.6) forwards `/api` to the backend, so no CORS is needed. `VITE_API_BASE_URL` can point the bundle at another origin; it is build-time and public, never a secret.
-- **Money stays a string** (`"4137.50"`), exactly as the API sends it; JavaScript numbers are binary floats.
-- **Filters and page live in the URL** (`/claims?status=NEW&page=2`), so Back and Forward work. Values read from the URL are checked against the union lists before use.
+- **Money is formatted from the string** (`"4137.50"` → £4,137.50). `Intl.NumberFormat` accepts a decimal string and keeps every digit; JavaScript numbers are binary floats.
+- **Filters and page live in the URL** (`/claims?status=NEW&page=2`). Values read from the URL are checked against the lists in `types.ts`; unknown ones are ignored.
+- **Queue and suggested route are different.** Queue is the approved decision, or the suggested route while there is none. Suggested route is always the rules' answer. The counts on the queue buttons are live, cover whole queues and ignore the other filters.
+- **The path is the identity of a request.** `useApi` stores each answer with the path it belongs to, so a late answer to an old filter is never shown under a new one.
+- **After a session ends, signing in returns to the same page.** After "Sign out" it does not: the next person at the computer should not see the previous person's search.
+- **No "overdue" mark.** The synthetic claims were reported up to 1 December 2026, so every one of them would carry it. The queue shows the due date (approved with the M4 design, 2026-12-26).
+- **Below 720 px each queue row becomes a card**, by CSS only. Cover type, loss date and report date are left out there.
 - **One error shape.** Every failed request becomes an `ApiError` with the server's safe message; network failures and non-JSON error pages get a fixed generic message.
 - No state, data-fetching or UI libraries (ADR-002): `useState`, `useEffect`, one context and plain CSS.
 
 ## Tests
 
 `npm test` (Vitest + React Testing Library, jsdom). `src/test/fakeBackend.ts` replaces `fetch` with a fake that answers like the FastAPI app and records every request, so tests check both what the user sees and what was sent.
+
+`src/api/contract.test.ts` compares the value lists and the test data with [openapi.json](../api/openapi.json), so the hand-written types cannot drift from the backend unnoticed.
+
+jsdom does not apply the stylesheet, so the layout at 375 and 1280 px is checked in a real browser.

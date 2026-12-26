@@ -1,5 +1,15 @@
 // The one place that talks HTTP to the backend.
-import type { ClaimPage, ClaimStatus, ErrorBody, LossType, Me, Token } from "./types";
+import type {
+  ClaimStatus,
+  CoverType,
+  Disposition,
+  ErrorBody,
+  LossType,
+  Me,
+  Route,
+  SortOrder,
+  Token,
+} from "./types";
 
 // VITE_API_BASE_URL is the backend's origin (e.g. http://localhost:8000). Left empty, the
 // app calls its own origin and the Vite dev server (or nginx in Docker) forwards /api to
@@ -77,20 +87,29 @@ export function fetchMe(token: string): Promise<Me> {
   return apiFetch<Me>("/auth/me", { token });
 }
 
+export const PAGE_SIZE = 25;
+
+// What the queue can be narrowed by. null (or "" for the search text) means "not used".
 export interface ClaimFilters {
+  queue: Disposition | null;
+  route: Route | null;
   status: ClaimStatus | null;
   lossType: LossType | null;
+  coverType: CoverType | null;
+  search: string;
+  sort: SortOrder;
   page: number;
-  size: number;
 }
 
-export function fetchClaims(token: string, filters: ClaimFilters): Promise<ClaimPage> {
-  const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size) });
-  if (filters.status) {
-    query.set("status", filters.status);
-  }
-  if (filters.lossType) {
-    query.set("loss_type", filters.lossType);
-  }
-  return apiFetch<ClaimPage>(`/claims?${query.toString()}`, { token });
+// The path of GET /claims for these filters. Loading it is the job of useApi.
+export function claimsPath(filters: ClaimFilters): string {
+  const query = new URLSearchParams({ page: String(filters.page), size: String(PAGE_SIZE) });
+  if (filters.queue) query.set("queue", filters.queue);
+  if (filters.route) query.set("route", filters.route);
+  if (filters.status) query.set("status", filters.status);
+  if (filters.lossType) query.set("loss_type", filters.lossType);
+  if (filters.coverType) query.set("cover_type", filters.coverType);
+  if (filters.search) query.set("q", filters.search);
+  if (filters.sort !== "newest") query.set("sort", filters.sort); // the API's default
+  return `/claims?${query.toString()}`;
 }
