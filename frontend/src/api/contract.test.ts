@@ -1,0 +1,66 @@
+// The TypeScript types are written by hand, so they could drift from the backend. This
+// test compares them with docs/api/openapi.json, the file the backend generates.
+// Types do not exist at run time, so it checks what does: the value lists, and the test
+// data. The compiler already forces the test data to have exactly the fields of the types.
+import { describe, expect, it } from "vitest";
+import openApiText from "../../../docs/api/openapi.json?raw";
+import { sampleClaims, sampleWorkload } from "../test/fakeBackend";
+import {
+  CLAIM_STATUSES,
+  COVER_TYPES,
+  DISPOSITIONS,
+  LOSS_TYPES,
+  ROUTES,
+  SORT_ORDERS,
+} from "./types";
+
+interface Schema {
+  enum?: string[];
+  anyOf?: Schema[];
+  properties?: Record<string, Schema>;
+}
+
+interface OpenApi {
+  components: { schemas: Record<string, Schema> };
+  paths: Record<string, { get: { parameters: { name: string; schema: Schema }[] } }>;
+}
+
+const openApi = JSON.parse(openApiText) as OpenApi;
+
+// An optional value is described as "one of these, or null".
+function valuesOf(schema: Schema | undefined): string[] | undefined {
+  return schema?.enum ?? schema?.anyOf?.find((option) => option.enum)?.enum;
+}
+
+function fieldsOf(schemaName: string): string[] {
+  return Object.keys(openApi.components.schemas[schemaName].properties ?? {}).sort();
+}
+
+describe("types.ts agrees with openapi.json", () => {
+  const parameters = openApi.paths["/api/v1/claims"].get.parameters;
+
+  it.each([
+    ["queue", DISPOSITIONS],
+    ["route", ROUTES],
+    ["status", CLAIM_STATUSES],
+    ["loss_type", LOSS_TYPES],
+    ["cover_type", COVER_TYPES],
+    ["sort", SORT_ORDERS],
+  ])("filter %s has the same values", (name, list) => {
+    const parameter = parameters.find((p) => p.name === name);
+    expect([...(valuesOf(parameter?.schema) ?? [])].sort()).toEqual([...list].sort());
+  });
+
+  it("knows every parameter of the queue", () => {
+    const known = ["queue", "route", "status", "loss_type", "cover_type", "q", "sort"];
+    expect(parameters.map((p) => p.name).sort()).toEqual([...known, "page", "size"].sort());
+  });
+
+  it.each([
+    ["ClaimQueueItem", sampleClaims()[0]],
+    ["Workload", sampleWorkload()],
+    ["WorkloadItem", sampleWorkload().items[0]],
+  ])("%s has the same fields", (schemaName, sample) => {
+    expect(Object.keys(sample).sort()).toEqual(fieldsOf(schemaName));
+  });
+});

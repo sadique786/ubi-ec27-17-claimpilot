@@ -1,6 +1,7 @@
 // Hand-written TypeScript copies of the backend's Pydantic models.
-// Source of truth: backend/app/api/auth.py and backend/app/api/claims.py.
-// When a backend model changes, change the matching type here in the same commit.
+// Source of truth: docs/api/openapi.json, which the backend generates.
+// When a backend model changes, change the matching type here in the same commit;
+// contract.test.ts fails if the lists or the test data no longer match.
 
 export type Role = "handler" | "team_leader";
 
@@ -16,6 +17,10 @@ export type Route = "FAST_TRACK" | "STANDARD" | "COMPLEX";
 
 export type Disposition = Route | "SIU_REFERRAL";
 
+export type CoverType = "TPO" | "TPFT" | "COMP";
+
+export type SortOrder = "newest" | "due_soonest" | "highest_score";
+
 export type LossType =
   | "collision"
   | "theft"
@@ -25,8 +30,16 @@ export type LossType =
   | "flood"
   | "third_party_injury";
 
-// The same values as lists, for the filter drop-downs. Typing them as ClaimStatus[] and
-// LossType[] means the compiler rejects a misspelt value.
+// The same values as lists, for the filter controls. Typing them as ClaimStatus[],
+// LossType[] and so on means the compiler rejects a misspelt value.
+export const ROUTES: Route[] = ["FAST_TRACK", "STANDARD", "COMPLEX"];
+
+export const DISPOSITIONS: Disposition[] = [...ROUTES, "SIU_REFERRAL"];
+
+export const COVER_TYPES: CoverType[] = ["TPO", "TPFT", "COMP"];
+
+export const SORT_ORDERS: SortOrder[] = ["newest", "due_soonest", "highest_score"];
+
 export const CLAIM_STATUSES: ClaimStatus[] = [
   "NEW",
   "UNDER_TRIAGE",
@@ -63,7 +76,7 @@ export interface Me {
 export interface ClaimQueueItem {
   claim_id: string;
   policy_no: string | null; // null for orphan claims (unknown policy number)
-  cover_type: string | null;
+  cover_type: CoverType | null;
   loss_date: string; // "YYYY-MM-DD"
   reported_at: string; // ISO 8601 date-time
   loss_type: LossType;
@@ -81,6 +94,20 @@ export interface ClaimPage {
   total: number;
   page: number;
   size: number;
+}
+
+// One count of GET /api/v1/metrics/workload. `queue` is where the claims are now: the
+// approved decision, or the suggested route while there is none.
+export interface WorkloadItem {
+  queue: Disposition;
+  status: ClaimStatus;
+  claim_count: number;
+}
+
+export interface Workload {
+  as_of: string; // ISO 8601 date-time
+  total_claims: number;
+  items: WorkloadItem[];
 }
 
 // Every backend error has this shape (backend/app/errors.py).

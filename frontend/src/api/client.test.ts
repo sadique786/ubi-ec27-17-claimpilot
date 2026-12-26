@@ -3,9 +3,10 @@ import {
   API_BASE,
   ApiError,
   apiFetch,
-  fetchClaims,
+  claimsPath,
   isUnauthenticated,
   requestToken,
+  type ClaimFilters,
 } from "./client";
 
 function stubFetch(response: Response | Error) {
@@ -72,12 +73,42 @@ describe("endpoint functions", () => {
     expect(init?.body).toBeInstanceOf(URLSearchParams);
     expect(String(init?.body)).toBe("username=handler1&password=secret+value");
   });
+});
 
-  it("builds the claims query and leaves out empty filters", async () => {
-    const empty = { items: [], total: 0, page: 1, size: 25 };
-    const mock = stubFetch(new Response(JSON.stringify(empty)));
-    await fetchClaims("t", { status: "NEW", lossType: null, page: 2, size: 25 });
-    expect(mock.mock.calls[0][0]).toBe("/api/v1/claims?page=2&size=25&status=NEW");
+describe("claimsPath", () => {
+  const noFilters: ClaimFilters = {
+    queue: null,
+    route: null,
+    status: null,
+    lossType: null,
+    coverType: null,
+    search: "",
+    sort: "newest",
+    page: 1,
+  };
+
+  it("leaves out filters that are not used", () => {
+    expect(claimsPath(noFilters)).toBe("/claims?page=1&size=25");
+    expect(claimsPath({ ...noFilters, status: "NEW", page: 2 })).toBe(
+      "/claims?page=2&size=25&status=NEW",
+    );
+  });
+
+  it("uses the API's parameter names and escapes the search text", () => {
+    const path = claimsPath({
+      queue: "SIU_REFERRAL",
+      route: "COMPLEX",
+      status: "DISPOSITIONED",
+      lossType: "theft",
+      coverType: "TPFT",
+      search: "AB12 & page=9",
+      sort: "highest_score",
+      page: 3,
+    });
+    expect(path).toBe(
+      "/claims?page=3&size=25&queue=SIU_REFERRAL&route=COMPLEX&status=DISPOSITIONED" +
+        "&loss_type=theft&cover_type=TPFT&q=AB12+%26+page%3D9&sort=highest_score",
+    );
   });
 });
 

@@ -12,7 +12,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M1 Foundation + thin slice | 6 to 25 Dec (planned 6 to 9 Dec) | Verified: exit criteria met, see the M1 review below |
 | M2 Wording, rules, pipeline | 25 to 26 Dec (planned 10 to 13 Dec) | Verified: exit criteria met, see the M2 review below |
 | M3 Backend + database | 25 to 26 Dec (planned 14 to 16 Dec) | Verified: exit criteria met, see the M3 review below |
-| M4 Frontend | 17 to 19 Dec | Planned |
+| M4 Frontend | from 26 Dec (planned 17 to 19 Dec) | In progress |
 | M5 RAG + evaluation | 20 to 22 Dec | Planned |
 | M6 Agent + approval | 23 to 26 Dec | Planned |
 | M7 Acceptance evidence | 27 to 28 Dec | Planned |
@@ -95,12 +95,23 @@ M3 exit criteria: 401/403 matrix, default-deny test, OpenAPI snapshot, backend c
 The seven decisions of the approved design are all built. The Docker smoke test in that run also captured a claim through the real stack and found it in the queue.
 
 **Not part of M3:**
-- No screen uses the new endpoints yet: the filters, claim detail, new-claim form and dashboard come in M4.
+- When M3 closed, no screen used the new endpoints: the filters, claim detail, new-claim form and dashboard come in M4.
 - `/chat` comes in M5; the agent and the approval endpoints come in M6. Only `/pipeline/runs` is limited to team leaders so far.
 - The final AC-05 measurement on Sadique's Mac is in M7. M3 has not been run on the Mac yet.
 - Login has no limit on repeated attempts (known limitation; the stack only listens on the local machine).
 
-## Decisions made during M1, M2 and M3
+## M4 modules
+
+M4 exit criteria: component tests, screenshots at 375 and 1280 px, queue timing logged.
+
+| # | Module | Status | Evidence |
+|---|---|---|---|
+| M4.1 | Queue: menu, live counts per queue, every filter of `GET /claims`, search, sorting, phone cards; `useApi`; contract test against `openapi.json` | Tested (local) | 2026-12-26, Claude's workspace: 49/49 Vitest tests, ESLint and `tsc` clean, production build OK. The late-answer test was shown to fail without its guard. Checked in Chromium against the real backend with 10,000 claims: no sideways page scroll at 375 or 1280 px, and 47 to 108 ms from changing a filter to seeing the rows (10 changes, development server, no Docker). **Not run:** the Docker smoke test (runs in CI) |
+| M4.2 | Claim detail and history | Planned | |
+| M4.3 | New claim form | Planned | |
+| M4.4 | Overview, data quality, evidence | Planned | |
+
+## Decisions made during M1 to M4
 
 | Date | Decision | Approved by |
 |---|---|---|
@@ -121,6 +132,7 @@ The seven decisions of the approved design are all built. The Docker smoke test 
 | 2026-12-05 | DB container credentials (superuser + three role passwords) live in a fourth git-ignored file, `.env.db`, read only by the `db` container. The blueprint said the db gets the superuser password but named no file. Recorded in ADR-009. | Sadique Ul Hussain |
 | 2026-12-25 | Milestone 2 design approved with six changes to blueprint 2.1 (list in [requirements.md](../requirements/requirements.md#data-requirements)); first rules evaluation runs in M2.4 instead of only in M7; coverage rules are not shown before the labels are committed. | Sadique Ul Hussain |
 | 2026-12-25 | Milestone 3 design approved with seven decisions: the raw JSON of an online claim is kept in its audit row, not in a Bronze file (changes blueprint 2.1); an unknown policy number is refused with 422; a repeated incident gets 409 unless the handler confirms it; the server sets claim ID and report time; `queue` means the approved decision, or the preliminary route while there is none; driver age is not returned by the API; only `/pipeline/runs` is limited to team leaders in M3. Each is documented with the module that builds it. | Sadique Ul Hussain |
+| 2026-12-26 | Milestone 4 design approved with seven choices: charts on their own Overview screen; due dates without an "overdue" mark; no menu entries for unbuilt screens; queue cards below 720 px; business rules only on the server; return to the same page after a session ends, but an unsent form is lost; four modules. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 

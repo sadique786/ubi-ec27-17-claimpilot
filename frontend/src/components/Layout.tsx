@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { NavLink, Outlet } from "react-router";
+import { useAuth } from "../auth/AuthContext";
+import { roleLabel } from "../format";
+
+// The frame around every signed-in screen: menu, user and sign out. <Outlet /> is where
+// React Router puts the current screen. A screen is added to the menu when it is built.
+export function Layout() {
+  const { session, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false); // matters only on narrow screens
+
+  return (
+    <>
+      <header className="topbar">
+        <span className="brand">ClaimPilot</span>
+        <button
+          type="button"
+          className="secondary narrow-only"
+          aria-expanded={menuOpen}
+          aria-controls="main-menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          Menu
+        </button>
+        <div id="main-menu" className={menuOpen ? "menu open" : "menu"}>
+          <nav aria-label="Main">
+            <NavLink to="/claims" onClick={() => setMenuOpen(false)}>
+              Claims queue
+            </NavLink>
+          </nav>
+          {session && (
+            <div className="user">
+              <span>
+                {session.user.username} ({roleLabel(session.user.role)})
+              </span>
+              <button type="button" className="secondary" onClick={() => logout()}>
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="page">
+        <Outlet />
+      </main>
+    </>
+  );
+}
