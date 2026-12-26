@@ -58,7 +58,7 @@ Arrows mean "may import". `core` imports nothing from the project; `ai` imports 
 | Pipeline runner (pipelines/ CLI) | Batch: generate, Bronze, Silver, Gold, DQ, run log, transactional Gold publish, corpus ingestion | Update workflow, recommendation or audit tables (no DB grant) | data/, PostgreSQL (pipeline role), Ollama embeddings, core/ |
 | pipelines/ library functions | process_fnol() and build_gold(): the same transforms the batch uses | Know about HTTP or users | core/ |
 | core/ | Coverage decision with clause IDs, triage score and preliminary route, fraud indicators, registration and field validators, excess calculation | Any I/O, clock reads, DB, HTTP or LLM | Nothing |
-| RAG (ai/rag) | Query embedding, top-k retrieval, prompt, answer schema, citation verification, refusal | Write any table | retrieve function, Ollama |
+| RAG (ai/rag) | Prompt, reply form, similarity limit, citation and number checks, refusal (ADR-012) | Touch the database: the backend passes the clause search in as a plain function | Search function, Ollama |
 | Agent orchestrator (ai/agent) | LangGraph state, tool-selection loop, step limit, timeout, error handling, output validation, trace events | Hold a DB session, approve, execute actions | Tool and retrieve functions passed in by the backend |
 | Human approval workflow | Approval matrix, role check, row lock, disposition change, audit, all in one transaction | Accept calls from ai/ | RecommendationService |
 | Infrastructure (infra/, .github/) | Dockerfiles, compose, .env.example, CI, DB roles bootstrap, seed users | Contain secrets | All |

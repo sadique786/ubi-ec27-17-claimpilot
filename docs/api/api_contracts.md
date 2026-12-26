@@ -8,7 +8,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 **Exact contract:** [openapi.json](openapi.json) is generated from the code, and a test fails if the two differ. This page explains it.
 
-## Implemented (M1.4, M3.1 to M3.4)
+## Implemented (M1.4, M3.1 to M3.4, M5.3)
 
 | Method and path | Auth | Purpose |
 |---|---|---|
@@ -24,6 +24,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | GET `/api/v1/metrics/workload` | any role | Claims per queue and status, counted now |
 | GET `/api/v1/data-quality/latest` | any role | The quality checks of the last finished run |
 | GET `/api/v1/pipeline/runs` | team leader | Run history, newest first, paginated |
+| POST `/api/v1/chat` | any role | One question about the policy wording or the claims manual, answered with its sources |
 
 ### GET /api/v1/claims
 
@@ -118,6 +119,37 @@ Two endpoints count claims, and they answer different questions:
 - **`/data-quality/latest`:** `run` (`run_id`, `status`, `started_at`, `ended_at`) and `checks` (`check_name`, `layer`, `severity`, `passed`, `checked_count`, `failed_count`, and the first 20 failing records in `sample_ids`). A failed run is shown too, because hiding it would hide the reason it failed. It has no checks if it failed before they ran.
 - **`/pipeline/runs`:** `{items, total, page, size}`; each run also has its parameters, row counts per layer and file checksums. A handler gets 403.
 
+### POST /api/v1/chat
+
+Answers one question from the policy wording and the claims manual, and names the clauses ([ADR-012](../adr/ADR-012-rag-grounding.md)). It reads only; nothing is stored. Each question stands alone.
+
+| Field | Rule |
+|---|---|
+| `question` | Required, 1 to 500 characters |
+| `cover_type` | Optional: TPO, TPFT, COMP. Searches only clauses that apply to this cover type |
+| `document` | Optional: `motor_policy_wording`, `claims_handling_manual` |
+
+```json
+{
+  "answerable": true,
+  "answer": "Third party only cover does not include damage to the windscreen.",
+  "citations": [
+    {"document": "Motor Policy Wording", "section": "Section D: Windscreen and windows",
+     "clause_id": "PW-D.4", "title": "No windscreen cover without comprehensive cover",
+     "text": "Third party only, and third party, fire and theft, do not include Section D. ..."}
+  ],
+  "searched": [{"clause_id": "PW-D.4", "similarity": 0.73}]
+}
+```
+The values show the format, not a real answer.
+
+- `citations` comes from the database, never from the model.
+- `searched` lists up to eight clauses that the search returned, closest first, also when there is no answer.
+- **The documents do not answer the question:** 200 with `answerable` false, `answer` "Not found in the available sources." and no citations.
+- **A technical problem:** 503. The message says which one: clauses not loaded, Ollama not answering, no usable reply after a second try, or longer than 90 seconds.
+- An answer takes seconds to a minute, depending on the machine. nginx waits 100 seconds for this address.
+- The question is not written to the log. The clause IDs, the result and the time are.
+
 ## Tokens
 
 JWT HS256 signed with `JWT_SECRET` (≥ 32 characters; the backend refuses to start otherwise). Claims: `sub` (user id), `role`, `iat`, `exp` (30 minutes). Only HS256 is accepted, so unsigned (`alg: none`) tokens fail. A token stops working as soon as its user is deactivated, because the user is re-read on every request.
@@ -138,7 +170,7 @@ Every error, including 404, 405, 422 and 500, has the same shape and an `X-Reque
 | 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), or a unique or foreign key rule in the database refused the write |
 | 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed. Also used, without details, when the database refuses a value |
 | 500 | INTERNAL_ERROR with the fixed message "Internal server error"; the real exception is only logged, with the request id |
-| 503 | SERVICE_UNAVAILABLE: the database cannot be reached or has no free connection |
+| 503 | SERVICE_UNAVAILABLE: the database cannot be reached or has no free connection, or `/chat` got no answer from the model |
 
 A client may send its own `X-Request-ID` (letters, digits, `.`, `_`, `-`, up to 64 characters); anything else is replaced by a generated id.
 

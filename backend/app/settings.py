@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = Field(default=30, ge=1, le=1440)
     cors_origins: str = "http://localhost:5173"  # comma-separated list
     log_level: str = "INFO"
+    # Local models (ADR-005). The API starts without them; only /chat then answers 503.
+    ollama_base_url: str = "http://localhost:11434"
+    llm_model: str = "qwen3:4b-instruct-2507-q4_K_M"
+    embed_model: str = "nomic-embed-text"  # must be the model that embedded the clauses
 
     @field_validator("jwt_secret")
     @classmethod

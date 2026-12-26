@@ -85,6 +85,13 @@ found="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?q=$clai
     | json_field total)"
 [[ "$found" == "1" ]] || fail "expected $claim once in the queue, got $found"
 
+step "A question about the documents: an answer, or 503 without Ollama"
+code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
+    -H "Content-Type: application/json" -d '{"question": "Is theft covered?"}' \
+    "$APP/api/v1/chat")"
+[[ "$code" == "200" || "$code" == "503" ]] || fail "POST /api/v1/chat answered $code"
+echo "POST /api/v1/chat answered $code"
+
 step "Wrong password gives the generic 401"
 code="$(curl -s -o /dev/null -w '%{http_code}' --data-urlencode username=handler1 \
     --data-urlencode password=wrong-password-123 "$APP/api/v1/auth/token")"
