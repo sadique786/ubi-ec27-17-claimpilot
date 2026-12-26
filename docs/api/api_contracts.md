@@ -4,18 +4,32 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 **Default deny:** every route except `/health` and `/api/v1/auth/token` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
 
-## Implemented (M1.4)
+## Implemented (M1.4, M3.1, M3.2)
 
 | Method and path | Auth | Purpose |
 |---|---|---|
 | GET `/health` | public | Liveness and database reachability: `{"status": "ok", "database": "ok"}`, 503 when the database is unreachable |
 | POST `/api/v1/auth/token` | public | OAuth2 password flow (form fields `username`, `password`) → `{"access_token", "token_type": "bearer", "expires_in": 1800}` |
 | GET `/api/v1/auth/me` | any role | `{"id", "username", "role"}`, role is `handler` or `team_leader` |
-| GET `/api/v1/claims` | any role | Paginated queue, newest report first |
+| GET `/api/v1/claims` | any role | Paginated queue with filters, search and sorting |
+| GET `/api/v1/claims/{claim_id}` | any role | One claim with policy, vehicle, assessment and workflow |
+| GET `/api/v1/claims/{claim_id}/audit` | any role | The claim's history, newest first, paginated |
+| GET `/api/v1/policies/{policy_no}` | any role | A policy and its vehicle |
 
 ### GET /api/v1/claims
 
-Query: `status` (NEW, UNDER_TRIAGE, AWAITING_APPROVAL, DISPOSITIONED, INFO_REQUESTED), `loss_type` (collision, theft, fire, windscreen, vandalism, flood, third_party_injury), `page` (1 to 100000, default 1), `size` (1 to 100, default 25). Filters `route`, `cover_type` and `q` arrive in M3.
+All parameters are optional and combine with AND.
+
+| Parameter | Values |
+|---|---|
+| `queue` | Where the claim sits now: the approved decision, or the preliminary route while there is none. FAST_TRACK, STANDARD, COMPLEX, SIU_REFERRAL |
+| `route` | The preliminary route from the rules, whatever was decided later. FAST_TRACK, STANDARD, COMPLEX |
+| `status` | NEW, UNDER_TRIAGE, AWAITING_APPROVAL, DISPOSITIONED, INFO_REQUESTED |
+| `loss_type` | collision, theft, fire, windscreen, vandalism, flood, third_party_injury |
+| `cover_type` | TPO, TPFT, COMP |
+| `q` | Part of a claim ID, policy number or registration, up to 50 characters. Upper and lower case, and spaces in a registration, make no difference. `%` and `_` are ordinary characters |
+| `sort` | `newest` (default), `due_soonest`, `highest_score` |
+| `page`, `size` | 1 to 100000 (default 1), 1 to 100 (default 25) |
 
 The query is `claims_triage_view JOIN claims`: facts come from Gold, `status` and `disposition` from the live workflow columns, so a decision shows at once. Claims with an unknown policy have `policy_no` and `cover_type` null. A claim appears once it has a Gold row, so an empty database shows an empty queue until the pipeline has run.
 
@@ -24,12 +38,33 @@ The query is `claims_triage_view JOIN claims`: facts come from Gold, `status` an
   "items": [
     {"claim_id": "CLM-S-0029", "policy_no": "POL-S-0010", "cover_type": "COMP",
      "loss_date": "2026-06-03", "reported_at": "2026-06-04T09:30:00Z", "loss_type": "theft",
-     "estimated_amount": "4137.50", "status": "NEW", "disposition": null}
+     "estimated_amount": "4137.50", "status": "NEW", "disposition": null,
+     "preliminary_route": "STANDARD", "score": 45, "indicator_codes": ["LATE_REPORT"],
+     "sla_due_at": "2026-06-09T09:30:00Z"}
   ],
   "total": 4, "page": 1, "size": 2
 }
 ```
-Money is sent as a decimal **string** (e.g. `"4137.50"`) so no precision is lost in JSON numbers.
+Money is sent as a decimal **string** (e.g. `"4137.50"`) so no precision is lost in JSON numbers. The values above show the format, not a real claim.
+
+### GET /api/v1/claims/{claim_id}
+
+Five blocks, so a rule result is never mixed with a human decision:
+
+| Block | Content |
+|---|---|
+| `claim` | The facts as reported; they never change |
+| `policy`, `vehicle` | Period, cover type, excess amounts; registration, make, model, year, value. Null for an unknown policy |
+| `assessment` | Rule results: `coverage_result` with `coverage_clause_ids` and `coverage_reason`, `excess_applicable`, `preliminary_route`, `score` with `score_points` (they add up to the score), `indicators` (`code`, `detail`), `rules_version`, `computed_at`. Null only while the rules have not run on the claim |
+| `workflow` | Live state: `status`, `disposition`, `settlement_offer_amount`, `sla_due_at`, `updated_by` (username), `updated_at`, `version` |
+
+`GET /policies/{policy_no}` returns the same `policy` and `vehicle` blocks. Driver age is in no response: it is a protected attribute ([ADR-011](../adr/ADR-011-no-protected-attributes.md)) and the excess is already calculated.
+
+### GET /api/v1/claims/{claim_id}/audit
+
+`{items, total, page, size}`; each item has `id`, `occurred_at`, `actor_type` (user or system), `actor` (username or null), `action`, `before`, `after`, `request_id`. Empty until something changes the claim; M3.3 writes the first entries.
+
+An unknown ID gives 404, an impossible one (other characters than letters, digits and `-`, or longer than 40) gives 422.
 
 ## Tokens
 

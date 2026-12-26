@@ -1,14 +1,22 @@
-"""GET /claims: the paginated claims queue."""
+"""The claims queue, one claim in detail, and a claim's history."""
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict
 
 from backend.app.api.deps import SessionDep, get_current_user
-from backend.app.db.queries.claims import ClaimFilters, list_claims
+from backend.app.api.policies import CoverType, PolicyOut, RecordId, VehicleOut
+from backend.app.db.queries.claims import (
+    ClaimFilters,
+    claim_exists,
+    get_claim,
+    list_claim_audit,
+    list_claims,
+)
+from backend.app.db.queries.policies import get_policy
 from backend.app.errors import error_responses
 
 MAX_PAGE = 100_000  # far beyond the data; larger values would overflow the SQL OFFSET
@@ -24,22 +32,110 @@ ClaimStatus = Literal["NEW", "UNDER_TRIAGE", "AWAITING_APPROVAL", "DISPOSITIONED
 LossType = Literal[
     "collision", "theft", "fire", "windscreen", "vandalism", "flood", "third_party_injury"
 ]
+Route = Literal["FAST_TRACK", "STANDARD", "COMPLEX"]
+Disposition = Literal["FAST_TRACK", "STANDARD", "COMPLEX", "SIU_REFERRAL"]
+Sort = Literal["newest", "due_soonest", "highest_score"]
+Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
+Size = Annotated[int, Query(ge=1, le=100)]
 
 
-class ClaimQueueItem(BaseModel):
+class FromRow(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ClaimQueueItem(FromRow):
     claim_id: str
     policy_no: str | None  # None for orphan claims (unknown policy number)
-    cover_type: str | None
+    cover_type: CoverType | None
     loss_date: date
     reported_at: datetime
     loss_type: LossType
     estimated_amount: Decimal
     status: ClaimStatus
-    disposition: str | None
+    disposition: Disposition | None
+    preliminary_route: Route
+    score: int
+    indicator_codes: list[str]
+    sla_due_at: datetime
 
 
 class ClaimPage(BaseModel):
     items: list[ClaimQueueItem]
+    total: int
+    page: int
+    size: int
+
+
+class ClaimFacts(FromRow):
+    """The claim as reported. Never changes after intake."""
+
+    claim_id: str
+    policy_no: str | None
+    loss_date: date
+    reported_at: datetime
+    loss_type: LossType
+    circumstance: str
+    description: str
+    estimated_amount: Decimal
+    injuries: bool
+    third_party: bool
+    police_report_no: str | None
+    source: Literal["batch", "api"]
+
+
+class IndicatorOut(BaseModel):
+    code: str
+    detail: str
+
+
+class Assessment(FromRow):
+    """What the deterministic rules concluded, with their reasons. Not a decision."""
+
+    coverage_result: Literal["COVERED", "NOT_COVERED", "REFER"]
+    coverage_clause_ids: list[str]
+    coverage_reason: str
+    excess_applicable: Decimal | None
+    preliminary_route: Route
+    score: int
+    score_points: dict[str, int]
+    indicators: list[IndicatorOut]
+    rules_version: str
+    computed_at: datetime
+
+
+class Workflow(BaseModel):
+    """What people have decided so far."""
+
+    status: ClaimStatus
+    disposition: Disposition | None
+    settlement_offer_amount: Decimal | None
+    sla_due_at: datetime | None
+    updated_by: str | None
+    updated_at: datetime | None
+    version: int
+
+
+class ClaimDetail(BaseModel):
+    claim: ClaimFacts
+    policy: PolicyOut | None
+    vehicle: VehicleOut | None
+    assessment: Assessment | None  # None only if the rules have not run on this claim yet
+    workflow: Workflow
+
+
+class AuditItem(FromRow):
+    id: int
+    occurred_at: datetime
+    actor_type: Literal["user", "system"]
+    actor: str | None  # username; None for the system
+    action: str
+    before: dict[str, Any] | None
+    after: dict[str, Any] | None
+    request_id: str | None
+
+
+class AuditPage(BaseModel):
+    items: list[AuditItem]
     total: int
     page: int
     size: int
@@ -50,13 +146,74 @@ def get_claims(
     session: SessionDep,
     status: ClaimStatus | None = None,
     loss_type: LossType | None = None,
-    page: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 1,
-    size: Annotated[int, Query(ge=1, le=100)] = 25,
+    queue: Annotated[
+        Disposition | None,
+        Query(description="Approved decision, or the preliminary route while there is none"),
+    ] = None,
+    route: Annotated[
+        Route | None, Query(description="Preliminary route from the rules, whatever was decided")
+    ] = None,
+    cover_type: CoverType | None = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=50,
+            pattern=r"^[^\x00]*$",
+            description="Part of a claim ID, policy number or registration",
+        ),
+    ] = None,
+    sort: Sort = "newest",
+    page: Page = 1,
+    size: Size = 25,
 ) -> ClaimPage:
-    rows, total = list_claims(session, ClaimFilters(status, loss_type), page, size)
+    filters = ClaimFilters(
+        status=status,
+        loss_type=loss_type,
+        queue=queue,
+        route=route,
+        cover_type=cover_type,
+        q=q.strip() if q else None,
+    )
+    rows, total = list_claims(session, filters, page, size, sort)
     return ClaimPage(
-        items=[ClaimQueueItem.model_validate(row, from_attributes=True) for row in rows],
+        items=[ClaimQueueItem.model_validate(row) for row in rows],
         total=total,
         page=page,
         size=size,
+    )
+
+
+@router.get("/{claim_id}", response_model=ClaimDetail, responses=error_responses(404, 422))
+def read_claim(session: SessionDep, claim_id: RecordId) -> ClaimDetail:
+    found = get_claim(session, claim_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    claim, triage, sla_due_at, updated_by = found
+    policy, vehicle = (claim.policy_no and get_policy(session, claim.policy_no)) or (None, None)
+    return ClaimDetail(
+        claim=ClaimFacts.model_validate(claim),
+        policy=PolicyOut.model_validate(policy) if policy else None,
+        vehicle=VehicleOut.model_validate(vehicle) if vehicle else None,
+        assessment=Assessment.model_validate(triage) if triage else None,
+        workflow=Workflow(
+            status=claim.status,
+            disposition=claim.disposition,
+            settlement_offer_amount=claim.settlement_offer_amount,
+            sla_due_at=sla_due_at,
+            updated_by=updated_by,
+            updated_at=claim.updated_at,
+            version=claim.version,
+        ),
+    )
+
+
+@router.get("/{claim_id}/audit", response_model=AuditPage, responses=error_responses(404, 422))
+def read_claim_audit(
+    session: SessionDep, claim_id: RecordId, page: Page = 1, size: Size = 25
+) -> AuditPage:
+    if not claim_exists(session, claim_id):
+        raise HTTPException(status_code=404, detail="Claim not found")
+    rows, total = list_claim_audit(session, claim_id, page, size)
+    return AuditPage(
+        items=[AuditItem.model_validate(row) for row in rows], total=total, page=page, size=size
     )

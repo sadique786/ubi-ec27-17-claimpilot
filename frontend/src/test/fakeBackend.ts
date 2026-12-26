@@ -30,6 +30,10 @@ export function sampleClaims(): ClaimQueueItem[] {
       estimated_amount: i === 0 ? "1000000.10" : "4137.50",
       status: (i % 2 === 0 ? "NEW" : "UNDER_TRIAGE") as ClaimStatus,
       disposition: null,
+      preliminary_route: "STANDARD",
+      score: 30,
+      indicator_codes: [],
+      sla_due_at: "2026-06-09T09:30:00Z",
     };
   });
 }

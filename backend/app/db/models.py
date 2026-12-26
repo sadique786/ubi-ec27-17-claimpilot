@@ -11,7 +11,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import ForeignKey, Numeric, Text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -43,6 +43,18 @@ class Policy(Base):
     driver_age: Mapped[int]
 
 
+class Vehicle(Base):
+    __tablename__ = "vehicles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    policy_no: Mapped[str] = mapped_column(ForeignKey("policies.policy_no"))
+    registration: Mapped[str]
+    make: Mapped[str]
+    model: Mapped[str]
+    year: Mapped[int]
+    value: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+
+
 class Claim(Base):
     __tablename__ = "claims"
 
@@ -68,6 +80,25 @@ class Claim(Base):
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     updated_at: Mapped[datetime | None]
     version: Mapped[int]
+
+
+class TriageScore(Base):
+    """The rule results of one claim, with the reasons behind them."""
+
+    __tablename__ = "triage_scores"
+
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"), primary_key=True)
+    preliminary_route: Mapped[str]
+    score: Mapped[int]
+    score_points: Mapped[dict[str, int]] = mapped_column(JSONB)
+    indicators: Mapped[list[dict[str, str]]] = mapped_column(JSONB)
+    coverage_result: Mapped[str]
+    coverage_clause_ids: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    coverage_reason: Mapped[str]
+    excess_applicable: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    rules_version: Mapped[str]
+    run_id: Mapped[UUID | None]
+    computed_at: Mapped[datetime]
 
 
 class TriagedClaim(Base):
@@ -96,3 +127,20 @@ class TriagedClaim(Base):
     rules_version: Mapped[str]
     run_id: Mapped[UUID | None]
     published_at: Mapped[datetime]
+
+
+class AuditEntry(Base):
+    """Append-only history. The app role can insert and read, never change."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    occurred_at: Mapped[datetime]
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    actor_type: Mapped[str]
+    action: Mapped[str]
+    entity_type: Mapped[str]
+    entity_id: Mapped[str]
+    before: Mapped[dict | None] = mapped_column(JSONB)
+    after: Mapped[dict | None] = mapped_column(JSONB)
+    request_id: Mapped[str | None]
