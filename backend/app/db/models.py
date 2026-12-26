@@ -129,6 +129,37 @@ class TriagedClaim(Base):
     published_at: Mapped[datetime]
 
 
+class PipelineRun(Base):
+    __tablename__ = "pipeline_runs"
+
+    run_id: Mapped[UUID] = mapped_column(primary_key=True)
+    params: Mapped[dict] = mapped_column(JSONB)
+    params_hash: Mapped[str]
+    started_at: Mapped[datetime]
+    ended_at: Mapped[datetime | None]
+    rows_bronze: Mapped[int | None]
+    rows_silver: Mapped[int | None]
+    rows_gold: Mapped[int | None]
+    checksums: Mapped[dict | None] = mapped_column(JSONB)
+    status: Mapped[str]
+
+
+class DqResult(Base):
+    """One quality check of one run."""
+
+    __tablename__ = "dq_results"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[UUID] = mapped_column(ForeignKey("pipeline_runs.run_id"))
+    check_name: Mapped[str]
+    layer: Mapped[str]
+    severity: Mapped[str]
+    passed: Mapped[bool]
+    checked_count: Mapped[int]
+    failed_count: Mapped[int]
+    sample_ids: Mapped[list[str]] = mapped_column(JSONB)
+
+
 class AuditEntry(Base):
     """Append-only history. The app role can insert and read, never change."""
 
