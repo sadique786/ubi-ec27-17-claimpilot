@@ -126,6 +126,8 @@ The workflow token is read-only, no repository secrets are used, and third-party
 
 **Embedding benchmark B2** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b2.sh` on a machine with Ollama. Results in [docs/evidence/b2/](docs/evidence/b2/README.md).
 
+**Document search evaluation** (AC-12, [ADR-013](docs/adr/ADR-013-separate-evaluations.md)): `ai/eval/rag_evaluation.py` sends 20 questions to the running application, and a person marks the answers. Steps in the [question guide](docs/testing/rag_question_guide.md#the-final-run).
+
 ## 9. Deployment
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).
 
@@ -138,7 +140,7 @@ Every screen at 1280 and 375 px is in [docs/evidence/m4/](docs/evidence/m4/READM
 ![Overview: live work per queue and status, and three charts of the last pipeline run](docs/evidence/m4/overview-1280.png)
 
 ## 12. Acknowledgements and AI assistance
-Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). The policy wording and claims manual in `corpus/` were drafted with Claude, then reviewed and edited by the candidate. The 30 coverage labels are written by the candidate alone ([labelling guide](docs/testing/coverage_labelling_guide.md)). Details will be expanded before submission.
+Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). The policy wording and claims manual in `corpus/` were drafted with Claude, then reviewed and edited by the candidate. The candidate wrote the 30 coverage labels and made every decision, with a little AI help to understand the clauses ([details](docs/evidence/ac01/README.md)). Claude wrote the 40 tuning questions for document search. Details will be expanded before submission.
 
 ## 13. Known limitations
 To be filled from measured results; see [implementation status](docs/progress/implementation_status.md).
