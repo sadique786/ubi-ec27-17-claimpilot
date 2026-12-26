@@ -4,7 +4,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 **Default deny:** every route except `/health` and `/api/v1/auth/token` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
 
-## Implemented (M1.4, M3.1 to M3.3)
+## Implemented (M1.4, M3.1 to M3.4)
 
 | Method and path | Auth | Purpose |
 |---|---|---|
@@ -16,6 +16,10 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | GET `/api/v1/claims/{claim_id}` | any role | One claim with policy, vehicle, assessment and workflow |
 | GET `/api/v1/claims/{claim_id}/audit` | any role | The claim's history, newest first, paginated |
 | GET `/api/v1/policies/{policy_no}` | any role | A policy and its vehicle |
+| GET `/api/v1/metrics/queues` | any role | Chart data of the last published pipeline run |
+| GET `/api/v1/metrics/workload` | any role | Claims per queue and status, counted now |
+| GET `/api/v1/data-quality/latest` | any role | The quality checks of the last finished run |
+| GET `/api/v1/pipeline/runs` | team leader | Run history, newest first, paginated |
 
 ### GET /api/v1/claims
 
@@ -96,6 +100,20 @@ All other fields must be sent, and an unknown field is refused. The server sets 
 
 A loss outside the policy period is accepted and scored, because it can really happen. The claim, its rule results, its queue row and its first audit row are saved together or not at all ([ADR-010](../adr/ADR-010-online-fnol.md), amendment 1).
 
+### Dashboard
+
+Two endpoints count claims, and they answer different questions:
+
+| Endpoint | Source | Changes when |
+|---|---|---|
+| `/metrics/queues` | `queue_metrics`, written by the pipeline | A pipeline run is published |
+| `/metrics/workload` | Live count over the queue | A claim is captured or its status or disposition changes |
+
+- **`/metrics/queues`:** `run_id`, `as_of` (end of that run), `total_claims`, and three lists. `by_route` and `by_loss_type` have `claim_count`, `avg_estimate` and `indicator_rate` (share of claims with a fraud indicator, 0 to 1). `by_month` has `claim_count` per month of report and route. The stored averages are rounded per day, so an average can differ from an exact one by up to 0.01. Before the first run, `run_id` is null and the lists are empty.
+- **`/metrics/workload`:** `as_of`, `total_claims`, and `items` with `queue`, `status`, `claim_count`. `queue` means the same as the filter of `GET /claims`.
+- **`/data-quality/latest`:** `run` (`run_id`, `status`, `started_at`, `ended_at`) and `checks` (`check_name`, `layer`, `severity`, `passed`, `checked_count`, `failed_count`, and the first 20 failing records in `sample_ids`). A failed run is shown too, because hiding it would hide the reason it failed. It has no checks if it failed before they ran.
+- **`/pipeline/runs`:** `{items, total, page, size}`; each run also has its parameters, row counts per layer and file checksums. A handler gets 403.
+
 ## Tokens
 
 JWT HS256 signed with `JWT_SECRET` (≥ 32 characters; the backend refuses to start otherwise). Claims: `sub` (user id), `role`, `iat`, `exp` (30 minutes). Only HS256 is accepted, so unsigned (`alg: none`) tokens fail. A token stops working as soon as its user is deactivated, because the user is re-read on every request.
@@ -111,7 +129,7 @@ Every error, including 404, 405, 422 and 500, has the same shape and an `X-Reque
 | Status | code |
 |---|---|
 | 401 | UNAUTHENTICATED (missing, invalid, expired token; failed login, the same message for unknown user and wrong password) |
-| 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; first used on `/pipeline/runs` in M3.4) |
+| 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; first used on `/pipeline/runs`) |
 | 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED |
 | 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), or a unique or foreign key rule in the database refused the write |
 | 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed. Also used, without details, when the database refuses a value |
