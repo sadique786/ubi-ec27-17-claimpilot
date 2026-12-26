@@ -77,8 +77,8 @@ M3 exit criteria: 401/403 matrix, default-deny test, OpenAPI snapshot, backend c
 
 | # | Module | Status | Evidence |
 |---|---|---|---|
-| M3.1 | Foundations: commit before the response, JSON logs with one line per request, database errors mapped to 409/422/503, `require_role`, error schemas in Swagger | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 382/382 passed (253 unit and acceptance + 129 database and API), ruff clean, 3/3 import contracts kept, backend coverage 94%. The commit test was shown to fail with FastAPI's default dependency scope. One test starts the real uvicorn server and checks that every output line is JSON. **Not run here:** the Docker smoke test (runs in CI) |
-| M3.2 | Reading: queue filters, claim detail, audit history, policy | Planned | |
+| M3.1 | Foundations: commit before the response, JSON logs with one line per request, database errors mapped to 409/422/503, `require_role`, error schemas in Swagger | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 382/382 passed (253 unit and acceptance + 129 database and API), ruff clean, 3/3 import contracts kept, backend coverage 94%. The commit test was shown to fail with FastAPI's default dependency scope. One test starts the real uvicorn server and checks that every output line is JSON. Merged in PR #22 |
+| M3.2 | Reading: queue filters, search and sorting, claim detail, audit history, policy | Tested (local) | 2026-12-25, Claude's workspace, PostgreSQL 16 + pgvector: 411/411 passed (253 unit and acceptance + 158 database and API), ruff clean, 3/3 import contracts kept, backend coverage 95%; frontend 22/22 tests, lint and typecheck clean. Queue on 10,000 claims through the test client, 12 combinations of filter, search and sort, 20 requests each: medians 15 to 36 ms, slowest single request 131 ms. **Not run here:** the Docker smoke test (runs in CI) |
 | M3.3 | New claim: migration 0003, FNOL service and endpoint | Planned | |
 | M3.4 | Dashboard data: metrics, quality checks, run history | Planned | |
 | M3.5 | Evidence: role matrix, OpenAPI snapshot, queue timing on 10,000 claims, documents | Planned | |
