@@ -34,6 +34,8 @@ One PostgreSQL 16 database, one schema (public) with 14 tables, and three login 
 | dq_results | id, run_id, check_name, layer, severity, passed, checked_count, failed_count, sample_ids JSONB | PK id; FK run_id; UNIQUE (run_id, check_name); CHECK severity IN ('WARN','BLOCK') | (run_id, check_name) |
 | chunks | id, doc_id, doc_title, section, clause_id, chunk_no, cover_types TEXT[], content, content_sha256, embedding vector(768) | PK id; UNIQUE (doc_id, clause_id, chunk_no) | HNSW (embedding vector_cosine_ops); doc_id |
 
+**Sequence `online_claim_number`** (migration 0003) gives the number in the ID of an online claim, `CLM-API-000001` onwards. claimpilot_app has USAGE, so it can take the next number but not reset it; claimpilot_pipeline has no right to it.
+
 ## Entity relationships
 
 policies 1–N vehicles · policies 1–N claims · claims 1–1 triage_scores · claims 1–1 claims_triage_view · claims 1–N agent_runs · agent_runs 1–N agent_steps · agent_runs 1–1 recommendations · claims N–1 recommendations (decided_recommendation_id: the one that set the disposition) · users 1–N recommendations (decided_by) · users 1–N audit_log · pipeline_runs 1–N dq_results. The runbook ER diagram is generated from the migrated schema so it always matches the code.

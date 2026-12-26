@@ -64,6 +64,18 @@ total="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?size=10
     | json_field total)"
 [[ "$total" == "10000" ]] || fail "expected 10000 claims in the queue, got $total"
 
+step "Capture a claim and find it in the queue"
+claim="$(curl -fsS -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+    -d '{"policy_no": "POL-000007", "loss_date": "2026-11-20", "loss_type": "vandalism",
+         "circumstance": "none_reported", "description": "Smoke test claim",
+         "estimated_amount": "250.00", "injuries": false, "third_party": false,
+         "confirm_duplicate": true}' \
+    "$APP/api/v1/claims/fnol" | json_field claim_id)" || fail "the claim was not accepted"
+[[ "$claim" == CLM-API-* ]] || fail "expected a CLM-API claim ID, got '$claim'"
+found="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?q=$claim" \
+    | json_field total)"
+[[ "$found" == "1" ]] || fail "expected $claim once in the queue, got $found"
+
 step "Wrong password gives the generic 401"
 code="$(curl -s -o /dev/null -w '%{http_code}' --data-urlencode username=handler1 \
     --data-urlencode password=wrong-password-123 "$APP/api/v1/auth/token")"

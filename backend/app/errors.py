@@ -57,6 +57,16 @@ class ErrorResponse(BaseModel):
     error: ErrorBody
 
 
+class RequestProblem(Exception):
+    """A request that is refused with details about the fields involved."""
+
+    def __init__(self, status: int, message: str, details: list[ErrorDetail]) -> None:
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.details = details
+
+
 def error_responses(*statuses: int) -> dict[int | str, dict]:
     """The `responses=` value that shows our error schema in Swagger (AC-10)."""
     return {
@@ -88,6 +98,11 @@ def error_response(
 async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     message = exc.detail if isinstance(exc.detail, str) else "Request failed"
     return error_response(request, exc.status_code, message, headers=exc.headers)
+
+
+async def _request_problem(request: Request, exc: RequestProblem) -> JSONResponse:
+    details = [detail.model_dump() for detail in exc.details]
+    return error_response(request, exc.status, exc.message, details)
 
 
 async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -204,6 +219,7 @@ def install(app: FastAPI) -> None:
         return response
 
     app.add_exception_handler(StarletteHTTPException, _http_error)
+    app.add_exception_handler(RequestProblem, _request_problem)
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(sa_exc.DBAPIError, _database_error)
     app.add_exception_handler(sa_exc.TimeoutError, _pool_timeout)

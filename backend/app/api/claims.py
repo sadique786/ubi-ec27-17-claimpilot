@@ -1,14 +1,27 @@
-"""The claims queue, one claim in detail, and a claim's history."""
+"""The claims queue, one claim in detail, its history, and capturing a new claim."""
 
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StringConstraints,
+)
 
-from backend.app.api.deps import SessionDep, get_current_user
-from backend.app.api.policies import CoverType, PolicyOut, RecordId, VehicleOut
+from backend.app.api.deps import CurrentUser, SessionDep, get_current_user
+from backend.app.api.policies import (
+    RECORD_ID_PATTERN,
+    CoverType,
+    PolicyOut,
+    RecordId,
+    VehicleOut,
+)
 from backend.app.db.queries.claims import (
     ClaimFilters,
     claim_exists,
@@ -17,9 +30,12 @@ from backend.app.db.queries.claims import (
     list_claims,
 )
 from backend.app.db.queries.policies import get_policy
-from backend.app.errors import error_responses
+from backend.app.errors import error_responses, request_id_of
+from backend.app.services.fnol import create_claim
+from pipelines.quality import ESTIMATE_CAP
 
 MAX_PAGE = 100_000  # far beyond the data; larger values would overflow the SQL OFFSET
+NO_NULL_CHARACTER = r"^[^\x00]*$"  # PostgreSQL cannot store one in text
 
 router = APIRouter(
     prefix="/claims",
@@ -31,6 +47,15 @@ router = APIRouter(
 ClaimStatus = Literal["NEW", "UNDER_TRIAGE", "AWAITING_APPROVAL", "DISPOSITIONED", "INFO_REQUESTED"]
 LossType = Literal[
     "collision", "theft", "fire", "windscreen", "vandalism", "flood", "third_party_injury"
+]
+Circumstance = Literal[
+    "none_reported",
+    "unlicensed_driver",
+    "alcohol_or_drugs",
+    "hire_or_reward",
+    "racing",
+    "wear_or_breakdown",
+    "keys_left_in_vehicle",
 ]
 Route = Literal["FAST_TRACK", "STANDARD", "COMPLEX"]
 Disposition = Literal["FAST_TRACK", "STANDARD", "COMPLEX", "SIU_REFERRAL"]
@@ -74,13 +99,51 @@ class ClaimFacts(FromRow):
     loss_date: date
     reported_at: datetime
     loss_type: LossType
-    circumstance: str
+    circumstance: Circumstance
     description: str
     estimated_amount: Decimal
     injuries: bool
     third_party: bool
     police_report_no: str | None
     source: Literal["batch", "api"]
+
+
+def _iso_date_only(value: object) -> object:
+    """Pydantic also reads numbers and date-times as dates; the contract is YYYY-MM-DD."""
+    if not isinstance(value, str) or len(value) != 10:
+        raise ValueError("must be a date in the form YYYY-MM-DD")
+    return value
+
+
+class NewClaim(BaseModel):
+    """What a handler knows. The server sets the claim ID, report time, status and source."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    policy_no: Annotated[str, StringConstraints(strip_whitespace=True, pattern=RECORD_ID_PATTERN)]
+    loss_date: Annotated[date, BeforeValidator(_iso_date_only)]
+    loss_type: LossType
+    circumstance: Circumstance
+    description: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=2000, pattern=NO_NULL_CHARACTER
+        ),
+    ]
+    estimated_amount: Annotated[Decimal, Field(gt=0, le=ESTIMATE_CAP, decimal_places=2)]
+    injuries: StrictBool
+    third_party: StrictBool
+    police_report_no: (
+        Annotated[
+            str,
+            StringConstraints(strip_whitespace=True, max_length=50, pattern=NO_NULL_CHARACTER),
+        ]
+        | None
+    ) = None
+    confirm_duplicate: Annotated[
+        StrictBool,
+        Field(description="Save the claim although the same incident was already reported"),
+    ] = False
 
 
 class IndicatorOut(BaseModel):
@@ -158,7 +221,7 @@ def get_claims(
         str | None,
         Query(
             max_length=50,
-            pattern=r"^[^\x00]*$",
+            pattern=NO_NULL_CHARACTER,
             description="Part of a claim ID, policy number or registration",
         ),
     ] = None,
@@ -181,6 +244,41 @@ def get_claims(
         page=page,
         size=size,
     )
+
+
+async def submitted_json(request: Request) -> dict[str, Any]:
+    """The body as received, before NewClaim trims or converts anything."""
+    try:
+        return await request.json()
+    except ValueError:  # not JSON: validation of NewClaim answers with a 422
+        return {}
+
+
+@router.post(
+    "/fnol", status_code=201, response_model=ClaimDetail, responses=error_responses(409, 422)
+)
+def capture_claim(
+    session: SessionDep,
+    user: CurrentUser,
+    request: Request,
+    response: Response,
+    new_claim: NewClaim,
+    submitted: Annotated[dict[str, Any], Depends(submitted_json)],
+) -> ClaimDetail:
+    """Capture one claim (first notification of loss) and score it at once.
+
+    409 if the policy already has a claim with the same loss date and loss type; the
+    error details name it. Send `confirm_duplicate: true` to save the claim anyway.
+    """
+    claim_id = create_claim(
+        session,
+        **new_claim.model_dump(),
+        submitted=submitted,
+        user_id=user.id,
+        request_id=request_id_of(request),
+    )
+    response.headers["Location"] = f"{request.url.path.removesuffix('/fnol')}/{claim_id}"
+    return read_claim(session, claim_id)
 
 
 @router.get("/{claim_id}", response_model=ClaimDetail, responses=error_responses(404, 422))

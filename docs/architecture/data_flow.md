@@ -9,7 +9,7 @@ Six flows move data through ClaimPilot. Batch data and single online claims shar
 
 | Data | Source of truth | Only writer | Readers | Notes |
 |---|---|---|---|---|
-| Bronze (data/bronze/) | Raw synthetic policies CSV, FNOL JSON, API-captured FNOL JSON | Pipeline (batch). The online capture is not built yet: process_fnol writes no files (ADR-010), so M3 decides where it goes | Silver step | Never modified after write; one folder per run_date plus manifest |
+| Bronze (data/bronze/) | Raw synthetic policies CSV, FNOL JSON. The JSON of an online claim is in audit_log instead (ADR-010, amendment 1) | Pipeline (batch) | Silver step | Never modified after write; one folder per run_date plus manifest |
 | Silver (data/silver/) | Validated, typed, deduplicated, joined records | Pipeline | Gold step | Rebuilt per run; Parquet; checksummed in pipeline_runs |
 | claims_triage_view (Gold, PostgreSQL only) | Gold read model: claim + policy context, coverage pre-check, preliminary route, indicators | Gold publish (batch or process_fnol) | GET /claims | Holds **no** workflow status |
 | queue_metrics (Gold, PostgreSQL only) | Batch analytics per preliminary route, loss type and day, with as_of run | Gold publish | Dashboard charts | Labelled "as of run X" |
@@ -18,7 +18,7 @@ Six flows move data through ClaimPilot. Batch data and single online claims shar
 | triage_scores | Deterministic preliminary route, score, indicators, coverage pre-check, rules_version | process functions (batch or online) | Queue, agent tool | Recomputed identically on re-run |
 | claims, workflow columns | Live status and approved disposition | Backend services only (RecommendationService for disposition) | Queue, detail | Pipeline role has INSERT only on the intake columns and no UPDATE on claims |
 | recommendations | AI proposal + human decision | RecommendationService only | Approval screen | Agent reaches it only via create_pending() |
-| audit_log | Who did what, when | Backend services, in the same transaction as the change | Detail, audit checks | Insert-only (trigger) |
+| audit_log | Who did what, when; for an online claim also the JSON as received | Backend services, in the same transaction as the change | Detail, audit checks | Insert-only (trigger) |
 | agent_runs, agent_steps | Agent execution trace | Backend, from the LangGraph event stream | Trace panel | Append-only during a run |
 | chunks | Corpus chunks, metadata, embeddings | Corpus ingestion | retrieve function (/chat and search_wording) | Keyed by (doc_id, clause_id, chunk_no) |
 | pipeline_runs, dq_results | Lineage and DQ results | Pipeline | DQ panel, run history | One row per run and per check |
@@ -33,7 +33,7 @@ GET /claims runs one SQL query: claims_triage_view JOIN claims on claim_id. Anal
 1. **Determinism.** The generator uses one seeded random generator; outputs are written with sorted rows and fixed column order, and each file's SHA-256 is stored in the run manifest. AC-06 compares manifests of two runs.
 1. **Idempotency.** Re-running with the same parameters overwrites the same Bronze and Silver partition and upserts by natural key in PostgreSQL; claims are inserted only if absent (ON CONFLICT DO NOTHING) with the workflow columns at their defaults, and the pipeline role has no right to update them.
 1. **Transactional publish.** Bronze and Silver files are written and checksummed first. One PostgreSQL transaction then stores the reference data and new claims, computes the Gold rows for every stored claim, checks that each claim has one route, and sets the pipeline_runs status to PUBLISHED. If that transaction fails, PostgreSQL is unchanged and the run is marked FAILED; its files stay under its run_id but are never read as current. The transaction covers PostgreSQL only; no atomicity across files and PostgreSQL is claimed.
-1. **Online claims.** process_fnol runs the same Silver and Gold functions for one claim inside the API transaction. The next batch recomputes that claim to an identical Gold row, which the test for ER-A checks.
+1. **Online claims.** process_fnol runs the same Silver and Gold functions for one claim inside the API transaction. That transaction saves four rows or none: claims, triage_scores, claims_triage_view and audit_log. The next batch recomputes that claim to an identical Gold row, which the test for ER-A checks.
 ## DQ checks (rubric needs 5 or more)
 
 | # | Check | Layer | Source |
