@@ -19,7 +19,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import ollama_client
+from ai import ollama
+
 from .b1_cases import CASES, TOOLS, run_tool
 from .memory import PeakSampler, ollama_rss_mb
 from .scoring import final_answer_problem, tool_call_problem
@@ -55,8 +56,8 @@ def run_case(base_url: str, model: str, options: dict, case: dict) -> dict[str, 
             outcome = "TIMEOUT"
             break
         try:
-            reply = ollama_client.chat(base_url, model, messages, TOOLS, options, remaining)
-        except ollama_client.OllamaError as exc:
+            reply = ollama.chat(base_url, model, messages, options, remaining, tools=TOOLS)
+        except ollama.OllamaError as exc:
             outcome = "TIMEOUT" if "timed out" in str(exc) else "ERROR"
             final["problem"] = str(exc)
             break
@@ -152,7 +153,7 @@ def wait_until_unloaded(base_url: str, timeout: float = UNLOAD_TIMEOUT_S) -> Non
     `ollama stop` can return while a large model is still leaving memory.
     """
     deadline = time.monotonic() + timeout
-    while loaded := [m.get("name") for m in ollama_client.loaded_models(base_url)]:
+    while loaded := [m.get("name") for m in ollama.loaded_models(base_url)]:
         if time.monotonic() >= deadline:
             raise SystemExit(f"still loaded after {timeout:.0f} s: {loaded}; run `ollama stop`")
         time.sleep(0.5)
@@ -182,16 +183,16 @@ def main(argv: list[str] | None = None) -> None:
                 f"{result['seconds']}s"
             )
             cases.append(result)
-        loaded = ollama_client.loaded_models(args.ollama_url)
+        loaded = ollama.loaded_models(args.ollama_url)
 
     report = {
         "benchmark": "B1",
         "model": args.model,
-        "model_digest": ollama_client.model_digest(args.ollama_url, args.model),
-        "model_details": ollama_client.show(args.ollama_url, args.model),
+        "model_digest": ollama.model_digest(args.ollama_url, args.model),
+        "model_details": ollama.show(args.ollama_url, args.model),
         "machine": args.machine,
         "platform": platform.platform(),
-        "ollama_version": ollama_client.version(args.ollama_url),
+        "ollama_version": ollama.version(args.ollama_url),
         "options": options,
         "note": args.note,
         "started_at": started_at,

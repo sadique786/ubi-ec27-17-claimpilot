@@ -11,7 +11,7 @@ docker compose -f infra/compose.yaml up --build
 
 Open http://localhost:8080 and sign in as `handler1` or `teamlead1`; their passwords are the `SEED_*_PASSWORD` values in `.env.migrate`. API docs: http://localhost:8000/docs.
 
-Ollama is needed for document search only. It runs natively on the host ([Ollama setup](ollama_setup_macos.md)) and the containers reach it at `host.docker.internal:11434`. Start it before `up`, with the embedding model pulled: `ollama pull nomic-embed-text`. If you forget, everything else still works; see `corpus` below.
+Ollama is needed for document search only. It runs natively on the host ([Ollama setup](ollama_setup_macos.md)) and the containers reach it at `host.docker.internal:11434`. Start it before `up`, with both models pulled ([step 3](ollama_setup_macos.md#3-pull-the-models)). If you forget, everything else still works; see `corpus` below.
 
 ## What starts, in order
 
@@ -28,7 +28,7 @@ Ollama is needed for document search only. It runs natively on the host ([Ollama
 
 ## Smoke test
 
-`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, accepts a failed corpus job only if its log names Ollama as the reason (CI has no Ollama), then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, accepts a failed corpus job only if its log names Ollama as the reason (CI has no Ollama), then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, the generic 401 for a wrong password, a question about the documents (an answer, or 503 without Ollama), an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
 
 ## Queue timing (AC-05)
 
@@ -42,6 +42,21 @@ docker compose -f infra/compose.yaml logs --no-log-prefix backend \
 ```
 
 `send` only reads claims. `report` prints a Markdown table made from the backend's own log, and refuses if a request is missing or failed. Results are in [docs/evidence/ac05/](../evidence/ac05/README.md).
+
+## Ask a question without the screen
+
+The chat screen comes in M5.4. Until then, with the stack and Ollama running:
+
+```bash
+PASSWORD="$(grep '^SEED_HANDLER_PASSWORD=' .env.migrate | cut -d= -f2-)"
+TOKEN="$(curl -s --data-urlencode username=handler1 --data-urlencode "password=$PASSWORD" \
+    http://localhost:8080/api/v1/auth/token | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')"
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    -d '{"question": "What excess applies to young drivers?"}' \
+    http://localhost:8080/api/v1/chat | python3 -m json.tool
+```
+
+The first answer takes longer, because Ollama loads the chat model. **Do this only after your 20 final questions are committed.**
 
 ## Everyday commands
 
@@ -74,6 +89,7 @@ docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01
 | migrate fails with `password authentication failed` | The env files were regenerated but the old `pgdata` volume kept the old passwords: `down -v` and start again |
 | corpus exits 1 with `no answer from Ollama` | Ollama is not running: open it, then `docker compose -f infra/compose.yaml run --rm --no-deps corpus` |
 | corpus exits 1 with `Ollama answered 404` | The embedding model is missing: `ollama pull nomic-embed-text`, then run corpus again |
+| A question gets 503 | The message says why. "The clauses have not been loaded": run the corpus job again. "The language model does not answer": open Ollama and pull `qwen3:4b-instruct-2507-q4_K_M` |
 | backend exits with `UnsafeDatabaseRole` | `.env` points at the owner or a superuser; it must use `claimpilot_app` |
 | The queue shows more than 10,000 claims, or the pipeline log reports `claims_changed_and_ignored` | The volume still holds the older sample claims. The pipeline never changes stored claims, so start clean once: `down -v`, then `up --build` |
 | Port 8000 or 8080 already in use | Stop the other program, or change the left-hand port in `infra/compose.yaml` |

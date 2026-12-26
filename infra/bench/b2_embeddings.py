@@ -20,7 +20,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ai.benchmarks import ollama_client
+from ai import ollama
 from ai.eval.questions import problems, read_questions
 from pipelines.corpus import DOCUMENTS, read_corpus
 from pipelines.embedding import EmbeddingError, embed_clauses, embed_question
@@ -80,11 +80,11 @@ def run(base_url: str, model: str, machine: str) -> dict:
         )
     return {
         "model": model,
-        "model_digest": ollama_client.model_digest(base_url, model),
+        "model_digest": ollama.model_digest(base_url, model),
         "dimensions": len(clause_vectors[0]),
         "machine": machine,
         "platform": platform.platform(),
-        "ollama_version": ollama_client.version(base_url),
+        "ollama_version": ollama.version(base_url),
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "inputs": _inputs(),
         "clauses": len(clauses),
@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     try:
         result = run(args.ollama_url, args.model, args.machine)
-    except (EmbeddingError, ollama_client.OllamaError) as error:
+    except (EmbeddingError, ollama.OllamaError) as error:
         raise SystemExit(f"B2 stopped: {error}") from None
     args.out.mkdir(parents=True, exist_ok=True)
     target = args.out / f"b2_{args.model}.json"

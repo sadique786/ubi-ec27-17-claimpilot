@@ -11,7 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from ai.benchmarks import b1, b1_report, memory, ollama_client
+from ai import ollama
+from ai.benchmarks import b1, b1_report, memory
 from ai.benchmarks.b1_cases import CASES
 
 TIMINGS = {
@@ -160,8 +161,8 @@ def test_reply_cut_off_at_the_token_cap_is_not_called_an_answer(fake_ollama) -> 
 
 
 def test_model_digest_is_none_when_the_model_is_not_listed(fake_ollama) -> None:
-    assert ollama_client.model_digest(fake_ollama["url"], "fake:1b") == "ab12"
-    assert ollama_client.model_digest(fake_ollama["url"], "other:1b") is None
+    assert ollama.model_digest(fake_ollama["url"], "fake:1b") == "ab12"
+    assert ollama.model_digest(fake_ollama["url"], "other:1b") is None
 
 
 def test_unreachable_server_is_an_error_not_a_crash() -> None:
@@ -177,7 +178,7 @@ def test_unreachable_server_is_an_error_not_a_crash() -> None:
 
 def test_run_waits_for_the_previous_model_to_unload(fake_ollama, monkeypatch) -> None:
     answers = [[{"name": "old:4b"}], [{"name": "old:4b"}], []]
-    monkeypatch.setattr(b1.ollama_client, "loaded_models", lambda url: answers.pop(0))
+    monkeypatch.setattr(b1.ollama, "loaded_models", lambda url: answers.pop(0))
     monkeypatch.setattr(b1.time, "sleep", lambda seconds: None)
     b1.wait_until_unloaded(fake_ollama["url"])
     assert answers == []

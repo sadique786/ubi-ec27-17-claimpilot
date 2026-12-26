@@ -6,6 +6,8 @@ use it. Requests are valid, so a role that is let in gets a 2xx and nothing else
 
 import pytest
 
+from ai.rag.answer import NOT_FOUND, Answer
+from backend.app.api import chat
 from tests.api.conftest import PASSWORDS, login
 from tests.api.test_new_claim import VALID, remove_online_claims  # noqa: F401 - autouse fixture
 
@@ -28,6 +30,7 @@ ACCESS = {  # no login, handler, team leader
     ("GET", "/api/v1/metrics/workload"): BOTH_ROLES,
     ("GET", "/api/v1/data-quality/latest"): BOTH_ROLES,
     ("GET", "/api/v1/pipeline/runs"): TEAM_LEADER,
+    ("POST", "/api/v1/chat"): BOTH_ROLES,
 }
 CALLERS = (None, "handler1", "teamlead1")
 BODIES = {
@@ -35,7 +38,14 @@ BODIES = {
         "data": {"username": "handler1", "password": PASSWORDS["handler1"]},
     },
     "/api/v1/claims/fnol": {"json": {**VALID, "confirm_duplicate": True}},
+    "/api/v1/chat": {"json": {"question": "Is theft covered?"}},
 }
+
+
+@pytest.fixture(autouse=True)
+def no_model(monkeypatch) -> None:
+    """Who may ask is tested here; the answers are tested in test_chat.py."""
+    monkeypatch.setattr(chat, "ask", lambda *_: Answer("NOT_ANSWERED", NOT_FOUND, (), ()))
 
 
 def test_the_matrix_names_every_endpoint(app) -> None:

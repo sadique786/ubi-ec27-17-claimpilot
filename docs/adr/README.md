@@ -17,5 +17,5 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | [ADR-009](ADR-009-database-roles.md) | Three DB roles in one schema; column-level grants; isolated credentials | Accepted | M1.2 |
 | [ADR-010](ADR-010-online-fnol.md) | Online FNOL calls pipelines.process_fnol in-process | Accepted | M2.5 |
 | [ADR-011](ADR-011-no-protected-attributes.md) | No protected attributes in scoring | Accepted | M2.4 |
-| ADR-012 | RAG grounding: clause chunks, similarity gate, citation verification | Proposed | M5 |
+| [ADR-012](ADR-012-rag-grounding.md) | RAG grounding: clause chunks, a low similarity limit, citation and number checks after the model | Accepted | M5.3 |
 | ADR-013 | Three separate evaluations: rules, RAG, agent | Proposed | M5 |

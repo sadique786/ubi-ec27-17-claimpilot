@@ -1054,6 +1054,82 @@
           }
         }
       }
+    },
+    "/api/v1/chat": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Answer A Question",
+        "operationId": "answer_a_question_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1316,6 +1392,125 @@
           "password"
         ],
         "title": "Body_login_api_v1_auth_token_post"
+      },
+      "ChatAnswer": {
+        "properties": {
+          "answerable": {
+            "type": "boolean",
+            "title": "Answerable"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "searched": {
+            "items": {
+              "$ref": "#/components/schemas/SearchedClause"
+            },
+            "type": "array",
+            "title": "Searched"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answerable",
+          "answer",
+          "citations",
+          "searched"
+        ],
+        "title": "ChatAnswer"
+      },
+      "ChatQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Question"
+          },
+          "cover_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "TPO",
+                  "TPFT",
+                  "COMP"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Type",
+            "description": "Search only clauses that apply to this cover type"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "motor_policy_wording",
+                  "claims_handling_manual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document",
+            "description": "Search only this document"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "ChatQuestion",
+        "description": "Every question stands alone: earlier questions are not remembered."
+      },
+      "Citation": {
+        "properties": {
+          "document": {
+            "type": "string",
+            "title": "Document"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "clause_id": {
+            "type": "string",
+            "title": "Clause Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document",
+          "section",
+          "clause_id",
+          "title",
+          "text"
+        ],
+        "title": "Citation",
+        "description": "One clause the answer rests on. All of it comes from the database, not the model."
       },
       "ClaimDetail": {
         "properties": {
@@ -2362,6 +2557,24 @@
           "ended_at"
         ],
         "title": "RunSummary"
+      },
+      "SearchedClause": {
+        "properties": {
+          "clause_id": {
+            "type": "string",
+            "title": "Clause Id"
+          },
+          "similarity": {
+            "type": "number",
+            "title": "Similarity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clause_id",
+          "similarity"
+        ],
+        "title": "SearchedClause"
       },
       "Token": {
         "properties": {

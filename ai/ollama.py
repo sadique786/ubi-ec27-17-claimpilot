@@ -1,7 +1,6 @@
 """Minimal Ollama HTTP client (standard library only)."""
 
 import json
-import urllib.error
 import urllib.request
 from typing import Any
 
@@ -21,7 +20,7 @@ def _request(base_url: str, path: str, body: dict | None, timeout: float) -> dic
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
             return json.loads(response.read())
-    except (urllib.error.URLError, TimeoutError) as exc:
+    except (OSError, ValueError) as exc:  # not reachable, timed out, HTTP error, or not JSON
         raise OllamaError(f"{path}: {exc}") from exc
 
 
@@ -29,18 +28,24 @@ def chat(
     base_url: str,
     model: str,
     messages: list[dict],
-    tools: list[dict],
     options: dict,
     timeout: float,
+    *,
+    tools: list[dict] | None = None,
+    reply_format: dict | None = None,
 ) -> dict[str, Any]:
-    """One non-streaming /api/chat call. The reply carries Ollama's own timings (ns)."""
+    """One non-streaming /api/chat call. The reply carries Ollama's own timings (ns).
+
+    `reply_format` is a JSON schema that the reply must follow.
+    """
     body = {
         "model": model,
         "messages": messages,
-        "tools": tools,
         "stream": False,
         "think": False,  # thinking off (ADR-005 runtime settings)
         "options": options,
+        **({"tools": tools} if tools is not None else {}),
+        **({"format": reply_format} if reply_format is not None else {}),
     }
     return _request(base_url, "/api/chat", body, timeout)
 
