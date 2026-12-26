@@ -1,0 +1,65 @@
+"""AC-11: what every endpoint answers without a login, to a handler and to a team leader.
+
+The table must name every endpoint, so a new one cannot be added without deciding who may
+use it. Requests are valid, so a role that is let in gets a 2xx and nothing else.
+"""
+
+import pytest
+
+from tests.api.conftest import PASSWORDS, login
+from tests.api.test_new_claim import VALID, remove_online_claims  # noqa: F401 - autouse fixture
+
+pytestmark = pytest.mark.db
+
+PUBLIC = (200, 200, 200)
+BOTH_ROLES = (401, 200, 200)
+TEAM_LEADER = (401, 403, 200)
+
+ACCESS = {  # no login, handler, team leader
+    ("GET", "/health"): PUBLIC,
+    ("POST", "/api/v1/auth/token"): PUBLIC,
+    ("GET", "/api/v1/auth/me"): BOTH_ROLES,
+    ("GET", "/api/v1/claims"): BOTH_ROLES,
+    ("POST", "/api/v1/claims/fnol"): (401, 201, 201),
+    ("GET", "/api/v1/claims/{claim_id}"): BOTH_ROLES,
+    ("GET", "/api/v1/claims/{claim_id}/audit"): BOTH_ROLES,
+    ("GET", "/api/v1/policies/{policy_no}"): BOTH_ROLES,
+    ("GET", "/api/v1/metrics/queues"): BOTH_ROLES,
+    ("GET", "/api/v1/metrics/workload"): BOTH_ROLES,
+    ("GET", "/api/v1/data-quality/latest"): BOTH_ROLES,
+    ("GET", "/api/v1/pipeline/runs"): TEAM_LEADER,
+}
+CALLERS = (None, "handler1", "teamlead1")
+BODIES = {
+    "/api/v1/auth/token": {
+        "data": {"username": "handler1", "password": PASSWORDS["handler1"]},
+    },
+    "/api/v1/claims/fnol": {"json": {**VALID, "confirm_duplicate": True}},
+}
+
+
+def test_the_matrix_names_every_endpoint(app) -> None:
+    listed = {
+        (method.upper(), path)
+        for path, methods in app.openapi()["paths"].items()
+        for method in methods
+    }
+    assert set(ACCESS) == listed
+
+
+@pytest.mark.parametrize("caller", range(len(CALLERS)), ids=["no login", "handler", "team leader"])
+def test_every_endpoint_for_one_caller(client, caller) -> None:
+    username = CALLERS[caller]
+    headers = {}
+    if username:
+        headers["Authorization"] = f"Bearer {login(client, username).json()['access_token']}"
+    answers = {
+        (method, path): client.request(
+            method,
+            path.format(claim_id="CLM-S-0001", policy_no="POL-S-0001"),
+            headers=headers,
+            **BODIES.get(path, {}),
+        ).status_code
+        for method, path in ACCESS
+    }
+    assert answers == {endpoint: expected[caller] for endpoint, expected in ACCESS.items()}
