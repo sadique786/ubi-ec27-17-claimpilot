@@ -3,8 +3,10 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
 import { ClaimDetailPage } from "./pages/ClaimDetailPage";
 import { ClaimsQueuePage } from "./pages/ClaimsQueuePage";
+import { DataQualityPage } from "./pages/DataQualityPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NewClaimPage } from "./pages/NewClaimPage";
+import { OverviewPage } from "./pages/OverviewPage";
 
 export function App() {
   return (
@@ -21,6 +23,8 @@ export function App() {
         <Route path="/claims" element={<ClaimsQueuePage />} />
         <Route path="/claims/new" element={<NewClaimPage />} />
         <Route path="/claims/:claimId" element={<ClaimDetailPage />} />
+        <Route path="/overview" element={<OverviewPage />} />
+        <Route path="/data-quality" element={<DataQualityPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/claims" replace />} />
     </Routes>

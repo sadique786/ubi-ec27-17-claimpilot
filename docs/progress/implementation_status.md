@@ -12,7 +12,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M1 Foundation + thin slice | 6 to 25 Dec (planned 6 to 9 Dec) | Verified: exit criteria met, see the M1 review below |
 | M2 Wording, rules, pipeline | 25 to 26 Dec (planned 10 to 13 Dec) | Verified: exit criteria met, see the M2 review below |
 | M3 Backend + database | 25 to 26 Dec (planned 14 to 16 Dec) | Verified: exit criteria met, see the M3 review below |
-| M4 Frontend | from 26 Dec (planned 17 to 19 Dec) | In progress |
+| M4 Frontend | 26 Dec (planned 17 to 19 Dec) | Verified: exit criteria met, see the M4 review below |
 | M5 RAG + evaluation | 20 to 22 Dec | Planned |
 | M6 Agent + approval | 23 to 26 Dec | Planned |
 | M7 Acceptance evidence | 27 to 28 Dec | Planned |
@@ -108,8 +108,23 @@ M4 exit criteria: component tests, screenshots at 375 and 1280 px, queue timing 
 |---|---|---|---|
 | M4.1 | Queue: menu, live counts per queue, every filter of `GET /claims`, search, sorting, phone cards; `useApi`; contract test against `openapi.json` | Tested (local) | 2026-12-26, Claude's workspace: 49/49 Vitest tests, ESLint and `tsc` clean, production build OK. The late-answer test was shown to fail without its guard. Checked in Chromium against the real backend with 10,000 claims: no sideways page scroll at 375 or 1280 px, and 47 to 108 ms from changing a filter to seeing the rows (10 changes, development server, no Docker). All four CI jobs passed on PR #28, including the Docker smoke test. Merged in PR #28 |
 | M4.2 | Claim detail: reported facts, policy context, rule results, workflow, history; links from the queue and back | Tested (local) | 2026-12-26, Claude's workspace: 78/78 Vitest tests, ESLint and `tsc` clean, production build OK. Checked in Chromium against the real backend with 10,000 claims at 375 and 1280 px, without sideways page scroll: a covered theft with two indicators, a claim with an unknown policy, and a claim captured through the API with its history. All four CI jobs passed on PR #29. Merged in PR #29 |
-| M4.3 | New claim form: policy preview, problems shown per field, the question about a repeated incident, a safe second try after a network failure | Tested (local) | 2026-12-26, Claude's workspace: 93/93 Vitest tests, ESLint and `tsc` clean, production build OK. Checked in Chromium against the real backend at 375 and 1280 px, without sideways page scroll: an amount with a comma refused by the server and marked on the field, a claim saved and opened, the same incident reported again, the connection cut during the save, and the claim saved after the user confirmed it |
-| M4.4 | Overview, data quality, evidence | Planned | |
+| M4.3 | New claim form: policy preview, problems shown per field, the question about a repeated incident, a safe second try after a network failure | Tested (local) | 2026-12-26, Claude's workspace: 93/93 Vitest tests, ESLint and `tsc` clean, production build OK. Checked in Chromium against the real backend at 375 and 1280 px, without sideways page scroll: an amount with a comma refused by the server and marked on the field, a claim saved and opened, the same incident reported again, the connection cut during the save, and the claim saved after the user confirmed it. Merged in PR #30; all four CI jobs passed on `main` after the merge |
+| M4.4 | Overview (live work, three charts), data quality (seven checks, run history for team leaders), evidence | Tested (local) | 2026-12-26, Claude's workspace: 126/126 Vitest tests, ESLint and `tsc` clean, production build OK. Checked in Chromium against the real backend with 10,000 claims at 375 and 1280 px, without sideways page scroll. A pipeline run with a broken input file was shown as failed, with the earlier claims still on the other screens. A handler's browser sent no request for the run history |
+
+**M4 review, 26 December 2026.** All three exit criteria are met. The results come from Claude's workspace; the same tests run in CI on the pull request of M4.4.
+
+| Exit criterion | Evidence |
+|---|---|
+| Component tests | 126 Vitest tests: each screen with data, without data and after a failed request, every queue filter, the answers 409 and 422 on the form, and the menu. `contract.test.ts` compares the types with the committed [openapi.json](../api/openapi.json) |
+| Screenshots at 375 and 1280 px (NFR-4) | [docs/evidence/m4/](../evidence/m4/README.md), eight views at both widths |
+| Queue timing logged (AC-05) | [In the browser](../evidence/ac05/claude-workspace-browser.md): 89 ms at most until the rows are visible, limit 2,000 ms; [API](../evidence/ac05/claude-workspace.md): 127 ms at most |
+
+The seven choices of the approved design are all built.
+
+**Not part of M4:**
+- The wording chat comes in M5, the recommendation panel and the approval screen in M6. Until then every claim has the status New.
+- M4 has not been run on Sadique's Mac yet. The final AC-05 measurement there is in M7.
+- The browser checks are a manual step. CI runs the component tests and the Docker smoke test, but no real browser.
 
 ## Decisions made during M1 to M4
 

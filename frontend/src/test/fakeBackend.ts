@@ -9,7 +9,11 @@ import type {
   ErrorDetail,
   LossType,
   NewClaim,
+  PipelineRun,
   PolicyDetail,
+  QualityReport,
+  QueueMetrics,
+  Role,
   Workload,
 } from "../api/types";
 
@@ -57,6 +61,106 @@ export function sampleWorkload(): Workload {
       { queue: "SIU_REFERRAL", status: "DISPOSITIONED", claim_count: 1 },
     ],
   };
+}
+
+// March has no claims, and April has none for the standard and complex routes.
+export function sampleMetrics(): QueueMetrics {
+  return {
+    run_id: "11111111-1111-4111-8111-111111111111",
+    as_of: "2026-06-09T06:00:00Z",
+    total_claims: 1000,
+    by_route: [
+      {
+        preliminary_route: "COMPLEX",
+        claim_count: 200,
+        avg_estimate: "8364.20",
+        indicator_rate: "0.3104",
+      },
+      {
+        preliminary_route: "FAST_TRACK",
+        claim_count: 300,
+        avg_estimate: "1215.70",
+        indicator_rate: "0.0000",
+      },
+      {
+        preliminary_route: "STANDARD",
+        claim_count: 500,
+        avg_estimate: "3420.79",
+        indicator_rate: "0.0883",
+      },
+    ],
+    by_loss_type: [
+      {
+        loss_type: "collision",
+        claim_count: 250,
+        avg_estimate: "2869.74",
+        indicator_rate: "0.1037",
+      },
+      { loss_type: "theft", claim_count: 750, avg_estimate: "8279.14", indicator_rate: "0.3679" },
+    ],
+    by_month: [
+      { month: "2026-02-01", preliminary_route: "COMPLEX", claim_count: 200 },
+      { month: "2026-02-01", preliminary_route: "FAST_TRACK", claim_count: 100 },
+      { month: "2026-02-01", preliminary_route: "STANDARD", claim_count: 500 },
+      { month: "2026-04-01", preliminary_route: "FAST_TRACK", claim_count: 200 },
+    ],
+  };
+}
+
+export function sampleQuality(): QualityReport {
+  return {
+    run: {
+      run_id: "11111111-1111-4111-8111-111111111111",
+      status: "PUBLISHED",
+      started_at: "2026-06-09T05:59:00Z",
+      ended_at: "2026-06-09T06:00:00Z",
+    },
+    checks: [
+      {
+        check_name: "vehicle_registration_format",
+        layer: "silver",
+        severity: "WARN",
+        passed: false,
+        checked_count: 15000,
+        failed_count: 1200,
+        sample_ids: ["CLM-S-0001", "POL-S-0007"],
+      },
+      {
+        check_name: "dates_in_order",
+        layer: "silver",
+        severity: "WARN",
+        passed: true,
+        checked_count: 10000,
+        failed_count: 0,
+        sample_ids: [],
+      },
+      {
+        check_name: "one_route_per_claim",
+        layer: "gold",
+        severity: "BLOCK",
+        passed: true,
+        checked_count: 10000,
+        failed_count: 0,
+        sample_ids: [],
+      },
+    ],
+  };
+}
+
+// 26 runs, newest first. The newest one failed.
+export function sampleRuns(): PipelineRun[] {
+  return Array.from({ length: 26 }, (_, i) => ({
+    run_id: `run-${26 - i}`,
+    status: i === 0 ? "FAILED" : "PUBLISHED",
+    started_at: `2026-05-${String(26 - i).padStart(2, "0")}T06:00:00Z`,
+    ended_at: `2026-05-${String(26 - i).padStart(2, "0")}T06:01:00Z`,
+    params: { run_date: "2026-05-01" },
+    params_hash: "abc123",
+    rows_bronze: i === 0 ? null : 10000,
+    rows_silver: i === 0 ? null : 9990,
+    rows_gold: i === 0 ? null : 9990,
+    checksums: i === 0 ? null : { gold: { content: "def456" } },
+  }));
 }
 
 // CLM-S-0001 in full: a theft that a person must look at.
@@ -193,6 +297,11 @@ export interface FakeBackend {
   fnolProblems: FnolProblem[];
   // Set to a promise to hold back the answer to a new claim until it resolves.
   fnolGate: Promise<void> | null;
+  role: Role; // of the user who signs in
+  metrics: QueueMetrics;
+  failMetricsWith: number | null;
+  quality: QualityReport;
+  failQualityWith: number | null;
 }
 
 export function installFakeBackend(): FakeBackend {
@@ -205,6 +314,11 @@ export function installFakeBackend(): FakeBackend {
     history: [],
     fnolProblems: [],
     fnolGate: null,
+    role: "handler",
+    metrics: sampleMetrics(),
+    failMetricsWith: null,
+    quality: sampleQuality(),
+    failQualityWith: null,
   };
   const claims = sampleClaims();
 
@@ -236,7 +350,7 @@ export function installFakeBackend(): FakeBackend {
     }
 
     if (url.pathname === "/api/v1/auth/me") {
-      return json(200, { id: 1, username: VALID_USER.username, role: "handler" });
+      return json(200, { id: 1, username: VALID_USER.username, role: state.role });
     }
 
     if (url.pathname === "/api/v1/claims") {
@@ -304,6 +418,34 @@ export function installFakeBackend(): FakeBackend {
         return json(state.failWorkloadWith, errorBody("INTERNAL_ERROR", "Internal server error"));
       }
       return json(200, sampleWorkload());
+    }
+
+    if (url.pathname === "/api/v1/metrics/queues") {
+      if (state.failMetricsWith !== null) {
+        return json(state.failMetricsWith, errorBody("INTERNAL_ERROR", "Internal server error"));
+      }
+      return json(200, state.metrics);
+    }
+
+    if (url.pathname === "/api/v1/data-quality/latest") {
+      if (state.failQualityWith !== null) {
+        return json(state.failQualityWith, errorBody("INTERNAL_ERROR", "Internal server error"));
+      }
+      return json(200, state.quality);
+    }
+
+    if (url.pathname === "/api/v1/pipeline/runs") {
+      if (state.role !== "team_leader") {
+        return json(403, errorBody("FORBIDDEN", "You do not have permission to do this"));
+      }
+      const page = Number(url.searchParams.get("page") ?? "1");
+      const runs = sampleRuns();
+      return json(200, {
+        items: runs.slice((page - 1) * 25, page * 25),
+        total: runs.length,
+        page,
+        size: 25,
+      });
     }
 
     return json(404, errorBody("NOT_FOUND", "Not Found"));

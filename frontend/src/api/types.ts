@@ -231,6 +231,76 @@ export interface Workload {
   items: WorkloadItem[];
 }
 
+// GET /api/v1/metrics/queues: numbers of the last published pipeline run.
+interface GroupMetrics {
+  claim_count: number;
+  avg_estimate: string; // decimal string, as all money
+  indicator_rate: string; // share of claims with a fraud indicator, "0.0883" = 8.8%
+}
+
+export interface RouteMetrics extends GroupMetrics {
+  preliminary_route: Route;
+}
+
+export interface LossTypeMetrics extends GroupMetrics {
+  loss_type: LossType;
+}
+
+export interface MonthMetrics {
+  month: string; // first day of the month, "2026-08-01"
+  preliminary_route: Route;
+  claim_count: number;
+}
+
+export interface QueueMetrics {
+  run_id: string | null; // null until a run has published claims
+  as_of: string | null;
+  total_claims: number;
+  by_route: RouteMetrics[];
+  by_loss_type: LossTypeMetrics[];
+  by_month: MonthMetrics[]; // a route without claims in a month has no row
+}
+
+export interface RunSummary {
+  run_id: string;
+  status: "RUNNING" | "PUBLISHED" | "FAILED";
+  started_at: string;
+  ended_at: string | null;
+}
+
+export interface QualityCheck {
+  check_name: string;
+  layer: "silver" | "gold";
+  severity: "WARN" | "BLOCK"; // WARN: published and flagged. BLOCK: the run is not published
+  passed: boolean;
+  checked_count: number;
+  failed_count: number;
+  sample_ids: string[]; // the first failing records, at most 20
+}
+
+// GET /api/v1/data-quality/latest: the last finished run, failed runs included.
+export interface QualityReport {
+  run: RunSummary | null; // null until a run has finished
+  checks: QualityCheck[];
+}
+
+// One item of GET /api/v1/pipeline/runs (team leaders only)
+export interface PipelineRun extends RunSummary {
+  params: Record<string, unknown>;
+  params_hash: string;
+  rows_bronze: number | null; // the three counts are null unless the run was published
+  rows_silver: number | null;
+  rows_gold: number | null;
+  checksums: Record<string, unknown> | null;
+}
+
+export interface RunPage {
+  items: PipelineRun[];
+  total: number;
+  page: number;
+  size: number;
+}
+
 // POST /api/v1/claims/fnol. The server sets the claim ID, report time and status, and
 // answers with a ClaimDetail.
 export interface NewClaim {
