@@ -53,7 +53,8 @@ def _env(compose: dict, service: str) -> dict:
 
 
 def test_expected_services(compose: dict) -> None:
-    assert set(compose["services"]) == {"db", "migrate", "pipeline", "backend", "frontend"}
+    expected = {"db", "migrate", "pipeline", "corpus", "backend", "frontend"}
+    assert set(compose["services"]) == expected
 
 
 def test_backend_connects_as_app_only(compose: dict) -> None:
@@ -68,7 +69,7 @@ def test_backend_connects_as_app_only(compose: dict) -> None:
 
 def test_each_role_dsn_reaches_only_its_service(compose: dict) -> None:
     expected = {"migrate": "claimpilot_owner", "backend": "claimpilot_app"}
-    expected["pipeline"] = "claimpilot_pipeline"
+    expected["pipeline"] = expected["corpus"] = "claimpilot_pipeline"
     for service, role in expected.items():
         assert _env(compose, service)["DATABASE_URL"].split("://")[1].startswith(role + ":")
     for service in ("db", "frontend"):
@@ -85,10 +86,12 @@ def test_superuser_and_role_passwords_reach_only_db(compose: dict) -> None:
 def test_start_order(compose: dict) -> None:
     services = compose["services"]
     assert services["migrate"]["depends_on"]["db"]["condition"] == "service_healthy"
-    for service in ("backend", "pipeline"):
+    for service in ("backend", "pipeline", "corpus"):
         condition = services[service]["depends_on"]["migrate"]["condition"]
         assert condition == "service_completed_successfully", service
     assert services["frontend"]["depends_on"]["backend"]["condition"] == "service_healthy"
+    # Without Ollama the corpus job fails, so nothing may wait for it.
+    assert not [name for name, s in services.items() if "corpus" in (s.get("depends_on") or {})]
 
 
 def test_each_image_is_built_by_one_service_only(compose: dict) -> None:
@@ -101,6 +104,14 @@ def test_each_image_is_built_by_one_service_only(compose: dict) -> None:
     backend = compose["services"]["backend"]
     assert backend["image"] == compose["services"]["migrate"]["image"]
     assert backend.get("pull_policy") == "never"
+    corpus = compose["services"]["corpus"]
+    assert corpus["image"] == compose["services"]["pipeline"]["image"]
+    assert corpus.get("pull_policy") == "never"
+
+
+def test_question_and_clauses_use_the_same_embedding_model(compose: dict) -> None:
+    names = {_env(compose, service)["EMBED_MODEL"] for service in ("backend", "corpus")}
+    assert names == {"nomic-embed-text"}  # ADR-005; its length is fixed in migration 0004
 
 
 def test_ports_bound_to_localhost_only(compose: dict) -> None:

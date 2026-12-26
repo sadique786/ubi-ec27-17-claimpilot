@@ -42,6 +42,15 @@ step "migrate and pipeline must exit 0"
 [[ "$(wait_for_exit migrate)" == "0" ]] || fail "migrate did not exit 0"
 [[ "$(wait_for_exit pipeline)" == "0" ]] || fail "pipeline did not exit 0"
 
+step "corpus must exit 0, or say that Ollama is the reason"
+if [[ "$(wait_for_exit corpus)" == "0" ]]; then
+    echo "clauses loaded for document search"
+else
+    # Not fatal on purpose: everything except document search works without Ollama.
+    "${COMPOSE[@]}" logs --no-color corpus | grep -E 'no answer from Ollama|Ollama answered' \
+        || fail "corpus failed for a reason other than Ollama"
+fi
+
 step "Waiting for the frontend and backend (through nginx)"
 for _ in $(seq 1 60); do
     if curl -fsS "$APP/" >/dev/null 2>&1 \

@@ -1,6 +1,6 @@
 # Ollama on macOS (native)
 
-ClaimPilot's local model runs in Ollama on the Mac itself, not in Docker, so it can use the Apple GPU ([ADR-005](../adr/ADR-005-local-models.md)). The containers reach it at `http://host.docker.internal:11434`. Ollama is **not** needed for the M1 slice; it is needed for benchmark B1 now and for RAG and the agent from M5.
+ClaimPilot's local model runs in Ollama on the Mac itself, not in Docker, so it can use the Apple GPU ([ADR-005](../adr/ADR-005-local-models.md)). The containers reach it at `http://host.docker.internal:11434`. Document search and the agent need it; the claims queue, the claim screens and the dashboard work without it.
 
 ## 1. Install a pinned version
 
@@ -44,10 +44,11 @@ launchctl getenv OLLAMA_MAX_LOADED_MODELS
 
 ## 3. Pull the models
 
-ClaimPilot's chat model (about 2.5 GB), chosen from benchmark B1:
+ClaimPilot uses two models: a chat model (about 2.5 GB), chosen from benchmark B1, and an embedding model for document search (274 MB), chosen after benchmark B2:
 
 ```bash
 ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama pull nomic-embed-text
 ```
 
 Only to repeat B1 with the two models that were not chosen (about 1.4 GB and 2 GB):
@@ -57,9 +58,9 @@ ollama pull qwen3:1.7b
 ollama pull llama3.2:3b
 ```
 
-Use the full name of the 4B model. The short tag `qwen3:4b` is a different build that always "thinks" and ignores `think: false` ([ADR-005, amendment 1](../adr/ADR-005-local-models.md)). `ollama list` shows ID `0edcdef34593` for the right one and `359d7dd4bcda` for the thinking one.
+Use the full name of the 4B model. The short tag `qwen3:4b` is a different build that always "thinks" and ignores `think: false` ([ADR-005, amendment 1](../adr/ADR-005-local-models.md)). `ollama list` shows ID `0edcdef34593` for the right one and `359d7dd4bcda` for the thinking one. The ID of `nomic-embed-text` is `0a109f422b47`.
 
-Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5 GB). The script for benchmark B2 pulls the embedding models (section 6).
+Optional, on the 16 GB Mac only, for comparison: `ollama pull qwen3:8b` (about 5 GB).
 
 ## 4. Check it
 
@@ -114,7 +115,7 @@ B2 compares the two embedding models `all-minilm` (46 MB) and `nomic-embed-text`
 MACHINE="MacBook Air M4, 16 GB" ./infra/bench/run-b2.sh
 ```
 
-The script pulls both models if they are missing, tests each on the 40 tuning questions and writes two JSON files and `report.md` to `docs/evidence/b2/macbook-air-m4-16-gb/`. Running it again overwrites them.
+The script pulls both models if they are missing, tests each on the 40 tuning questions and writes two JSON files and `report.md` to `docs/evidence/b2/macbook-air-m4-16-gb/`. Running it again overwrites them. The first run was made in Claude's workspace ([results](../evidence/b2/README.md)), so a run on the Mac is optional.
 
 ## Troubleshooting
 

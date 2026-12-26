@@ -11,7 +11,7 @@ docker compose -f infra/compose.yaml up --build
 
 Open http://localhost:8080 and sign in as `handler1` or `teamlead1`; their passwords are the `SEED_*_PASSWORD` values in `.env.migrate`. API docs: http://localhost:8000/docs.
 
-Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ollama setup](ollama_setup_macos.md), M1.8) and the containers reach it at `host.docker.internal:11434`.
+Ollama is needed for document search only. It runs natively on the host ([Ollama setup](ollama_setup_macos.md)) and the containers reach it at `host.docker.internal:11434`. Start it before `up`, with the embedding model pulled: `ollama pull nomic-embed-text`. If you forget, everything else still works; see `corpus` below.
 
 ## What starts, in order
 
@@ -20,14 +20,15 @@ Ollama is not needed for the M1 slice. From M5 it runs natively on the host ([Ol
 | db | long-running | `.env.db` (superuser) | pgvector/pgvector 0.8.7 on PostgreSQL 16. `infra/postgres/init/01-roles.sh` runs on the first start with an empty volume. No host port |
 | migrate | one-shot | `.env.migrate` (`claimpilot_owner`) | `alembic upgrade head`, then the idempotent seed users; exits 0 |
 | pipeline | one-shot | `.env.pipeline` (`claimpilot_pipeline`) | Generates the full data set (5,000 policies, 10,000 claims), then runs Bronze, Silver and Gold; run date = today (UTC); exits 0 |
+| corpus | one-shot | `.env.pipeline` (`claimpilot_pipeline`) | Loads the 78 clauses of the policy wording and the claims manual for document search. Exits 0, or 1 when Ollama or its model is missing; nothing waits for it |
 | backend | long-running | `.env` (`claimpilot_app`) | FastAPI on 127.0.0.1:8000; refuses to start as owner or superuser |
 | frontend | long-running | none | nginx on 127.0.0.1:8080 serving the React build; forwards `/api` to the backend |
 
-`backend` and `pipeline` wait until `migrate` has **finished successfully**, not only until the database is up: the tables and grants they need exist only after the migration.
+`backend`, `pipeline` and `corpus` wait until `migrate` has **finished successfully**, not only until the database is up: the tables and grants they need exist only after the migration.
 
 ## Smoke test
 
-`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, accepts a failed corpus job only if its log names Ollama as the reason (CI has no Ollama), then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, the generic 401 for a wrong password, an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
 
 ## Queue timing (AC-05)
 
@@ -49,6 +50,7 @@ docker compose -f infra/compose.yaml logs --no-log-prefix backend \
 | `docker compose -f infra/compose.yaml ps` | Status and health |
 | `docker compose -f infra/compose.yaml logs -f backend` | Follow one service |
 | `docker compose -f infra/compose.yaml run --rm pipeline` | Run the pipeline again (idempotent) |
+| `docker compose -f infra/compose.yaml run --rm --no-deps corpus` | With the stack running: load the clauses again, for example after starting Ollama. After a change in `corpus/`, first run `docker compose -f infra/compose.yaml build pipeline`, because the files are inside that image |
 | `docker compose -f infra/compose.yaml down` | Stop, keep the data |
 | `docker compose -f infra/compose.yaml down -v` | Stop and **delete** the database and pipeline volumes |
 
@@ -70,6 +72,8 @@ docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01
 |---|---|
 | `env file ... not found` | Run `./infra/make-env.sh` first |
 | migrate fails with `password authentication failed` | The env files were regenerated but the old `pgdata` volume kept the old passwords: `down -v` and start again |
+| corpus exits 1 with `no answer from Ollama` | Ollama is not running: open it, then `docker compose -f infra/compose.yaml run --rm --no-deps corpus` |
+| corpus exits 1 with `Ollama answered 404` | The embedding model is missing: `ollama pull nomic-embed-text`, then run corpus again |
 | backend exits with `UnsafeDatabaseRole` | `.env` points at the owner or a superuser; it must use `claimpilot_app` |
 | The queue shows more than 10,000 claims, or the pipeline log reports `claims_changed_and_ignored` | The volume still holds the older sample claims. The pipeline never changes stored claims, so start clean once: `down -v`, then `up --build` |
 | Port 8000 or 8080 already in use | Stop the other program, or change the left-hand port in `infra/compose.yaml` |

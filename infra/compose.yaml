@@ -3,8 +3,8 @@
 #   ./infra/make-env.sh                                # once: creates the four env files
 #   docker compose -f infra/compose.yaml up --build    # from the repository root
 #
-# Start-up order: db (healthy) -> migrate (exits 0) -> pipeline (one-shot) and backend
-# (healthy) -> frontend. Each service reads ONLY its own env file, so the owner and
+# Start-up order: db (healthy) -> migrate (exits 0) -> pipeline and corpus (one-shot) and
+# backend (healthy) -> frontend. Each service reads ONLY its own env file, so the owner and
 # superuser passwords never reach a long-running service. Ollama runs natively on the
 # host (docs/runbook/ollama_setup_macos.md) and is reached at host.docker.internal.
 # Every published port is bound to 127.0.0.1, so nothing is reachable from the network.
@@ -63,11 +63,28 @@ services:
         exec python -m pipelines run --input /data/generated --run-date "$$(date -u +%F)"
     volumes:
       - pipeline-data:/data # generated input, Bronze and Silver output
-    extra_hosts:
-      - host.docker.internal:host-gateway # native Ollama (corpus embedding, M5)
     depends_on:
       migrate:
         condition: service_completed_successfully
+    restart: "no"
+
+  corpus:
+    # One-shot job: embeds the policy wording and the claims manual for document search.
+    # Separate from the pipeline job, so claims load even when Ollama is not running. Then
+    # this job exits 1 and says why; start Ollama and run it again:
+    #   docker compose -f infra/compose.yaml run --rm --no-deps corpus
+    # Runs the image that the pipeline service builds (see backend for the reason).
+    image: claimpilot-pipeline:local
+    pull_policy: never
+    env_file: ../.env.pipeline # claimpilot_pipeline DSN, Ollama address, embedding model
+    command: ["ingest-corpus"]
+    extra_hosts:
+      - host.docker.internal:host-gateway # native Ollama
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      pipeline:
+        condition: service_started # only so that its image exists
     restart: "no"
 
   backend:

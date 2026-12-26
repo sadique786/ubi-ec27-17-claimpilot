@@ -77,6 +77,9 @@ APP_FORBIDDEN = {
     "write queue metrics": "DELETE FROM queue_metrics",
     "reset claim numbers": "SELECT setval('online_claim_number', 1)",
     "write check results": "UPDATE dq_results SET passed = true",
+    "change a clause": "UPDATE chunks SET content = 'Everything is covered.'",
+    "delete clauses": "DELETE FROM chunks",
+    "add a clause": "INSERT INTO chunks (doc_id) VALUES ('x')",
 }
 
 
@@ -88,6 +91,7 @@ def test_app_forbidden(conn_as, sql: str) -> None:
 APP_READS = (
     *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),
     *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),
+    "chunks",
 )
 
 
@@ -145,6 +149,7 @@ PIPELINE_FORBIDDEN = {
     "rewrite check results": "UPDATE dq_results SET passed = true",
     "delete check results": "DELETE FROM dq_results",
     "truncate policies": "TRUNCATE policies",
+    "truncate clauses": "TRUNCATE chunks",
     "create table": "CREATE TABLE pipe_made (id integer)",
     "alter table": "ALTER TABLE policies ADD COLUMN sneaky integer",
 }

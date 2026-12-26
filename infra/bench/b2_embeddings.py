@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 QUESTIONS = ROOT / "ai" / "eval" / "tuning_questions.toml"
 CORPUS = ROOT / "corpus"
 MODELS = ("all-minilm", "nomic-embed-text")  # smallest first: it wins a tie
-TOP_K = 5  # clauses given to the chat model
+# The rule as fixed before the first run. ClaimPilot now retrieves 8 (ADR-005, amendment 3).
+TOP_K = 5
 MIN_HITS = 27  # of 30; below this, keyword search is discussed first
 
 

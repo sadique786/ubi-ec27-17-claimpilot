@@ -7,6 +7,7 @@ pytestmark = pytest.mark.db
 TABLES = {
     *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),  # 0001
     *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),  # 0002
+    "chunks",  # 0004
 }
 
 
@@ -109,4 +110,4 @@ def test_downgrade_then_upgrade_round_trip(test_db, conn_as) -> None:
     up = test_db.alembic("upgrade", "head")
     assert up.returncode == 0, up.stderr
     current = test_db.alembic("current")
-    assert "0003 (head)" in current.stdout
+    assert "0004 (head)" in current.stdout

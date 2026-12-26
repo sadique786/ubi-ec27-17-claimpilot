@@ -1,6 +1,6 @@
 # ADR-005: Local models on native Ollama
 
-- **Status:** Accepted for the chat model (2026-12-25, amendment 2); Provisional for embeddings (waiting for B2, M5)
+- **Status:** Accepted for the chat model (2026-12-25, amendment 2) and the embedding model (2026-12-26, amendment 3)
 - **Date:** 2026-12-05
 - **Decider:** Sadique Ul Hussain (blueprint revision 2.1, D5)
 
@@ -12,7 +12,7 @@ The assignment requires a small open-weight model through Ollama, local embeddin
 
 - **Runtime:** Ollama runs natively on the host, not in Docker (revision 2.1): Docker on Apple Silicon has no Metal GPU, and a model inside the Docker VM would need that VM to be several GB larger. Containers reach it at `OLLAMA_BASE_URL=http://host.docker.internal:11434`. Ollama listens on 127.0.0.1 only. Setup: [ollama_setup_macos.md](../runbook/ollama_setup_macos.md).
 - **Chat model:** `qwen3:4b-instruct-2507-q4_K_M`, chosen from B1 (amendment 2). Also tested: qwen3:1.7b (was the named fallback) and llama3.2:3b (lighter alternative); neither meets the selection rule.
-- **Embedding candidates (provisional):** nomic-embed-text (primary), all-minilm (fallback).
+- **Embedding model:** `nomic-embed-text`, chosen after B2 (amendment 3). Also tested: all-minilm.
 - **Runtime settings:** thinking off (`think: false`), temperature 0, fixed seed, `num_predict` cap, `num_ctx` 8192 for the agent (4096 for /chat, both tuned from measured prompt sizes), `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_LOADED_MODELS=2`. KV-cache quantisation is kept only if B1 shows lower memory without worse tool-call validity.
 - **Selection rule:** the smallest model with at least 90% valid tool calls and 95% valid JSON in B1 that fits in 8 GB with the full stack running, measured on real 8 GB hardware.
 
@@ -31,7 +31,7 @@ Benchmark B1 (`ai/benchmarks/`, standard library only) gives each model the agen
 
 - One install step outside Docker, documented with exact commands.
 - The model name stays in `.env` (`LLM_MODEL`, `EMBED_MODEL`), so the B1 decision needs no code change.
-- Only Sadique chooses a model, from the benchmark report. The chat model was chosen this way in amendment 2; the embedding model follows after B2.
+- Only Sadique chooses a model, from the benchmark report. The chat model was chosen this way in amendment 2, the embedding model in amendment 3.
 - There is no fallback chat model that meets the rule. Changing the model, its build or the Ollama version needs a new B1 run.
 
 ## Amendment 1 (2026-12-25, M1.8)
@@ -64,3 +64,27 @@ Results on the 8 GB machine (GitHub-hosted runner, 7,932 MB RAM, 2 CPU, no GPU),
 - **Limits of the evidence:** ten claims are few for a 95% rule. The M6 agent evaluation (AC-03) tests the model again on the real agent; if it fails there, this decision is reopened.
 
 Raw results: [docs/evidence/b1/](../evidence/b1/README.md).
+
+## Amendment 3 (2026-12-26, M5.2): embedding model chosen, eight clauses instead of five
+
+Decided by Sadique Ul Hussain on the search choice card: **the embedding model is `nomic-embed-text`** (ID `0a109f422b47`, 768 dimensions, Ollama 0.40.25), **and the chat model reads the eight closest clauses, not five.**
+
+**No model passed B2.** The rule, fixed before the run, asked for an expected clause among the first five for at least 27 of 30 answerable tuning questions. Both models found 25. The rule said to discuss keyword search next, so the alternatives were measured on the same 30 questions:
+
+| Questions with an expected clause retrieved, of 30 | all-minilm | nomic-embed-text |
+|---|---|---|
+| First 5, as designed | 25 | 25 |
+| First 5, with PostgreSQL keyword search added | 22 | 24 |
+| First 5, with the document title added to the embedded text | 27 | 27 |
+| First 8, as designed | 26 | **28** |
+| First 8, with keyword search added | 27 | 28 |
+| First 8, with the document title added | 28 | 28 |
+
+- **Why eight clauses:** it is the smallest change, and nothing scored higher than 28. Eight clauses are at most 4,700 characters, so they fit in the 4,096-token context of `/chat`. The model has more text to read; the time is measured in M5.3.
+- **Why not keyword search:** it was worse at five and no better at eight for this model. Handlers often use other words than the clauses.
+- **Why `nomic-embed-text`:** 28 against 26 with the text as designed. It is larger (274 MB against 46 MB) and slower (39 ms against 6 ms per question without a GPU), which is small next to the time of an answer.
+- **The final test changes with it.** Its search criterion is now an expected clause among the first **eight** for at least 15 of 16 questions. That is easier to meet than the first five. It was changed before the final questions were committed and before any answer existed, and it is reported this way.
+- **Limits of the evidence:** 30 questions are few, so a difference of one or two can be chance. Claude wrote them, and the choice was made on them, so 28 of 30 is not a test result. The independent test is the 20 final questions (AC-12).
+- **A similarity limit cannot do the refusing.** The least similar answerable question scores 0.667 and the most similar unanswerable one 0.706, so the limit stops only far-off questions. The checks after the model's answer do the rest (ADR-012, M5.3).
+
+Results: [docs/evidence/b2/](../evidence/b2/README.md).
