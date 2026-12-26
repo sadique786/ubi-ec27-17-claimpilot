@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import openApiText from "../../../docs/api/openapi.json?raw";
 import { COVERAGE_LABELS } from "../pages/ClaimDetailPage";
 import {
+  sampleChatAnswer,
   sampleClaims,
   sampleDetail,
   sampleHistory,
@@ -21,6 +22,7 @@ import {
   CLAIM_STATUSES,
   COVER_TYPES,
   DISPOSITIONS,
+  DOCUMENTS,
   LOSS_TYPES,
   ROUTES,
   SORT_ORDERS,
@@ -74,6 +76,13 @@ describe("types.ts agrees with openapi.json", () => {
     expect(valuesOf(fields?.loss_type)).toEqual(LOSS_TYPES);
   });
 
+  it("offers every filter of the wording chat", () => {
+    const fields = openApi.components.schemas.ChatQuestion.properties;
+    expect(Object.keys(fields ?? {}).sort()).toEqual(["cover_type", "document", "question"]);
+    expect(valuesOf(fields?.cover_type)).toEqual(COVER_TYPES);
+    expect(valuesOf(fields?.document)).toEqual(DOCUMENTS);
+  });
+
   it("has a label for every coverage result", () => {
     const values = valuesOf(openApi.components.schemas.Assessment.properties?.coverage_result);
     expect(Object.keys(COVERAGE_LABELS).sort()).toEqual([...(values ?? [])].sort());
@@ -101,6 +110,9 @@ describe("types.ts agrees with openapi.json", () => {
     ["RunSummary", sampleQuality().run],
     ["QualityCheck", sampleQuality().checks[0]],
     ["PipelineRunOut", sampleRuns()[0]],
+    ["ChatAnswer", sampleChatAnswer()],
+    ["Citation", sampleChatAnswer().citations[0]],
+    ["SearchedClause", sampleChatAnswer().searched[0]],
   ])("%s has the same fields", (schemaName, sample) => {
     expect(Object.keys(sample ?? {}).sort()).toEqual(fieldsOf(schemaName));
   });

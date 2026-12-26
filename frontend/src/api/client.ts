@@ -1,5 +1,7 @@
 // The one place that talks HTTP to the backend.
 import type {
+  ChatAnswer,
+  ChatQuestion,
   ClaimDetail,
   ClaimStatus,
   CoverType,
@@ -106,6 +108,15 @@ export function createClaim(token: string, claim: NewClaim): Promise<ClaimDetail
     token,
     method: "POST",
     body: JSON.stringify(claim),
+  });
+}
+
+// Takes seconds to a minute. The server gives up after 90 seconds and answers 503.
+export function askQuestion(token: string, question: ChatQuestion): Promise<ChatAnswer> {
+  return apiFetch<ChatAnswer>("/chat", {
+    token,
+    method: "POST",
+    body: JSON.stringify(question),
   });
 }
 

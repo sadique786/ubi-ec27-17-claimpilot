@@ -10,11 +10,12 @@ React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thi
 | `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
 | `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, workflow, history | Signed in; the API enforces it again |
 | `/claims/new` | New claim form (first notice of loss) | Signed in, both roles; the API enforces it again |
+| `/chat` | Wording chat: a question about the policy wording or the claims manual, answers with their source clauses | Signed in, both roles; the API enforces it again |
 | `/overview` | Live work per queue and status, and three charts of the last pipeline run | Signed in; the API enforces it again |
 | `/data-quality` | The checks of the last pipeline run; run history | Signed in; the run history only for team leaders, which the API enforces (403) |
 | anything else | Redirect to `/claims` | |
 
-Planned: wording chat (M5), approvals (M6). A screen appears in the menu when it is built.
+Planned: approvals (M6). A screen appears in the menu when it is built.
 
 ## Where state lives
 
@@ -25,6 +26,7 @@ Every fact has one home, so two copies can never disagree.
 | Server data (claims, counts) | PostgreSQL; a screen holds only the last answer | Opening a screen asks the API again |
 | Filters, search, sort, page of the queue; page of a claim's history or of the run history | The URL | Back, Forward and bookmarks restore the view |
 | Form input | The form's own inputs, read when it is submitted | Leaving the page clears it |
+| Questions and answers of the wording chat | The chat screen, in memory | Leaving the page clears them |
 | Session (token, user) | React context, in memory | A page reload signs the user out |
 
 ## Data flow
@@ -50,7 +52,7 @@ sequenceDiagram
 | File | Responsibility |
 |---|---|
 | `src/api/types.ts` | Hand-written copies of the API's response models, and the value lists for the filters |
-| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError` (with the problem per field), builds the queue's path, saves a new claim |
+| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError` (with the problem per field), builds the queue's path, saves a new claim, asks a question |
 | `src/api/useApi.ts` | `useApi<ClaimPage>("/claims?page=2")`: loads a GET path, ignores outdated answers, retries, signs out on 401 |
 | `src/auth/AuthContext.tsx` | Signed-in session (token + user) in memory; `login`, `logout`, `useAuth()` |
 | `src/auth/RequireAuth.tsx` | Sends signed-out visitors to `/login` and remembers the page they wanted |
@@ -58,6 +60,7 @@ sequenceDiagram
 | `src/components/RequestState.tsx` | The loading and error display of every data view, with Retry and the request ID |
 | `src/components/Fact.tsx` | One name and value line, used by the claim detail and the new claim form |
 | `src/components/Pager.tsx` | Previous and Next for any paginated answer; offers the last page when the number in the URL is too high |
+| `src/components/ClauseText.tsx` | A clause with its tables and bold words, without a Markdown library |
 | `src/components/BarChart.tsx` | A table with a bar in each row, for claims by route and by loss type |
 | `src/components/MonthChart.tsx` | Stacked columns per month (SVG), with the same numbers as a table |
 | `src/pages/` | One file per screen |
@@ -72,7 +75,7 @@ sequenceDiagram
 - **Queue and suggested route are different.** Queue is the approved decision, or the suggested route while there is none. Suggested route is always the rules' answer. The counts on the queue buttons are live, cover whole queues and ignore the other filters.
 - **The path is the identity of a request.** `useApi` stores each answer with the path it belongs to, so a late answer to an old filter is never shown under a new one.
 - **After a session ends, signing in returns to the same page.** After "Sign out" it does not: the next person at the computer should not see the previous person's search.
-- **Claim detail keeps facts, rules and decisions apart**, as the API does. Rule results say that a team leader decides, and indicators say that they are not proof of fraud. Clause IDs are plain text until the wording search exists (M5).
+- **Claim detail keeps facts, rules and decisions apart**, as the API does. Rule results say that a team leader decides, and indicators say that they are not proof of fraud. Clause IDs are plain text; the wording chat shows a clause with its text.
 - **The history loads on its own**, so a failure there does not hide the claim. Large values, such as the JSON a new claim was sent with, are folded away.
 - **The queue hands its filters to the claim** in the router's location state, so "Back to the queue" restores them. A claim opened from a bookmark goes back to the plain queue.
 - **Free text is never run as HTML.** React escapes it, and a test checks a description that contains tags.
@@ -89,6 +92,8 @@ sequenceDiagram
 - **A month without claims stays in the chart.** The API has no row for it, so `everyMonth` fills the gap; otherwise the time axis would be wrong.
 - **A failed pipeline run is shown, never hidden.** A failed warning check means "published and flagged"; a failed blocking check means that the run published nothing. Example claims are links only after a published run, because a stopped run may name claims that are not in the database.
 - **A handler's browser never asks for the run history.** This is only convenience: the API refuses the request anyway.
+- **The wording chat shows the source next to the answer.** Each cited clause opens to its full text, which comes from the database and not from the model, so a handler can check the answer. "Not found in the available sources." is an answer; a technical failure is an error with "Try again". A fixed line says that answers do not decide a claim.
+- **One question at a time, and each stands alone.** The model needs up to 90 seconds, so "Ask" and the examples wait for the running answer. The newest answer is on top, under the question box.
 - **One error shape.** Every failed request becomes an `ApiError` with the server's safe message; network failures and non-JSON error pages get a fixed generic message.
 - No state, data-fetching or UI libraries (ADR-002): `useState`, `useEffect`, one context and plain CSS.
 

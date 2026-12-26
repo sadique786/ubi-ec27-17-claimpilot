@@ -43,20 +43,9 @@ docker compose -f infra/compose.yaml logs --no-log-prefix backend \
 
 `send` only reads claims. `report` prints a Markdown table made from the backend's own log, and refuses if a request is missing or failed. Results are in [docs/evidence/ac05/](../evidence/ac05/README.md).
 
-## Ask a question without the screen
+## Ask a question about the documents
 
-The chat screen comes in M5.4. Until then, with the stack and Ollama running:
-
-```bash
-PASSWORD="$(grep '^SEED_HANDLER_PASSWORD=' .env.migrate | cut -d= -f2-)"
-TOKEN="$(curl -s --data-urlencode username=handler1 --data-urlencode "password=$PASSWORD" \
-    http://localhost:8080/api/v1/auth/token | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')"
-curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-    -d '{"question": "What excess applies to young drivers?"}' \
-    http://localhost:8080/api/v1/chat | python3 -m json.tool
-```
-
-The first answer takes longer, because Ollama loads the chat model. **Do this only after your 20 final questions are committed.**
+With the stack and Ollama running, open http://localhost:8080/chat and sign in. The first answer takes longer, because Ollama loads the chat model. **Do this only after the 20 final questions are committed.**
 
 ## Everyday commands
 
