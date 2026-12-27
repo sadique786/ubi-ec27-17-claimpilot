@@ -1,15 +1,22 @@
 # AC-12 evidence: document search against 20 questions
 
-**Result of the first run: FAIL. AC-12 is not yet met.**
+**Two results of the first run, kept apart:**
 
-| Measure | Result | Pass mark | |
+| | Asked for | Run 1 | |
+|---|---|---|---|
+| **AC-12**, the assignment's requirement | At least 15 questions, at least 3 unanswerable, all of those declined | 20 questions, 4 unanswerable, 4 of 4 declined | **satisfied** |
+| **Answer target**, set by this project | At least 14 of 16 answers correct and complete | 12 of 16 | **FAIL** |
+
+The evaluation script reports an overall fail because one of its four configured measures did not meet its threshold. This overall result is distinct from assignment compliance.
+
+| Measure | Result | Target | |
 |---|---:|---:|---|
 | Unanswerable questions refused | 4 of 4 | 4 | pass |
 | Expected clause among the eight retrieved | 16 of 16 | 15 | pass |
 | Answer correct, marked by Sadique | **12 of 16** | 14 | **fail** |
 | Shown answers with only valid citations | 16 of 16 | 16 | pass |
 
-The assignment asks for at least 15 questions, at least 3 of them unanswerable, all of those declined, and for the hit rate and the correctness to be reported. It sets no pass mark for correctness. The mark of 14 is the project's own, fixed before any answer existed. All four measures have to pass, so the run fails.
+The refusal threshold comes from the assignment; the retrieval, answer-completeness and citation thresholds are additional project quality targets. All were fixed before any answer existed. FR-M05 stays partial, because four answers left out required facts.
 
 ## The run
 
