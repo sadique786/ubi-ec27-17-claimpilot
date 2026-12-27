@@ -1,0 +1,98 @@
+# Is the answer correct? Write "correct" or "wrong" between the quotes.
+# Correct: it says every key fact and nothing that the documents contradict.
+
+# Question: Under third party only cover, is damage to the insured vehicle's windscreen covered?
+# Key facts: No, third party only does not include Section D / Windscreen damage to the insured vehicle is not covered
+# Answer: The clause states that third party only, and third party, fire and theft, do not include Section D. Windscreen damage to the insured vehicle is not covered. This means under third party only cover, damage to the insured vehicle's windscreen is not covered.
+# Sources: PW-D.4
+F01 = "correct"
+
+# Question: Does third-party, fire and theft insurance cover collision damage to the policyholder's own car?
+# Key facts: TPFT does not include Section C; own-vehicle collision damage is not covered.
+# Answer: The clause states that third party, fire and theft cover does not include collision damage to the insured vehicle. This is because collision damage is only covered under Section C, which only comprehensive cover includes. Therefore, for third-party, fire and theft insurance, collision damage to the policyholder's own car is not covered.
+# Sources: PW-C.6
+F02 = "correct"
+
+# Question: What evidence should we request for a theft claim?
+# Key facts: Police report number / All sets of keys or an explanation for any missing set / Vehicle registration document, proof of purchase or value, and where and when the vehicle was last seen
+# Answer: The clause states that for a theft claim, a police report number is required, and it must be requested first. This applies to third party, fire and theft, and comprehensive cover types. The requirement means that without the police report number, cover cannot be confirmed, and the claim must be referred to someone who will ask for it.
+# Sources: CM-2.2, PW-N.2
+F03 = "wrong"
+
+# Question: If a loss happened during the insurance period but was reported after the policy expired, can it still be covered?
+# Key facts: Yes, a loss inside the insurance period can still be covered when reported after the policy has ended
+# Answer: The clause states that a loss inside the period of insurance is still covered if reported after the policy has ended, for cover types including third party only, third party, fire and theft, and comprehensive. This means that even if the report is made after the policy expires, the loss is still covered as long as it occurred during the insurance period.
+# Sources: PW-1.4
+F04 = "correct"
+
+# Question: A comprehensive policyholder collided with a bollard and damaged only their own car. Is this type of collision damage covered?
+# Key facts: Section C covers collision damage to the insured vehicle under comprehensive cover / A collision with an object is included / Fault does not matter
+# Answer: Clause PW-C.1 states that collision damage to the insured vehicle is covered under comprehensive cover. This means that for a comprehensive policyholder, damage to their own vehicle from a collision, such as with a bollard, is covered under Section C. The clause specifically applies to comprehensive cover and does not mention any exclusions for collisions involving only the insured vehicle.
+# Sources: PW-C.1
+F05 = "wrong"
+
+# Question: The insured car was stolen while its keys had been left inside it and nobody was in the vehicle. Is the theft covered?
+# Key facts: The keys-left-in-the-vehicle exclusion applies to theft / The theft is not covered under this exclusion
+# Answer: The clause states that for third party, fire and theft, and comprehensive cover, theft of the insured vehicle is not covered if its keys or another device that starts it were left in or on the vehicle while nobody was in it. This exclusion applies only to theft. Therefore, the theft is not covered in this scenario.
+# Sources: PW-X.6, PW-B.3
+F06 = "correct"
+
+# Question: If a windscreen can be repaired safely, must the insurer replace it?
+# Key facts: The glass is repaired when it is safe to do so / Replacement is used when it cannot be repaired safely
+# Answer: The clause states that for comprehensive cover, we repair the glass when a repair is safe and replace it when it cannot be repaired safely. This means that if a windscreen can be repaired safely, the insurer must repair it, not replace it.
+# Sources: PW-D.2
+F07 = "correct"
+
+# Question: What excess applies to a covered windscreen claim, and are the ordinary and young driver excesses added?
+# Key facts: The fixed windscreen excess is £75 / Compulsory, voluntary and young driver excesses are not added
+# Answer: The clause states that for a comprehensive cover, a covered windscreen claim has a fixed excess of £75 under PW-E.4. This excess is fixed and does not include the compulsory or young driver excesses, as explicitly stated in the clause. Therefore, the ordinary and young driver excesses are not added to this windscreen claim.
+# Sources: PW-E.4
+F08 = "wrong"
+
+# Question: A theft claim has no police report number yet. Can the insurer confirm cover, or should the claim be referred?
+# Key facts: Cover cannot yet be confirmed / The claim is referred to a person who will ask for the police report number
+# Answer: The clause states that for a theft claim with no police report number, cover cannot be confirmed and the claim is referred (PW-N.2). This applies to third party, fire and theft, and comprehensive cover types. Therefore, the insurer cannot confirm cover and must refer the claim.
+# Sources: PW-N.2
+F09 = "correct"
+
+# Question: What are the three preliminary claim routes, and what score range determines each one?
+# Key facts: FAST_TRACK is under 30 / STANDARD is 30 to 59 / COMPLEX is 60 or more
+# Answer: The three preliminary claim routes are FAST_TRACK (score under 30), STANDARD (score between 30 and 59), and COMPLEX (score 60 or more). This is stated in clause CM-4.1, which applies to third party only, third party, fire and theft, and comprehensive cover types. The score range determines which route a claim is initially assigned to, as defined in the table under 'The three routes'.
+# Sources: CM-4.1
+F10 = "correct"
+
+# Question: What qualifies as an early-loss fraud indicator?
+# Key facts: Loss occurring 0–14 days after policy commencement.
+# Answer: The clause states that 'Early loss' is a fraud indicator in the 'The fraud indicators' clause, which applies to third party only, third party, fire and theft, and comprehensive covers. This means that if a loss happened between 0 and 14 days after the policy started, it qualifies as an early-loss fraud indicator, and the claim will be looked at more closely as per the clause.
+# Sources: CM-5.1
+F11 = "correct"
+
+# Question: What is the first-decision time target for fast-track, standard and complex claims?
+# Key facts: FAST_TRACK: 2 calendar days / STANDARD: 5 calendar days / COMPLEX: 10 calendar days / Time starts from the date and time of the report
+# Answer: Clause CM-7.1 states that the time to a first decision runs from the date and time of the report in calendar days, with targets of 2 days for FAST_TRACK, 5 days for STANDARD, and 10 days for COMPLEX claims. This means that for fast-track claims, the first decision must be made within 2 days; for standard claims, within 5 days; and for complex claims, within 10 days. These targets apply to third party only, third party, fire and theft, and comprehensive cover types.
+# Sources: CM-7.1
+F12 = "correct"
+
+# Question: Who is authorized to approve a referral to the special investigations unit?
+# Key facts: Only a team leader can approve an SIU referral / A handler or AI assistant can only propose it
+# Answer: The clause states that only a team leader can approve a referral to the special investigations unit (SIU), and this applies to third party only, third party, fire and theft, and comprehensive cover types. This means that no handler or AI assistant can approve a referral; only a team leader has that authority.
+# Sources: CM-5.4
+F13 = "correct"
+
+# Question: What information must be recorded for every approval, override, rejection or status change?
+# Key facts: The person responsible / Date and time / Values before and after the change / Audit records cannot be changed or deleted
+# Answer: Clause CM-8.2 states that for every approval, override, rejection and status change, the person, date and time, and the values before and after must be recorded. This means that when a handler or team leader makes such a change, they must document these specific details. The clause applies to third party only, third party, fire and theft, and comprehensive cover types.
+# Sources: CM-8.2
+F14 = "wrong"
+
+# Question: Can the driver's age change whether a loss is covered under the policy?
+# Key facts: No, driver age never changes whether a loss is covered / Age is used only to calculate the young driver excess
+# Answer: The clause states that 'The age of the driver changes only the excess, never whether the loss is covered.' This applies to third party only, third party, fire and theft, and comprehensive cover types. Therefore, the driver's age does not affect whether a loss is covered, only the excess amount.
+# Sources: PW-N.6
+F15 = "correct"
+
+# Question: Does having a fraud indicator automatically prove that a customer has committed fraud?
+# Key facts: No, an indicator is a reason to look more closely, not proof of dishonesty / Most claims with one indicator are honest
+# Answer: The clause states that an indicator is only a reason to look closer and is not proof of fraud. It explicitly says most claims with one indicator are honest. Therefore, having a fraud indicator does not automatically prove fraud. This means the answer to the question is no.
+# Sources: CM-5.2
+F16 = "correct"
