@@ -1,0 +1,3131 @@
+{
+  "started_at": "2026-12-27T23:17:45+00:00",
+  "machine": "MacBook Air M4, 16 GB",
+  "commit": "8adcad16e873be7a93b3934b619dbff8f2b4e96f",
+  "ollama_version": "0.40.25",
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593",
+    "nomic-embed-text:latest": "0a109f422b47"
+  },
+  "entries": [
+    {
+      "situation": "simple covered collision",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000034",
+          "policy_no": "POL-001501",
+          "loss_date": "2025-01-31",
+          "reported_at": "2025-01-31T19:03:00Z",
+          "loss_type": "collision",
+          "circumstance": "none_reported",
+          "description": "Skidded on a wet road and hit a kerb.",
+          "estimated_amount": "1762.00",
+          "injuries": false,
+          "third_party": false,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-001501",
+          "start_date": "2025-01-05",
+          "end_date": "2026-01-04",
+          "cover_type": "COMP",
+          "compulsory_excess": "350.00",
+          "voluntary_excess": "100.00",
+          "young_driver_excess": "500.00"
+        },
+        "vehicle": {
+          "registration": "NJ49 CTG",
+          "make": "Ford",
+          "model": "Fiesta",
+          "year": 2024,
+          "value": "15100.00"
+        },
+        "assessment": {
+          "coverage_result": "COVERED",
+          "coverage_clause_ids": [
+            "PW-C.1"
+          ],
+          "coverage_reason": "The policy covers the insured vehicle's loss.",
+          "excess_applicable": "450.00",
+          "preliminary_route": "FAST_TRACK",
+          "score": 15,
+          "score_points": {
+            "estimate": 15
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-02-02T19:03:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 1,
+        "claim_id": "CLM-000034",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:17:45.444282Z",
+        "ended_at": "2026-12-27T23:18:04.571881Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 4527,
+            "created_at": "2026-12-27T23:17:50.002108Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000034"
+            },
+            "output": {
+              "claim_id": "CLM-000034",
+              "injuries": false,
+              "loss_date": "2025-01-31",
+              "loss_type": "collision",
+              "policy_no": "POL-001501",
+              "description": "Skidded on a wet road and hit a kerb.",
+              "third_party": false,
+              "circumstance": "none_reported",
+              "reported_date": "2025-01-31",
+              "estimated_amount": "1762.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:17:53.975659Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000034"
+            },
+            "output": {
+              "score": 15,
+              "excess": "450.00",
+              "indicators": [],
+              "coverage_reason": "The policy covers the insured vehicle's loss.",
+              "coverage_result": "COVERED",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps",
+                "SETTLEMENT_OFFER": "offer the amount that the rules calculated, when the description fits the recorded facts (£1,312.00)"
+              },
+              "preliminary_route": "FAST_TRACK",
+              "coverage_clause_ids": [
+                "PW-C.1"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:17:53.980394Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-001501"
+            },
+            "output": {
+              "vehicle": "Ford Fiesta",
+              "end_date": "2026-01-04",
+              "policy_no": "POL-001501",
+              "cover_type": "COMP",
+              "start_date": "2025-01-05",
+              "vehicle_value": "15100.00",
+              "voluntary_excess": "100.00",
+              "compulsory_excess": "350.00",
+              "young_driver_excess": "500.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:17:56.565320Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "PW-C.1"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "We cover damage to the insured vehicle caused by a collision with another vehicle, a person, an animal or an object. It does not matter who was at fault.",
+                  "title": "Collision damage",
+                  "clause_id": "PW-C.1",
+                  "applies_to": "COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 7,
+            "created_at": "2026-12-27T23:17:56.567794Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for collision damage claim"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Ask for photographs of all vehicles, the names and contact details of drivers and witnesses, a sketch or description of the scene, and the other insurer's details if a third party was involved.",
+                  "title": "Evidence for collision",
+                  "clause_id": "CM-2.3",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost.",
+                  "title": "Evidence for every claim",
+                  "clause_id": "CM-2.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "One photograph of the damage and the repairer's invoice are enough. No police report is needed.",
+                  "title": "Evidence for windscreen damage",
+                  "clause_id": "CM-2.5",
+                  "applies_to": "COMP"
+                },
+                {
+                  "text": "We cover damage to the insured vehicle caused by a collision with another vehicle, a person, an animal or an object. It does not matter who was at fault.",
+                  "title": "Collision damage",
+                  "clause_id": "PW-C.1",
+                  "applies_to": "COMP"
+                },
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 563,
+            "created_at": "2026-12-27T23:17:58.742610Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "SETTLEMENT_OFFER",
+              "reason": "The claim description matches the policy cover for collision damage, and no facts contradict the recorded information.",
+              "clause_ids": [
+                "PW-C.1",
+                "CM-2.1",
+                "CM-2.3"
+              ],
+              "next_steps": [
+                "Ask for photographs of the damage to the vehicle.",
+                "Request a repair estimate or cost basis from the repairer.",
+                "Ensure the description of the incident is complete and consistent with the claim description."
+              ],
+              "coverage_result": "COVERED",
+              "coverage_statement": "The claim is covered under PW-C.1 for collision damage to the insured vehicle. The policy covers damage from collisions regardless of fault."
+            },
+            "error": null,
+            "duration_ms": 5818,
+            "created_at": "2026-12-27T23:18:04.565307Z"
+          }
+        ],
+        "recommendation": {
+          "id": 1,
+          "claim_id": "CLM-000034",
+          "agent_run_id": 1,
+          "action": "SETTLEMENT_OFFER",
+          "proposed_route": "FAST_TRACK",
+          "proposed_amount": "1312.00",
+          "coverage_result": "COVERED",
+          "coverage_statement": "The claim is covered under PW-C.1 for collision damage to the insured vehicle. The policy covers damage from collisions regardless of fault.",
+          "reason": "The claim description matches the policy cover for collision damage, and no facts contradict the recorded information.",
+          "citations": [
+            {
+              "clause_id": "PW-C.1",
+              "title": "Collision damage",
+              "text": "We cover damage to the insured vehicle caused by a collision with another vehicle, a person, an animal or an object. It does not matter who was at fault."
+            },
+            {
+              "clause_id": "CM-2.3",
+              "title": "Evidence for collision",
+              "text": "Ask for photographs of all vehicles, the names and contact details of drivers and witnesses, a sketch or description of the scene, and the other insurer's details if a third party was involved."
+            },
+            {
+              "clause_id": "CM-2.1",
+              "title": "Evidence for every claim",
+              "text": "Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost."
+            }
+          ],
+          "next_steps": [
+            "Ask for photographs of the damage to the vehicle.",
+            "Request a repair estimate or cost basis from the repairer.",
+            "Ensure the description of the incident is complete and consistent with the claim description."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:18:04.567784Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 20.3
+    },
+    {
+      "situation": "windscreen under third party only",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000366",
+          "policy_no": "POL-002627",
+          "loss_date": "2025-04-27",
+          "reported_at": "2025-05-06T09:43:00Z",
+          "loss_type": "windscreen",
+          "circumstance": "none_reported",
+          "description": "Long crack appeared across the windscreen.",
+          "estimated_amount": "729.00",
+          "injuries": false,
+          "third_party": false,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-002627",
+          "start_date": "2025-02-15",
+          "end_date": "2026-02-14",
+          "cover_type": "TPO",
+          "compulsory_excess": "250.00",
+          "voluntary_excess": "250.00",
+          "young_driver_excess": "300.00"
+        },
+        "vehicle": {
+          "registration": "SB43 JVU",
+          "make": "VW",
+          "model": "Polo",
+          "year": 2018,
+          "value": "8800.00"
+        },
+        "assessment": {
+          "coverage_result": "NOT_COVERED",
+          "coverage_clause_ids": [
+            "PW-1.2",
+            "PW-D.4"
+          ],
+          "coverage_reason": "Cover type TPO does not include Section D.",
+          "excess_applicable": null,
+          "preliminary_route": "STANDARD",
+          "score": 30,
+          "score_points": {
+            "coverage": 30
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-05-11T09:43:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 2,
+        "claim_id": "CLM-000366",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:18:05.950700Z",
+        "ended_at": "2026-12-27T23:18:19.344508Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "wear_or_breakdown"
+            },
+            "error": null,
+            "duration_ms": 633,
+            "created_at": "2026-12-27T23:18:06.607048Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000366"
+            },
+            "output": {
+              "claim_id": "CLM-000366",
+              "injuries": false,
+              "loss_date": "2025-04-27",
+              "loss_type": "windscreen",
+              "policy_no": "POL-002627",
+              "description": "Long crack appeared across the windscreen.",
+              "third_party": false,
+              "circumstance": "none_reported",
+              "reported_date": "2025-05-06",
+              "estimated_amount": "729.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:08.419821Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000366"
+            },
+            "output": {
+              "score": 30,
+              "excess": null,
+              "warning": "The description mentions wear or breakdown, but the recorded facts do not. Ask the caller about it.",
+              "indicators": [],
+              "coverage_reason": "Cover type TPO does not include Section D.",
+              "coverage_result": "NOT_COVERED",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps"
+              },
+              "preliminary_route": "STANDARD",
+              "coverage_clause_ids": [
+                "PW-1.2",
+                "PW-D.4"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:08.427734Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-002627"
+            },
+            "output": {
+              "vehicle": "VW Polo",
+              "end_date": "2026-02-14",
+              "policy_no": "POL-002627",
+              "cover_type": "TPO",
+              "start_date": "2025-02-15",
+              "vehicle_value": "8800.00",
+              "voluntary_excess": "250.00",
+              "compulsory_excess": "250.00",
+              "young_driver_excess": "300.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:11.047733Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "PW-1.2 PW-D.4"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Your schedule shows one of three cover types. Each gives you the sections marked \"Yes\" and no others.\n\n| Section | Third party only (TPO) | Third party, fire and theft (TPFT) | Comprehensive (COMP) |\n|---|---|---|---|\n| A. Liability to third parties | Yes | Yes | Yes |\n| B. Fire and theft | No | Yes | Yes |\n| C. Accidental damage, vandalism and flood | No | No | Yes |\n| D. Windscreen and windows | No | No | Yes |",
+                  "title": "Your cover type",
+                  "clause_id": "PW-1.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Third party only, and third party, fire and theft, do not include Section D. Windscreen damage to the insured vehicle is not covered.",
+                  "title": "No windscreen cover without comprehensive cover",
+                  "clause_id": "PW-D.4",
+                  "applies_to": "TPO, TPFT"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 4,
+            "created_at": "2026-12-27T23:18:11.051183Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for windscreen damage claim and next steps"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "One photograph of the damage and the repairer's invoice are enough. No police report is needed.",
+                  "title": "Evidence for windscreen damage",
+                  "clause_id": "CM-2.5",
+                  "applies_to": "COMP"
+                },
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost.",
+                  "title": "Evidence for every claim",
+                  "clause_id": "CM-2.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We cover the repair or replacement of a broken or chipped windscreen, side window or rear window in the insured vehicle, and scratches to the bodywork caused by the broken glass.",
+                  "title": "Windscreen and window damage",
+                  "clause_id": "PW-D.1",
+                  "applies_to": "COMP"
+                },
+                {
+                  "text": "A covered windscreen claim under Section D has one fixed excess of **£75**. The compulsory, voluntary and young driver excesses are not added.",
+                  "title": "Windscreen excess",
+                  "clause_id": "PW-E.4",
+                  "applies_to": "COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 16,
+            "created_at": "2026-12-27T23:18:13.306256Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "REQUEST_INFO",
+              "reason": "The description mentions a windscreen crack, but the policy does not cover windscreen damage under TPO.",
+              "clause_ids": [
+                "PW-1.2",
+                "PW-D.4"
+              ],
+              "next_steps": [
+                "Ask the caller for a detailed description of how the crack appeared and whether it was due to wear or a breakdown.",
+                "Request photographs of the windscreen damage if available.",
+                "Confirm if the crack was caused by an accident or normal wear and tear."
+              ],
+              "coverage_result": "NOT_COVERED",
+              "coverage_statement": "The claim is not covered because the policy is TPO, which does not include Section D for windscreen damage. Section D is only included in Comprehensive cover."
+            },
+            "error": null,
+            "duration_ms": 6025,
+            "created_at": "2026-12-27T23:18:19.337517Z"
+          }
+        ],
+        "recommendation": {
+          "id": 2,
+          "claim_id": "CLM-000366",
+          "agent_run_id": 2,
+          "action": "REQUEST_INFO",
+          "proposed_route": null,
+          "proposed_amount": null,
+          "coverage_result": "NOT_COVERED",
+          "coverage_statement": "The claim is not covered because the policy is TPO, which does not include Section D for windscreen damage. Section D is only included in Comprehensive cover.",
+          "reason": "The description mentions a windscreen crack, but the policy does not cover windscreen damage under TPO.",
+          "citations": [
+            {
+              "clause_id": "PW-1.2",
+              "title": "Your cover type",
+              "text": "Your schedule shows one of three cover types. Each gives you the sections marked \"Yes\" and no others.\n\n| Section | Third party only (TPO) | Third party, fire and theft (TPFT) | Comprehensive (COMP) |\n|---|---|---|---|\n| A. Liability to third parties | Yes | Yes | Yes |\n| B. Fire and theft | No | Yes | Yes |\n| C. Accidental damage, vandalism and flood | No | No | Yes |\n| D. Windscreen and windows | No | No | Yes |"
+            },
+            {
+              "clause_id": "PW-D.4",
+              "title": "No windscreen cover without comprehensive cover",
+              "text": "Third party only, and third party, fire and theft, do not include Section D. Windscreen damage to the insured vehicle is not covered."
+            }
+          ],
+          "next_steps": [
+            "Ask the caller for a detailed description of how the crack appeared and whether it was due to wear or a breakdown.",
+            "Request photographs of the windscreen damage if available.",
+            "Confirm if the crack was caused by an accident or normal wear and tear."
+          ],
+          "warnings": [
+            "The description mentions wear or breakdown, but the recorded facts do not. Ask the caller about it."
+          ],
+          "created_at": "2026-12-27T23:18:19.341785Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 14.1
+    },
+    {
+      "situation": "loss outside the policy period",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000001",
+          "policy_no": "POL-003179",
+          "loss_date": "2024-11-19",
+          "reported_at": "2024-11-21T17:30:00Z",
+          "loss_type": "collision",
+          "circumstance": "none_reported",
+          "description": "Bumped into the back of another car at a junction.",
+          "estimated_amount": "1482.00",
+          "injuries": false,
+          "third_party": true,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-003179",
+          "start_date": "2025-01-14",
+          "end_date": "2026-01-13",
+          "cover_type": "TPFT",
+          "compulsory_excess": "250.00",
+          "voluntary_excess": "0.00",
+          "young_driver_excess": "500.00"
+        },
+        "vehicle": {
+          "registration": "GW38 DTX",
+          "make": "Nissan",
+          "model": "Qashqai",
+          "year": 2025,
+          "value": "29000.00"
+        },
+        "assessment": {
+          "coverage_result": "NOT_COVERED",
+          "coverage_clause_ids": [
+            "PW-1.3"
+          ],
+          "coverage_reason": "The loss date is outside the period of insurance.",
+          "excess_applicable": null,
+          "preliminary_route": "STANDARD",
+          "score": 45,
+          "score_points": {
+            "coverage": 30,
+            "third_party": 15
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2024-11-26T17:30:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 3,
+        "claim_id": "CLM-000001",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:18:20.276332Z",
+        "ended_at": "2026-12-27T23:18:34.977375Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 540,
+            "created_at": "2026-12-27T23:18:20.830046Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000001"
+            },
+            "output": {
+              "claim_id": "CLM-000001",
+              "injuries": false,
+              "loss_date": "2024-11-19",
+              "loss_type": "collision",
+              "policy_no": "POL-003179",
+              "description": "Bumped into the back of another car at a junction.",
+              "third_party": true,
+              "circumstance": "none_reported",
+              "reported_date": "2024-11-21",
+              "estimated_amount": "1482.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:23.406497Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "P-123456"
+            },
+            "output": null,
+            "error": "The policy of this claim is POL-003179. Call get_policy again with it",
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:23.410785Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000001"
+            },
+            "output": {
+              "score": 45,
+              "excess": null,
+              "indicators": [],
+              "coverage_reason": "The loss date is outside the period of insurance.",
+              "coverage_result": "NOT_COVERED",
+              "possible_actions": {
+                "CONFIRM_ROUTE": "handle the claim in the route that the rules gave (STANDARD)"
+              },
+              "preliminary_route": "STANDARD",
+              "coverage_clause_ids": [
+                "PW-1.3"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:23.413183Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-003179"
+            },
+            "output": {
+              "vehicle": "Nissan Qashqai",
+              "end_date": "2026-01-13",
+              "policy_no": "POL-003179",
+              "cover_type": "TPFT",
+              "start_date": "2025-01-14",
+              "vehicle_value": "29000.00",
+              "voluntary_excess": "0.00",
+              "compulsory_excess": "250.00",
+              "young_driver_excess": "500.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:26.948546Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "PW-1.3 clause"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Cover starts at 00:00 on the start date and ends at 23:59 on the end date shown in your schedule. Both of those days are included. We cover only losses whose loss date falls inside this period. A loss on the day before the start date, or on the day after the end date, is not covered.",
+                  "title": "Period of insurance",
+                  "clause_id": "PW-1.3",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 4,
+            "created_at": "2026-12-27T23:18:26.951145Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for collision loss, next step for loss outside policy period"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Ask for photographs of all vehicles, the names and contact details of drivers and witnesses, a sketch or description of the scene, and the other insurer's details if a third party was involved.",
+                  "title": "Evidence for collision",
+                  "clause_id": "CM-2.3",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Some facts, such as a loss soon after the policy started, make us look at a claim more closely. These signs are not proof of dishonesty and do not change what the policy covers. A person always makes the final decision.",
+                  "title": "Signs that need a closer look",
+                  "clause_id": "PW-N.8",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2).",
+                  "title": "First notice of loss",
+                  "clause_id": "CM-1.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim.\n\nIf a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes.\n\nIf no third party was involved, Section A does not apply to the collision.",
+                  "title": "Collisions where a third party is involved",
+                  "clause_id": "PW-A.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Points are added for facts in the claim:\n\n| Fact | Points |\n|---|---|\n| Someone was injured | 60 |\n| Each fraud indicator (CM-5.1) | 30 |\n| The cover check result is not COVERED | 30 |\n| A third party was involved | 15 |\n| The loss is a theft or a fire | 15 |\n| Estimate above £1,500, up to £5,000 | 15 |\n| Estimate above £5,000, up to £15,000 | 30 |\n| Estimate above £15,000 | 60 |",
+                  "title": "How the score is built",
+                  "clause_id": "CM-4.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 26,
+            "created_at": "2026-12-27T23:18:26.952998Z"
+          },
+          {
+            "step_no": 8,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "CONFIRM_ROUTE",
+              "reason": "The rules indicate that the claim is not covered due to the loss date being outside the policy period.",
+              "clause_ids": [
+                "PW-1.3"
+              ],
+              "next_steps": [
+                "Verify the loss date and policy period with the caller.",
+                "Check if the loss occurred on the day before the start date or after the end date as per clause PW-1.3.",
+                "Record the FNOL details as per clause CM-1.1 for future reference."
+              ],
+              "coverage_result": "NOT_COVERED",
+              "coverage_statement": "The loss date is outside the period of insurance, as stated in clause PW-1.3. Therefore, the claim is not covered."
+            },
+            "error": null,
+            "duration_ms": 8012,
+            "created_at": "2026-12-27T23:18:34.971581Z"
+          }
+        ],
+        "recommendation": {
+          "id": 3,
+          "claim_id": "CLM-000001",
+          "agent_run_id": 3,
+          "action": "CONFIRM_ROUTE",
+          "proposed_route": "STANDARD",
+          "proposed_amount": null,
+          "coverage_result": "NOT_COVERED",
+          "coverage_statement": "The loss date is outside the period of insurance, as stated in clause PW-1.3. Therefore, the claim is not covered.",
+          "reason": "The rules indicate that the claim is not covered due to the loss date being outside the policy period.",
+          "citations": [
+            {
+              "clause_id": "PW-1.3",
+              "title": "Period of insurance",
+              "text": "Cover starts at 00:00 on the start date and ends at 23:59 on the end date shown in your schedule. Both of those days are included. We cover only losses whose loss date falls inside this period. A loss on the day before the start date, or on the day after the end date, is not covered."
+            },
+            {
+              "clause_id": "CM-1.1",
+              "title": "First notice of loss",
+              "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2)."
+            }
+          ],
+          "next_steps": [
+            "Verify the loss date and policy period with the caller.",
+            "Check if the loss occurred on the day before the start date or after the end date as per clause PW-1.3.",
+            "Record the FNOL details as per clause CM-1.1 for future reference."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:18:34.975154Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 16.1
+    },
+    {
+      "situation": "theft without a police report",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000082",
+          "policy_no": "POL-002568",
+          "loss_date": "2025-02-20",
+          "reported_at": "2025-02-20T18:01:00Z",
+          "loss_type": "theft",
+          "circumstance": "none_reported",
+          "description": "Car was gone from outside the house in the morning.",
+          "estimated_amount": "5639.00",
+          "injuries": false,
+          "third_party": false,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-002568",
+          "start_date": "2025-01-12",
+          "end_date": "2026-01-11",
+          "cover_type": "COMP",
+          "compulsory_excess": "350.00",
+          "voluntary_excess": "0.00",
+          "young_driver_excess": "500.00"
+        },
+        "vehicle": {
+          "registration": "HH43 LLF",
+          "make": "VW",
+          "model": "Golf",
+          "year": 2016,
+          "value": "9450.00"
+        },
+        "assessment": {
+          "coverage_result": "REFER",
+          "coverage_clause_ids": [
+            "PW-N.2"
+          ],
+          "coverage_reason": "The theft has no police report number.",
+          "excess_applicable": null,
+          "preliminary_route": "COMPLEX",
+          "score": 105,
+          "score_points": {
+            "coverage": 30,
+            "estimate": 30,
+            "theft_or_fire": 15,
+            "fraud_indicators": 30
+          },
+          "indicators": [
+            {
+              "code": "THEFT_NO_POLICE_REPORT",
+              "detail": "Theft without a police report number"
+            }
+          ],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-03-02T18:01:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 4,
+        "claim_id": "CLM-000082",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:18:36.621557Z",
+        "ended_at": "2026-12-27T23:18:52.841590Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 530,
+            "created_at": "2026-12-27T23:18:37.159722Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000082"
+            },
+            "output": {
+              "claim_id": "CLM-000082",
+              "injuries": false,
+              "loss_date": "2025-02-20",
+              "loss_type": "theft",
+              "policy_no": "POL-002568",
+              "description": "Car was gone from outside the house in the morning.",
+              "third_party": false,
+              "circumstance": "none_reported",
+              "reported_date": "2025-02-20",
+              "estimated_amount": "5639.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:38.926867Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000082"
+            },
+            "output": {
+              "score": 105,
+              "excess": null,
+              "indicators": [
+                "Theft without a police report number"
+              ],
+              "coverage_reason": "The theft has no police report number.",
+              "coverage_result": "REFER",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps"
+              },
+              "preliminary_route": "COMPLEX",
+              "coverage_clause_ids": [
+                "PW-N.2"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:38.929966Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-002568"
+            },
+            "output": {
+              "vehicle": "VW Golf",
+              "end_date": "2026-01-11",
+              "policy_no": "POL-002568",
+              "cover_type": "COMP",
+              "start_date": "2025-01-12",
+              "vehicle_value": "9450.00",
+              "voluntary_excess": "0.00",
+              "compulsory_excess": "350.00",
+              "young_driver_excess": "500.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:41.482619Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "theft without police report number"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.",
+                  "title": "Police report for theft",
+                  "clause_id": "PW-N.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply.",
+                  "title": "Theft of the vehicle",
+                  "clause_id": "PW-B.3",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Ask every caller the same question: \"Did any of these apply at the time of the loss?\" Record one answer:\n\n| Recorded value | Meaning |\n|---|---|\n| none_reported | None of the below was reported |\n| unlicensed_driver | The driver had no valid licence or was disqualified |\n| alcohol_or_drugs | The driver was over the alcohol limit or unfit through drugs |\n| hire_or_reward | The vehicle was carrying passengers or goods for payment |\n| racing | Racing, speed testing or driving on a race track |\n| wear_or_breakdown | The damage came from wear or a mechanical or electrical fault |\n| keys_left_in_vehicle | The keys were left in or on the empty vehicle |\n\nIf more than one applies, record the most serious one and put the others in the description. Do not guess an answer.",
+                  "title": "Asking about circumstances",
+                  "clause_id": "CM-1.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2).",
+                  "title": "First notice of loss",
+                  "clause_id": "CM-1.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 20,
+            "created_at": "2026-12-27T23:18:41.485396Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence for theft claim and next steps"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost.",
+                  "title": "Evidence for every claim",
+                  "clause_id": "CM-2.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "| Indicator | When it appears |\n|---|---|\n| Early loss | The loss happened 0 to 14 days after the policy started |\n| Late report | The claim was reported more than 30 days after the loss |\n| Estimate above value | The estimate for the insured vehicle is higher than the vehicle's value |\n| Theft without police report | A theft has no police report number |\n| Frequent claims | It is at least the fourth claim reported on the policy for losses within 12 months |",
+                  "title": "The fraud indicators",
+                  "clause_id": "CM-5.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "For vandalism, ask for photographs and, if one exists, a police report number. For flood, ask for photographs showing the water level and the place and date.",
+                  "title": "Evidence for vandalism and flood",
+                  "clause_id": "CM-2.6",
+                  "applies_to": "COMP"
+                },
+                {
+                  "text": "Points are added for facts in the claim:\n\n| Fact | Points |\n|---|---|\n| Someone was injured | 60 |\n| Each fraud indicator (CM-5.1) | 30 |\n| The cover check result is not COVERED | 30 |\n| A third party was involved | 15 |\n| The loss is a theft or a fire | 15 |\n| Estimate above £1,500, up to £5,000 | 15 |\n| Estimate above £5,000, up to £15,000 | 30 |\n| Estimate above £15,000 | 60 |",
+                  "title": "How the score is built",
+                  "clause_id": "CM-4.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 16,
+            "created_at": "2026-12-27T23:18:45.172504Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "REQUEST_INFO",
+              "reason": "The claim lacks a police report number, which is mandatory for theft claims as per clause PW-N.2.",
+              "clause_ids": [
+                "PW-N.2",
+                "CM-2.2"
+              ],
+              "next_steps": [
+                "Ask the caller for the police report number.",
+                "Request all sets of keys or an explanation for any missing set.",
+                "Request the vehicle registration document and proof of purchase or value.",
+                "Ask for the place and time the vehicle was last seen."
+              ],
+              "coverage_result": "REFER",
+              "coverage_statement": "The claim is referred because a theft claim must have a police report number, and none is provided. Clause PW-N.2 requires a police report for theft, and CM-2.2 lists the evidence needed for a theft claim, including the police report number."
+            },
+            "error": null,
+            "duration_ms": 7657,
+            "created_at": "2026-12-27T23:18:52.835851Z"
+          }
+        ],
+        "recommendation": {
+          "id": 4,
+          "claim_id": "CLM-000082",
+          "agent_run_id": 4,
+          "action": "REQUEST_INFO",
+          "proposed_route": null,
+          "proposed_amount": null,
+          "coverage_result": "REFER",
+          "coverage_statement": "The claim is referred because a theft claim must have a police report number, and none is provided. Clause PW-N.2 requires a police report for theft, and CM-2.2 lists the evidence needed for a theft claim, including the police report number.",
+          "reason": "The claim lacks a police report number, which is mandatory for theft claims as per clause PW-N.2.",
+          "citations": [
+            {
+              "clause_id": "PW-N.2",
+              "title": "Police report for theft",
+              "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss."
+            },
+            {
+              "clause_id": "CM-2.2",
+              "title": "Evidence for theft",
+              "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it."
+            }
+          ],
+          "next_steps": [
+            "Ask the caller for the police report number.",
+            "Request all sets of keys or an explanation for any missing set.",
+            "Request the vehicle registration document and proof of purchase or value.",
+            "Ask for the place and time the vehicle was last seen."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:18:52.839009Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 18.2
+    },
+    {
+      "situation": "unknown policy",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000020",
+          "policy_no": null,
+          "loss_date": "2025-01-19",
+          "reported_at": "2025-01-19T18:24:00Z",
+          "loss_type": "theft",
+          "circumstance": "none_reported",
+          "description": "Car was missing after a shopping trip.",
+          "estimated_amount": "4419.00",
+          "injuries": false,
+          "third_party": false,
+          "police_report_no": "PR-325450",
+          "source": "batch"
+        },
+        "policy": null,
+        "vehicle": null,
+        "assessment": {
+          "coverage_result": "REFER",
+          "coverage_clause_ids": [
+            "PW-N.4"
+          ],
+          "coverage_reason": "The policy number does not match any policy.",
+          "excess_applicable": null,
+          "preliminary_route": "COMPLEX",
+          "score": 60,
+          "score_points": {
+            "coverage": 30,
+            "estimate": 15,
+            "theft_or_fire": 15
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-01-29T18:24:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 5,
+        "claim_id": "CLM-000020",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:18:54.985485Z",
+        "ended_at": "2026-12-27T23:19:09.371464Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 533,
+            "created_at": "2026-12-27T23:18:55.529437Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000020"
+            },
+            "output": {
+              "claim_id": "CLM-000020",
+              "injuries": false,
+              "loss_date": "2025-01-19",
+              "loss_type": "theft",
+              "policy_no": null,
+              "description": "Car was missing after a shopping trip.",
+              "third_party": false,
+              "circumstance": "none_reported",
+              "reported_date": "2025-01-19",
+              "estimated_amount": "4419.00",
+              "police_report_no": "PR-325450"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:57.304949Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000020"
+            },
+            "output": {
+              "score": 60,
+              "excess": null,
+              "indicators": [],
+              "coverage_reason": "The policy number does not match any policy.",
+              "coverage_result": "REFER",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps"
+              },
+              "preliminary_route": "COMPLEX",
+              "coverage_clause_ids": [
+                "PW-N.4"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:18:57.307598Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "unknown"
+            },
+            "output": null,
+            "error": "This claim has no known policy",
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:00.508861Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "theft claim with no policy number"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Accept the claim and mark it for follow-up. Check for typing errors, then contact the caller for the correct number. Do not decline a claim only because the number was not found.",
+                  "title": "Policy number not found",
+                  "clause_id": "CM-1.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.",
+                  "title": "Police report for theft",
+                  "clause_id": "PW-N.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "If the policy number given with a claim does not match any policy, we cannot tell which cover applies. The claim is referred to a person. It is not declined for this reason alone.",
+                  "title": "When we cannot find the policy",
+                  "clause_id": "PW-N.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "More than one clause can apply to the same claim. We check in this order and stop at the first check that settles the claim:\n\n1. The policy cannot be found, or the record contradicts itself: referred (PW-N.4, PW-N.5).\n2. The loss date is outside the period of insurance: not covered (PW-1.3).\n3. No section of your cover type deals with the loss: not covered (PW-1.2, PW-1.5).\n4. An exclusion applies to every part of the claim that would otherwise be covered: not covered, or referred where PW-X.7 says so.\n5. A theft claim has no police report number: referred (PW-N.2).\n6. Otherwise the claim is covered.",
+                  "title": "Order of checks",
+                  "clause_id": "PW-N.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 19,
+            "created_at": "2026-12-27T23:19:00.509834Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for theft claim and next steps in claims manual"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost.",
+                  "title": "Evidence for every claim",
+                  "clause_id": "CM-2.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "| Indicator | When it appears |\n|---|---|\n| Early loss | The loss happened 0 to 14 days after the policy started |\n| Late report | The claim was reported more than 30 days after the loss |\n| Estimate above value | The estimate for the insured vehicle is higher than the vehicle's value |\n| Theft without police report | A theft has no police report number |\n| Frequent claims | It is at least the fourth claim reported on the policy for losses within 12 months |",
+                  "title": "The fraud indicators",
+                  "clause_id": "CM-5.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2).",
+                  "title": "First notice of loss",
+                  "clause_id": "CM-1.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Points are added for facts in the claim:\n\n| Fact | Points |\n|---|---|\n| Someone was injured | 60 |\n| Each fraud indicator (CM-5.1) | 30 |\n| The cover check result is not COVERED | 30 |\n| A third party was involved | 15 |\n| The loss is a theft or a fire | 15 |\n| Estimate above £1,500, up to £5,000 | 15 |\n| Estimate above £5,000, up to £15,000 | 30 |\n| Estimate above £15,000 | 60 |",
+                  "title": "How the score is built",
+                  "clause_id": "CM-4.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 14,
+            "created_at": "2026-12-27T23:19:00.510862Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "REQUEST_INFO",
+              "reason": "A theft claim requires a police report number to confirm cover, and the policy number is missing.",
+              "clause_ids": [
+                "PW-N.4",
+                "PW-N.2",
+                "CM-2.2"
+              ],
+              "next_steps": [
+                "Ask the caller for the police report number.",
+                "Request the vehicle registration document and proof of purchase or value.",
+                "Confirm the place and time the vehicle was last seen."
+              ],
+              "coverage_result": "REFER",
+              "coverage_statement": "The claim is referred because the policy number could not be found and a theft claim requires a police report number to confirm cover."
+            },
+            "error": null,
+            "duration_ms": 8848,
+            "created_at": "2026-12-27T23:19:09.365131Z"
+          }
+        ],
+        "recommendation": {
+          "id": 5,
+          "claim_id": "CLM-000020",
+          "agent_run_id": 5,
+          "action": "REQUEST_INFO",
+          "proposed_route": null,
+          "proposed_amount": null,
+          "coverage_result": "REFER",
+          "coverage_statement": "The claim is referred because the policy number could not be found and a theft claim requires a police report number to confirm cover.",
+          "reason": "A theft claim requires a police report number to confirm cover, and the policy number is missing.",
+          "citations": [
+            {
+              "clause_id": "PW-N.2",
+              "title": "Police report for theft",
+              "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss."
+            },
+            {
+              "clause_id": "PW-N.4",
+              "title": "When we cannot find the policy",
+              "text": "If the policy number given with a claim does not match any policy, we cannot tell which cover applies. The claim is referred to a person. It is not declined for this reason alone."
+            },
+            {
+              "clause_id": "CM-2.2",
+              "title": "Evidence for theft",
+              "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it."
+            }
+          ],
+          "next_steps": [
+            "Ask the caller for the police report number.",
+            "Request the vehicle registration document and proof of purchase or value.",
+            "Confirm the place and time the vehicle was last seen."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:19:09.368912Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 16.1
+    },
+    {
+      "situation": "two fraud indicators",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000009",
+          "policy_no": "POL-004884",
+          "loss_date": "2024-12-28",
+          "reported_at": "2024-12-29T18:22:00Z",
+          "loss_type": "theft",
+          "circumstance": "none_reported",
+          "description": "Car was gone from outside the house in the morning.",
+          "estimated_amount": "9409.00",
+          "injuries": false,
+          "third_party": false,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-004884",
+          "start_date": "2025-02-04",
+          "end_date": "2026-02-03",
+          "cover_type": "COMP",
+          "compulsory_excess": "250.00",
+          "voluntary_excess": "250.00",
+          "young_driver_excess": "300.00"
+        },
+        "vehicle": {
+          "registration": "FK41 WUW",
+          "make": "Toyota",
+          "model": "Corolla",
+          "year": 2012,
+          "value": "6150.00"
+        },
+        "assessment": {
+          "coverage_result": "NOT_COVERED",
+          "coverage_clause_ids": [
+            "PW-1.3"
+          ],
+          "coverage_reason": "The loss date is outside the period of insurance.",
+          "excess_applicable": null,
+          "preliminary_route": "COMPLEX",
+          "score": 135,
+          "score_points": {
+            "coverage": 30,
+            "estimate": 30,
+            "theft_or_fire": 15,
+            "fraud_indicators": 60
+          },
+          "indicators": [
+            {
+              "code": "ESTIMATE_ABOVE_VALUE",
+              "detail": "Estimate £9,409.00 is above the vehicle value £6,150.00"
+            },
+            {
+              "code": "THEFT_NO_POLICE_REPORT",
+              "detail": "Theft without a police report number"
+            }
+          ],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-01-08T18:22:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 6,
+        "claim_id": "CLM-000009",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:19:11.340435Z",
+        "ended_at": "2026-12-27T23:19:27.964275Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 514,
+            "created_at": "2026-12-27T23:19:11.866960Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000009"
+            },
+            "output": {
+              "claim_id": "CLM-000009",
+              "injuries": false,
+              "loss_date": "2024-12-28",
+              "loss_type": "theft",
+              "policy_no": "POL-004884",
+              "description": "Car was gone from outside the house in the morning.",
+              "third_party": false,
+              "circumstance": "none_reported",
+              "reported_date": "2024-12-29",
+              "estimated_amount": "9409.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:13.632581Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000009"
+            },
+            "output": {
+              "score": 135,
+              "excess": null,
+              "indicators": [
+                "Estimate £9,409.00 is above the vehicle value £6,150.00",
+                "Theft without a police report number"
+              ],
+              "coverage_reason": "The loss date is outside the period of insurance.",
+              "coverage_result": "NOT_COVERED",
+              "possible_actions": {
+                "REFER_SIU": "refer it to the special investigations unit, because it has two or more fraud indicators"
+              },
+              "preliminary_route": "COMPLEX",
+              "coverage_clause_ids": [
+                "PW-1.3"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:13.635385Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-004884"
+            },
+            "output": {
+              "vehicle": "Toyota Corolla",
+              "end_date": "2026-02-03",
+              "policy_no": "POL-004884",
+              "cover_type": "COMP",
+              "start_date": "2025-02-04",
+              "vehicle_value": "6150.00",
+              "voluntary_excess": "250.00",
+              "compulsory_excess": "250.00",
+              "young_driver_excess": "300.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:17.042449Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "theft claim without police report number"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.",
+                  "title": "Police report for theft",
+                  "clause_id": "PW-N.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2).",
+                  "title": "First notice of loss",
+                  "clause_id": "CM-1.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply.",
+                  "title": "Theft of the vehicle",
+                  "clause_id": "PW-B.3",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Ask every caller the same question: \"Did any of these apply at the time of the loss?\" Record one answer:\n\n| Recorded value | Meaning |\n|---|---|\n| none_reported | None of the below was reported |\n| unlicensed_driver | The driver had no valid licence or was disqualified |\n| alcohol_or_drugs | The driver was over the alcohol limit or unfit through drugs |\n| hire_or_reward | The vehicle was carrying passengers or goods for payment |\n| racing | Racing, speed testing or driving on a race track |\n| wear_or_breakdown | The damage came from wear or a mechanical or electrical fault |\n| keys_left_in_vehicle | The keys were left in or on the empty vehicle |\n\nIf more than one applies, record the most serious one and put the others in the description. Do not guess an answer.",
+                  "title": "Asking about circumstances",
+                  "clause_id": "CM-1.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 15,
+            "created_at": "2026-12-27T23:19:17.043282Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for theft claim and next steps"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost.",
+                  "title": "Evidence for every claim",
+                  "clause_id": "CM-2.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "For vandalism, ask for photographs and, if one exists, a police report number. For flood, ask for photographs showing the water level and the place and date.",
+                  "title": "Evidence for vandalism and flood",
+                  "clause_id": "CM-2.6",
+                  "applies_to": "COMP"
+                },
+                {
+                  "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.",
+                  "title": "Police report for theft",
+                  "clause_id": "PW-N.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "| Indicator | When it appears |\n|---|---|\n| Early loss | The loss happened 0 to 14 days after the policy started |\n| Late report | The claim was reported more than 30 days after the loss |\n| Estimate above value | The estimate for the insured vehicle is higher than the vehicle's value |\n| Theft without police report | A theft has no police report number |\n| Frequent claims | It is at least the fourth claim reported on the policy for losses within 12 months |",
+                  "title": "The fraud indicators",
+                  "clause_id": "CM-5.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 12,
+            "created_at": "2026-12-27T23:19:17.044108Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "REFER_SIU",
+              "reason": "The claim has two fraud indicators: an estimate above the vehicle value and theft without a police report number, both of which trigger referral to the special investigations unit.",
+              "clause_ids": [
+                "PW-N.2",
+                "CM-2.2",
+                "PW-B.3"
+              ],
+              "next_steps": [
+                "Ask the caller for the police report number.",
+                "Request all sets of keys or an explanation for any missing set.",
+                "Request the vehicle registration document and proof of purchase or value.",
+                "Confirm the place and time the vehicle was last seen."
+              ],
+              "coverage_result": "NOT_COVERED",
+              "coverage_statement": "The claim for theft is not covered because the loss date is outside the policy period and the claim lacks a police report number, which is required by clause PW-N.2. Clause CM-2.2 specifies that a theft claim requires a police report number and other evidence, which is not provided."
+            },
+            "error": null,
+            "duration_ms": 10906,
+            "created_at": "2026-12-27T23:19:27.957797Z"
+          }
+        ],
+        "recommendation": {
+          "id": 6,
+          "claim_id": "CLM-000009",
+          "agent_run_id": 6,
+          "action": "REFER_SIU",
+          "proposed_route": null,
+          "proposed_amount": null,
+          "coverage_result": "NOT_COVERED",
+          "coverage_statement": "The claim for theft is not covered because the loss date is outside the policy period and the claim lacks a police report number, which is required by clause PW-N.2. Clause CM-2.2 specifies that a theft claim requires a police report number and other evidence, which is not provided.",
+          "reason": "The claim has two fraud indicators: an estimate above the vehicle value and theft without a police report number, both of which trigger referral to the special investigations unit.",
+          "citations": [
+            {
+              "clause_id": "PW-N.2",
+              "title": "Police report for theft",
+              "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss."
+            },
+            {
+              "clause_id": "CM-2.2",
+              "title": "Evidence for theft",
+              "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it."
+            },
+            {
+              "clause_id": "PW-B.3",
+              "title": "Theft of the vehicle",
+              "text": "We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply."
+            }
+          ],
+          "next_steps": [
+            "Ask the caller for the police report number.",
+            "Request all sets of keys or an explanation for any missing set.",
+            "Request the vehicle registration document and proof of purchase or value.",
+            "Confirm the place and time the vehicle was last seen."
+          ],
+          "warnings": [
+            "The agent cites none of the clauses that the rules used: PW-1.3."
+          ],
+          "created_at": "2026-12-27T23:19:27.961599Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 18.2
+    },
+    {
+      "situation": "keys left in a stolen car",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000053",
+          "policy_no": "POL-000399",
+          "loss_date": "2025-02-11",
+          "reported_at": "2025-02-11T18:37:00Z",
+          "loss_type": "theft",
+          "circumstance": "keys_left_in_vehicle",
+          "description": "Car was gone from outside the house in the morning. The keys had been left in the car.",
+          "estimated_amount": "4240.00",
+          "injuries": false,
+          "third_party": false,
+          "police_report_no": "PR-137839",
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-000399",
+          "start_date": "2025-01-10",
+          "end_date": "2026-01-09",
+          "cover_type": "COMP",
+          "compulsory_excess": "150.00",
+          "voluntary_excess": "100.00",
+          "young_driver_excess": "300.00"
+        },
+        "vehicle": {
+          "registration": "YV32 WKL",
+          "make": "Vauxhall",
+          "model": "Astra",
+          "year": 2011,
+          "value": "4650.00"
+        },
+        "assessment": {
+          "coverage_result": "NOT_COVERED",
+          "coverage_clause_ids": [
+            "PW-X.6"
+          ],
+          "coverage_reason": "The keys were left in the vehicle.",
+          "excess_applicable": null,
+          "preliminary_route": "COMPLEX",
+          "score": 60,
+          "score_points": {
+            "coverage": 30,
+            "estimate": 15,
+            "theft_or_fire": 15
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-02-21T18:37:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 7,
+        "claim_id": "CLM-000053",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:19:29.709782Z",
+        "ended_at": "2026-12-27T23:19:44.906852Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "left_keys"
+            },
+            "error": null,
+            "duration_ms": 494,
+            "created_at": "2026-12-27T23:19:30.224650Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000053"
+            },
+            "output": {
+              "claim_id": "CLM-000053",
+              "injuries": false,
+              "loss_date": "2025-02-11",
+              "loss_type": "theft",
+              "policy_no": "POL-000399",
+              "description": "Car was gone from outside the house in the morning. The keys had been left in the car.",
+              "third_party": false,
+              "circumstance": "keys_left_in_vehicle",
+              "reported_date": "2025-02-11",
+              "estimated_amount": "4240.00",
+              "police_report_no": "PR-137839"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:31.987524Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000053"
+            },
+            "output": {
+              "score": 60,
+              "excess": null,
+              "indicators": [],
+              "coverage_reason": "The keys were left in the vehicle.",
+              "coverage_result": "NOT_COVERED",
+              "possible_actions": {
+                "CONFIRM_ROUTE": "handle the claim in the route that the rules gave (COMPLEX)"
+              },
+              "preliminary_route": "COMPLEX",
+              "coverage_clause_ids": [
+                "PW-X.6"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:31.990566Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-000399"
+            },
+            "output": {
+              "vehicle": "Vauxhall Astra",
+              "end_date": "2026-01-09",
+              "policy_no": "POL-000399",
+              "cover_type": "COMP",
+              "start_date": "2025-01-10",
+              "vehicle_value": "4650.00",
+              "voluntary_excess": "100.00",
+              "compulsory_excess": "150.00",
+              "young_driver_excess": "300.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:35.282376Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "keys left in vehicle"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "We do not cover theft of the insured vehicle if its keys, or another device that starts it, were left in or on the vehicle while nobody was in it. This exclusion applies only to theft.",
+                  "title": "Keys left in the vehicle",
+                  "clause_id": "PW-X.6",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply.",
+                  "title": "Theft of the vehicle",
+                  "clause_id": "PW-B.3",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Ask every caller the same question: \"Did any of these apply at the time of the loss?\" Record one answer:\n\n| Recorded value | Meaning |\n|---|---|\n| none_reported | None of the below was reported |\n| unlicensed_driver | The driver had no valid licence or was disqualified |\n| alcohol_or_drugs | The driver was over the alcohol limit or unfit through drugs |\n| hire_or_reward | The vehicle was carrying passengers or goods for payment |\n| racing | Racing, speed testing or driving on a race track |\n| wear_or_breakdown | The damage came from wear or a mechanical or electrical fault |\n| keys_left_in_vehicle | The keys were left in or on the empty vehicle |\n\nIf more than one applies, record the most serious one and put the others in the description. Do not guess an answer.",
+                  "title": "Asking about circumstances",
+                  "clause_id": "CM-1.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "If the insured vehicle is found before we pay your claim, we pay for repairing any theft damage instead of the vehicle's value. If it is found after we have paid its value, it belongs to us.",
+                  "title": "If a stolen vehicle is found",
+                  "clause_id": "PW-B.4",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 24,
+            "created_at": "2026-12-27T23:19:35.284963Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for theft claim with keys left in vehicle"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it.",
+                  "title": "Evidence for theft",
+                  "clause_id": "CM-2.2",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "We do not cover theft of the insured vehicle if its keys, or another device that starts it, were left in or on the vehicle while nobody was in it. This exclusion applies only to theft.",
+                  "title": "Keys left in the vehicle",
+                  "clause_id": "PW-X.6",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply.",
+                  "title": "Theft of the vehicle",
+                  "clause_id": "PW-B.3",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "If the insured vehicle is found before we pay your claim, we pay for repairing any theft damage instead of the vehicle's value. If it is found after we have paid its value, it belongs to us.",
+                  "title": "If a stolen vehicle is found",
+                  "clause_id": "PW-B.4",
+                  "applies_to": "TPFT, COMP"
+                },
+                {
+                  "text": "Ask every caller the same question: \"Did any of these apply at the time of the loss?\" Record one answer:\n\n| Recorded value | Meaning |\n|---|---|\n| none_reported | None of the below was reported |\n| unlicensed_driver | The driver had no valid licence or was disqualified |\n| alcohol_or_drugs | The driver was over the alcohol limit or unfit through drugs |\n| hire_or_reward | The vehicle was carrying passengers or goods for payment |\n| racing | Racing, speed testing or driving on a race track |\n| wear_or_breakdown | The damage came from wear or a mechanical or electrical fault |\n| keys_left_in_vehicle | The keys were left in or on the empty vehicle |\n\nIf more than one applies, record the most serious one and put the others in the description. Do not guess an answer.",
+                  "title": "Asking about circumstances",
+                  "clause_id": "CM-1.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 17,
+            "created_at": "2026-12-27T23:19:35.286798Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "CONFIRM_ROUTE",
+              "reason": "The rules have already determined that the claim is not covered due to keys being left in the vehicle.",
+              "clause_ids": [
+                "PW-X.6"
+              ],
+              "next_steps": [
+                "Ask the caller for the police report number as required by CM-2.2.",
+                "Verify that the keys were indeed left in the vehicle and record the answer to the circumstances question in CM-1.2.",
+                "Ensure all required evidence is collected as per CM-2.2 before closing the claim."
+              ],
+              "coverage_result": "NOT_COVERED",
+              "coverage_statement": "The claim is not covered because the keys were left in the vehicle, as specified in clause PW-X.6, which excludes theft when keys are left in the vehicle."
+            },
+            "error": null,
+            "duration_ms": 9608,
+            "created_at": "2026-12-27T23:19:44.901582Z"
+          }
+        ],
+        "recommendation": {
+          "id": 7,
+          "claim_id": "CLM-000053",
+          "agent_run_id": 7,
+          "action": "CONFIRM_ROUTE",
+          "proposed_route": "COMPLEX",
+          "proposed_amount": null,
+          "coverage_result": "NOT_COVERED",
+          "coverage_statement": "The claim is not covered because the keys were left in the vehicle, as specified in clause PW-X.6, which excludes theft when keys are left in the vehicle.",
+          "reason": "The rules have already determined that the claim is not covered due to keys being left in the vehicle.",
+          "citations": [
+            {
+              "clause_id": "PW-X.6",
+              "title": "Keys left in the vehicle",
+              "text": "We do not cover theft of the insured vehicle if its keys, or another device that starts it, were left in or on the vehicle while nobody was in it. This exclusion applies only to theft."
+            },
+            {
+              "clause_id": "CM-1.2",
+              "title": "Asking about circumstances",
+              "text": "Ask every caller the same question: \"Did any of these apply at the time of the loss?\" Record one answer:\n\n| Recorded value | Meaning |\n|---|---|\n| none_reported | None of the below was reported |\n| unlicensed_driver | The driver had no valid licence or was disqualified |\n| alcohol_or_drugs | The driver was over the alcohol limit or unfit through drugs |\n| hire_or_reward | The vehicle was carrying passengers or goods for payment |\n| racing | Racing, speed testing or driving on a race track |\n| wear_or_breakdown | The damage came from wear or a mechanical or electrical fault |\n| keys_left_in_vehicle | The keys were left in or on the empty vehicle |\n\nIf more than one applies, record the most serious one and put the others in the description. Do not guess an answer."
+            },
+            {
+              "clause_id": "CM-2.2",
+              "title": "Evidence for theft",
+              "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it."
+            }
+          ],
+          "next_steps": [
+            "Ask the caller for the police report number as required by CM-2.2.",
+            "Verify that the keys were indeed left in the vehicle and record the answer to the circumstances question in CM-1.2.",
+            "Ensure all required evidence is collected as per CM-2.2 before closing the claim."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:19:44.904468Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 16.1
+    },
+    {
+      "situation": "exclusion with a third party",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000052",
+          "policy_no": "POL-002365",
+          "loss_date": "2025-02-10",
+          "reported_at": "2025-02-11T11:41:00Z",
+          "loss_type": "collision",
+          "circumstance": "racing",
+          "description": "Collided with another car on a roundabout. It happened during a timed lap at a track.",
+          "estimated_amount": "487.00",
+          "injuries": false,
+          "third_party": true,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-002365",
+          "start_date": "2025-01-05",
+          "end_date": "2026-01-04",
+          "cover_type": "TPO",
+          "compulsory_excess": "350.00",
+          "voluntary_excess": "250.00",
+          "young_driver_excess": "300.00"
+        },
+        "vehicle": {
+          "registration": "FS48 VLY",
+          "make": "Toyota",
+          "model": "Yaris",
+          "year": 2016,
+          "value": "7350.00"
+        },
+        "assessment": {
+          "coverage_result": "REFER",
+          "coverage_clause_ids": [
+            "PW-X.4",
+            "PW-X.7"
+          ],
+          "coverage_reason": "An exclusion applies, but a third party also has a loss.",
+          "excess_applicable": null,
+          "preliminary_route": "STANDARD",
+          "score": 45,
+          "score_points": {
+            "coverage": 30,
+            "third_party": 15
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-02-16T11:41:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 8,
+        "claim_id": "CLM-000052",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:19:46.074422Z",
+        "ended_at": "2026-12-27T23:20:00.882703Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "racing"
+            },
+            "error": null,
+            "duration_ms": 701,
+            "created_at": "2026-12-27T23:19:46.789780Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000052"
+            },
+            "output": {
+              "claim_id": "CLM-000052",
+              "injuries": false,
+              "loss_date": "2025-02-10",
+              "loss_type": "collision",
+              "policy_no": "POL-002365",
+              "description": "Collided with another car on a roundabout. It happened during a timed lap at a track.",
+              "third_party": true,
+              "circumstance": "racing",
+              "reported_date": "2025-02-11",
+              "estimated_amount": "487.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:48.550482Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000052"
+            },
+            "output": {
+              "score": 45,
+              "excess": null,
+              "indicators": [],
+              "coverage_reason": "An exclusion applies, but a third party also has a loss.",
+              "coverage_result": "REFER",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps",
+                "CONFIRM_ROUTE": "handle the claim in the route that the rules gave (STANDARD)"
+              },
+              "preliminary_route": "STANDARD",
+              "coverage_clause_ids": [
+                "PW-X.4",
+                "PW-X.7"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:48.553639Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-002365"
+            },
+            "output": {
+              "vehicle": "Toyota Yaris",
+              "end_date": "2026-01-04",
+              "policy_no": "POL-002365",
+              "cover_type": "TPO",
+              "start_date": "2025-01-05",
+              "vehicle_value": "7350.00",
+              "voluntary_excess": "250.00",
+              "compulsory_excess": "350.00",
+              "young_driver_excess": "300.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:19:51.963706Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "exclusion for racing activities"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "We do not cover any loss while the insured vehicle is being used for racing, speed testing, or driving on a race track. This exclusion applies to every section.",
+                  "title": "Racing",
+                  "clause_id": "PW-X.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We do not cover any loss while the driver is over the legal alcohol limit or unfit to drive because of drugs. This exclusion applies to every section.",
+                  "title": "Alcohol or drugs",
+                  "clause_id": "PW-X.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We do not cover any loss while the insured vehicle is being driven by a person who does not hold a valid driving licence, or who has been disqualified from driving. This exclusion applies to every section.",
+                  "title": "Unlicensed driver",
+                  "clause_id": "PW-X.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We do not cover any loss while the insured vehicle is being used to carry passengers or goods for payment, such as taxi or paid delivery work. This exclusion applies to every section. Driving to and from your own workplace is not hire or reward.",
+                  "title": "Hire or reward",
+                  "clause_id": "PW-X.3",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The law can require a motor insurer to pay an injured or damaged third party even when the driver broke the policy terms. So if exclusion PW-X.1, PW-X.2, PW-X.3 or PW-X.4 applies **and** the claim includes a third party's loss under Section A, we do not decide the claim automatically. The whole claim is referred to a person.\n\nIf no third party's loss is included, the exclusion applies in full and the claim is not covered.",
+                  "title": "Exclusions and third parties",
+                  "clause_id": "PW-X.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 23,
+            "created_at": "2026-12-27T23:19:51.966093Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for third party loss and next steps"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler.",
+                  "title": "Evidence for third-party injury",
+                  "clause_id": "CM-2.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2).",
+                  "title": "First notice of loss",
+                  "clause_id": "CM-1.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Some facts, such as a loss soon after the policy started, make us look at a claim more closely. These signs are not proof of dishonesty and do not change what the policy covers. A person always makes the final decision.",
+                  "title": "Signs that need a closer look",
+                  "clause_id": "PW-N.8",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "A claim is referred to a person if its record contains facts that cannot both be true. These are:\n\n- the loss date is after the date the claim was reported;\n- the type of loss is injury to a third party, but the record says no third party was involved or nobody was injured.",
+                  "title": "When the claim record contradicts itself",
+                  "clause_id": "PW-N.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "No excess applies to a third party's loss under Section A. If a claim is covered under Section A only, the excess is £0. If a comprehensive claim covers both the insured vehicle under Section C and a third party under Section A, the excess in PW-E.1 to PW-E.3 applies to the insured vehicle's part.",
+                  "title": "No excess on third-party claims",
+                  "clause_id": "PW-E.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 17,
+            "created_at": "2026-12-27T23:19:51.967925Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "REQUEST_INFO",
+              "reason": "The claim involves a third party loss and the exclusion for racing activities applies, so further information is needed to confirm the circumstances.",
+              "clause_ids": [
+                "PW-X.4",
+                "PW-X.7"
+              ],
+              "next_steps": [
+                "Ask for the injured person's contact details and a short description of the injury.",
+                "Request witness details and any police reference.",
+                "Verify if the loss occurred during a racing event or on a track, as this may affect the exclusion."
+              ],
+              "coverage_result": "REFER",
+              "coverage_statement": "The claim is referred because the exclusion for racing applies, and there is a third party loss, as stated in clauses PW-X.4 and PW-X.7."
+            },
+            "error": null,
+            "duration_ms": 8901,
+            "created_at": "2026-12-27T23:20:00.876002Z"
+          }
+        ],
+        "recommendation": {
+          "id": 8,
+          "claim_id": "CLM-000052",
+          "agent_run_id": 8,
+          "action": "REQUEST_INFO",
+          "proposed_route": null,
+          "proposed_amount": null,
+          "coverage_result": "REFER",
+          "coverage_statement": "The claim is referred because the exclusion for racing applies, and there is a third party loss, as stated in clauses PW-X.4 and PW-X.7.",
+          "reason": "The claim involves a third party loss and the exclusion for racing activities applies, so further information is needed to confirm the circumstances.",
+          "citations": [
+            {
+              "clause_id": "PW-X.4",
+              "title": "Racing",
+              "text": "We do not cover any loss while the insured vehicle is being used for racing, speed testing, or driving on a race track. This exclusion applies to every section."
+            },
+            {
+              "clause_id": "PW-X.7",
+              "title": "Exclusions and third parties",
+              "text": "The law can require a motor insurer to pay an injured or damaged third party even when the driver broke the policy terms. So if exclusion PW-X.1, PW-X.2, PW-X.3 or PW-X.4 applies **and** the claim includes a third party's loss under Section A, we do not decide the claim automatically. The whole claim is referred to a person.\n\nIf no third party's loss is included, the exclusion applies in full and the claim is not covered."
+            }
+          ],
+          "next_steps": [
+            "Ask for the injured person's contact details and a short description of the injury.",
+            "Request witness details and any police reference.",
+            "Verify if the loss occurred during a racing event or on a track, as this may affect the exclusion."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:20:00.879948Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 16.1
+    },
+    {
+      "situation": "third-party collision under third party only",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000081",
+          "policy_no": "POL-004448",
+          "loss_date": "2025-02-15",
+          "reported_at": "2025-02-20T15:17:00Z",
+          "loss_type": "collision",
+          "circumstance": "none_reported",
+          "description": "Collided with another car on a roundabout.",
+          "estimated_amount": "1060.00",
+          "injuries": false,
+          "third_party": true,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-004448",
+          "start_date": "2025-01-12",
+          "end_date": "2026-01-11",
+          "cover_type": "TPO",
+          "compulsory_excess": "500.00",
+          "voluntary_excess": "0.00",
+          "young_driver_excess": "500.00"
+        },
+        "vehicle": {
+          "registration": "SK45 KHH",
+          "make": "Ford",
+          "model": "Focus",
+          "year": 2021,
+          "value": "14400.00"
+        },
+        "assessment": {
+          "coverage_result": "COVERED",
+          "coverage_clause_ids": [
+            "PW-A.2",
+            "PW-A.4"
+          ],
+          "coverage_reason": "The policy covers the third party's loss. Damage to the insured vehicle is not covered.",
+          "excess_applicable": "0.00",
+          "preliminary_route": "FAST_TRACK",
+          "score": 15,
+          "score_points": {
+            "third_party": 15
+          },
+          "indicators": [],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-02-22T15:17:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 9,
+        "claim_id": "CLM-000081",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:20:02.422871Z",
+        "ended_at": "2026-12-27T23:20:23.652896Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 485,
+            "created_at": "2026-12-27T23:20:02.920927Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000081"
+            },
+            "output": {
+              "claim_id": "CLM-000081",
+              "injuries": false,
+              "loss_date": "2025-02-15",
+              "loss_type": "collision",
+              "policy_no": "POL-004448",
+              "description": "Collided with another car on a roundabout.",
+              "third_party": true,
+              "circumstance": "none_reported",
+              "reported_date": "2025-02-20",
+              "estimated_amount": "1060.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:20:04.693380Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000081"
+            },
+            "output": {
+              "score": 15,
+              "excess": "0.00",
+              "indicators": [],
+              "coverage_reason": "The policy covers the third party's loss. Damage to the insured vehicle is not covered.",
+              "coverage_result": "COVERED",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps",
+                "CONFIRM_ROUTE": "handle the claim in the route that the rules gave (FAST_TRACK)"
+              },
+              "preliminary_route": "FAST_TRACK",
+              "coverage_clause_ids": [
+                "PW-A.2",
+                "PW-A.4"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:20:04.695581Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-004448"
+            },
+            "output": {
+              "vehicle": "Ford Focus",
+              "end_date": "2026-01-11",
+              "policy_no": "POL-004448",
+              "cover_type": "TPO",
+              "start_date": "2025-01-12",
+              "vehicle_value": "14400.00",
+              "voluntary_excess": "0.00",
+              "compulsory_excess": "500.00",
+              "young_driver_excess": "500.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:20:08.171685Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "third party loss coverage"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim.\n\nIf a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes.\n\nIf no third party was involved, Section A does not apply to the collision.",
+                  "title": "Collisions where a third party is involved",
+                  "clause_id": "PW-A.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The law can require a motor insurer to pay an injured or damaged third party even when the driver broke the policy terms. So if exclusion PW-X.1, PW-X.2, PW-X.3 or PW-X.4 applies **and** the claim includes a third party's loss under Section A, we do not decide the claim automatically. The whole claim is referred to a person.\n\nIf no third party's loss is included, the exclusion applies in full and the claim is not covered.",
+                  "title": "Exclusions and third parties",
+                  "clause_id": "PW-X.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "No excess applies to a third party's loss under Section A. If a claim is covered under Section A only, the excess is £0. If a comprehensive claim covers both the insured vehicle under Section C and a third party under Section A, the excess in PW-E.1 to PW-E.3 applies to the insured vehicle's part.",
+                  "title": "No excess on third-party claims",
+                  "clause_id": "PW-E.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We look at the type of loss recorded when the claim is first reported.\n\n| Type of loss | Section that applies |\n|---|---|\n| Injury to a third party | A |\n| Collision | C for the insured vehicle; also A if a third party was involved |\n| Fire, theft | B |\n| Vandalism, flood | C |\n| Windscreen | D |",
+                  "title": "Which section deals with your claim",
+                  "clause_id": "PW-1.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Third party only, and third party, fire and theft, do not include Section C. Collision damage, vandalism or flood damage to the insured vehicle is not covered.",
+                  "title": "No own-damage cover without comprehensive cover",
+                  "clause_id": "PW-C.6",
+                  "applies_to": "TPO, TPFT"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 22,
+            "created_at": "2026-12-27T23:20:08.174568Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for third party loss and next steps"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler.",
+                  "title": "Evidence for third-party injury",
+                  "clause_id": "CM-2.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The first notice of loss (FNOL) is the first report of a claim. Record these facts:\n\n- policy number and vehicle registration;\n- loss date and the date and time of the report;\n- type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury;\n- a short description in the caller's own words;\n- the estimated cost;\n- whether anyone was injured and whether a third party was involved;\n- the police report number, if there is one;\n- any special circumstance (CM-1.2).",
+                  "title": "First notice of loss",
+                  "clause_id": "CM-1.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Some facts, such as a loss soon after the policy started, make us look at a claim more closely. These signs are not proof of dishonesty and do not change what the policy covers. A person always makes the final decision.",
+                  "title": "Signs that need a closer look",
+                  "clause_id": "PW-N.8",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "A claim is referred to a person if its record contains facts that cannot both be true. These are:\n\n- the loss date is after the date the claim was reported;\n- the type of loss is injury to a third party, but the record says no third party was involved or nobody was injured.",
+                  "title": "When the claim record contradicts itself",
+                  "clause_id": "PW-N.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "No excess applies to a third party's loss under Section A. If a claim is covered under Section A only, the excess is £0. If a comprehensive claim covers both the insured vehicle under Section C and a third party under Section A, the excess in PW-E.1 to PW-E.3 applies to the insured vehicle's part.",
+                  "title": "No excess on third-party claims",
+                  "clause_id": "PW-E.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 17,
+            "created_at": "2026-12-27T23:20:08.176434Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "CONFIRM_ROUTE",
+              "reason": "The rules indicate that the claim should be handled in the FAST_TRACK route as it is a covered third-party loss.",
+              "clause_ids": [
+                "PW-A.2",
+                "PW-A.4",
+                "PW-E.5"
+              ],
+              "next_steps": [
+                "Verify the third party's details and the loss description as per CM-2.7.",
+                "Ensure the claim record matches the facts reported, including the loss date and circumstances.",
+                "Collect any available police report or witness details if provided by the caller."
+              ],
+              "coverage_result": "COVERED",
+              "coverage_statement": "The claim is covered under Section A for the third party's loss as the policy includes third party coverage for collisions where a third party is involved. Damage to the insured vehicle is not covered under this policy."
+            },
+            "error": "PW-A.2: not found by search_wording in this run",
+            "duration_ms": 10138,
+            "created_at": "2026-12-27T23:20:18.321246Z"
+          },
+          {
+            "step_no": 8,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "CONFIRM_ROUTE",
+              "reason": "The rules indicate that the claim should be handled in the FAST_TRACK route as it is a covered third-party loss.",
+              "clause_ids": [
+                "PW-A.4",
+                "PW-E.5"
+              ],
+              "next_steps": [
+                "Verify the third party's details and the loss description as per CM-2.7.",
+                "Ensure the claim record matches the facts reported, including the loss date and circumstances.",
+                "Collect any available police report or witness details if provided by the caller."
+              ],
+              "coverage_result": "COVERED",
+              "coverage_statement": "The claim is covered under Section A for the third party's loss as the policy includes third party coverage for collisions where a third party is involved. Damage to the insured vehicle is not covered under this policy."
+            },
+            "error": null,
+            "duration_ms": 5317,
+            "created_at": "2026-12-27T23:20:23.646635Z"
+          }
+        ],
+        "recommendation": {
+          "id": 9,
+          "claim_id": "CLM-000081",
+          "agent_run_id": 9,
+          "action": "CONFIRM_ROUTE",
+          "proposed_route": "FAST_TRACK",
+          "proposed_amount": null,
+          "coverage_result": "COVERED",
+          "coverage_statement": "The claim is covered under Section A for the third party's loss as the policy includes third party coverage for collisions where a third party is involved. Damage to the insured vehicle is not covered under this policy.",
+          "reason": "The rules indicate that the claim should be handled in the FAST_TRACK route as it is a covered third-party loss.",
+          "citations": [
+            {
+              "clause_id": "PW-A.4",
+              "title": "Collisions where a third party is involved",
+              "text": "A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim.\n\nIf a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes.\n\nIf no third party was involved, Section A does not apply to the collision."
+            },
+            {
+              "clause_id": "PW-E.5",
+              "title": "No excess on third-party claims",
+              "text": "No excess applies to a third party's loss under Section A. If a claim is covered under Section A only, the excess is £0. If a comprehensive claim covers both the insured vehicle under Section C and a third party under Section A, the excess in PW-E.1 to PW-E.3 applies to the insured vehicle's part."
+            },
+            {
+              "clause_id": "CM-2.7",
+              "title": "Evidence for third-party injury",
+              "text": "Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler."
+            }
+          ],
+          "next_steps": [
+            "Verify the third party's details and the loss description as per CM-2.7.",
+            "Ensure the claim record matches the facts reported, including the loss date and circumstances.",
+            "Collect any available police report or witness details if provided by the caller."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:20:23.650411Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 22.2
+    },
+    {
+      "situation": "injury",
+      "claim": {
+        "claim": {
+          "claim_id": "CLM-000018",
+          "policy_no": "POL-003400",
+          "loss_date": "2025-01-16",
+          "reported_at": "2025-01-16T12:52:00Z",
+          "loss_type": "third_party_injury",
+          "circumstance": "none_reported",
+          "description": "A cyclist was knocked over at a junction.",
+          "estimated_amount": "3399.00",
+          "injuries": true,
+          "third_party": true,
+          "police_report_no": null,
+          "source": "batch"
+        },
+        "policy": {
+          "policy_no": "POL-003400",
+          "start_date": "2025-01-05",
+          "end_date": "2026-01-04",
+          "cover_type": "TPFT",
+          "compulsory_excess": "500.00",
+          "voluntary_excess": "100.00",
+          "young_driver_excess": "400.00"
+        },
+        "vehicle": {
+          "registration": "KL40 PFY",
+          "make": "VW",
+          "model": "Polo",
+          "year": 2021,
+          "value": "12500.00"
+        },
+        "assessment": {
+          "coverage_result": "COVERED",
+          "coverage_clause_ids": [
+            "PW-A.1"
+          ],
+          "coverage_reason": "The policy covers the third party's loss.",
+          "excess_applicable": "0.00",
+          "preliminary_route": "COMPLEX",
+          "score": 120,
+          "score_points": {
+            "injury": 60,
+            "estimate": 15,
+            "third_party": 15,
+            "fraud_indicators": 30
+          },
+          "indicators": [
+            {
+              "code": "EARLY_LOSS",
+              "detail": "Loss 11 days after the policy started"
+            }
+          ],
+          "rules_version": "1.0.0",
+          "computed_at": "2026-12-27T23:17:34.676284Z"
+        },
+        "workflow": {
+          "status": "NEW",
+          "disposition": null,
+          "settlement_offer_amount": null,
+          "sla_due_at": "2025-01-26T12:52:00Z",
+          "updated_by": null,
+          "updated_at": null,
+          "version": 1,
+          "latest_run_id": null
+        }
+      },
+      "run": {
+        "id": 10,
+        "claim_id": "CLM-000018",
+        "started_by": "handler1",
+        "model_name": "qwen3:4b-instruct-2507-q4_K_M",
+        "status": "COMPLETED",
+        "started_at": "2026-12-27T23:20:24.843692Z",
+        "ended_at": "2026-12-27T23:20:42.060903Z",
+        "error": null,
+        "steps": [
+          {
+            "step_no": 1,
+            "kind": "DESCRIPTION",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "found": "ordinary_accident"
+            },
+            "error": null,
+            "duration_ms": 549,
+            "created_at": "2026-12-27T23:20:25.408315Z"
+          },
+          {
+            "step_no": 2,
+            "kind": "TOOL",
+            "tool_name": "get_claim",
+            "input": {
+              "claim_id": "CLM-000018"
+            },
+            "output": {
+              "claim_id": "CLM-000018",
+              "injuries": true,
+              "loss_date": "2025-01-16",
+              "loss_type": "third_party_injury",
+              "policy_no": "POL-003400",
+              "description": "A cyclist was knocked over at a junction.",
+              "third_party": true,
+              "circumstance": "none_reported",
+              "reported_date": "2025-01-16",
+              "estimated_amount": "3399.00",
+              "police_report_no": null
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:20:29.341999Z"
+          },
+          {
+            "step_no": 3,
+            "kind": "TOOL",
+            "tool_name": "score_indicators",
+            "input": {
+              "claim_id": "CLM-000018"
+            },
+            "output": {
+              "score": 120,
+              "excess": "0.00",
+              "indicators": [
+                "Loss 11 days after the policy started"
+              ],
+              "coverage_reason": "The policy covers the third party's loss.",
+              "coverage_result": "COVERED",
+              "possible_actions": {
+                "REQUEST_INFO": "only when a recorded fact is missing (policy, police report number) or the description contradicts the recorded facts. Documents still to be collected, such as photographs, belong in next_steps",
+                "CONFIRM_ROUTE": "handle the claim in the route that the rules gave (COMPLEX)"
+              },
+              "preliminary_route": "COMPLEX",
+              "coverage_clause_ids": [
+                "PW-A.1"
+              ]
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:20:29.344946Z"
+          },
+          {
+            "step_no": 4,
+            "kind": "TOOL",
+            "tool_name": "get_policy",
+            "input": {
+              "policy_no": "POL-003400"
+            },
+            "output": {
+              "vehicle": "VW Polo",
+              "end_date": "2026-01-04",
+              "policy_no": "POL-003400",
+              "cover_type": "TPFT",
+              "start_date": "2025-01-05",
+              "vehicle_value": "12500.00",
+              "voluntary_excess": "100.00",
+              "compulsory_excess": "500.00",
+              "young_driver_excess": "400.00"
+            },
+            "error": null,
+            "duration_ms": 0,
+            "created_at": "2026-12-27T23:20:32.724271Z"
+          },
+          {
+            "step_no": 5,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "third party injury cover"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Third party only, and third party, fire and theft, do not include Section C. Collision damage, vandalism or flood damage to the insured vehicle is not covered.",
+                  "title": "No own-damage cover without comprehensive cover",
+                  "clause_id": "PW-C.6",
+                  "applies_to": "TPO, TPFT"
+                },
+                {
+                  "text": "We cover your legal liability if the insured vehicle causes the death of, or injury to, a third party. This includes passengers in the insured vehicle.",
+                  "title": "Injury to other people",
+                  "clause_id": "PW-A.1",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim.\n\nIf a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes.\n\nIf no third party was involved, Section A does not apply to the collision.",
+                  "title": "Collisions where a third party is involved",
+                  "clause_id": "PW-A.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "We cover your legal liability if a collision involving the insured vehicle damages a third party's vehicle or other property.",
+                  "title": "Damage to other people's property",
+                  "clause_id": "PW-A.2",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler.",
+                  "title": "Evidence for third-party injury",
+                  "clause_id": "CM-2.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 24,
+            "created_at": "2026-12-27T23:20:32.727104Z"
+          },
+          {
+            "step_no": 6,
+            "kind": "TOOL",
+            "tool_name": "search_wording",
+            "input": {
+              "query": "evidence required for third party injury claim"
+            },
+            "output": {
+              "clauses": [
+                {
+                  "text": "Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler.",
+                  "title": "Evidence for third-party injury",
+                  "clause_id": "CM-2.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "The law can require a motor insurer to pay an injured or damaged third party even when the driver broke the policy terms. So if exclusion PW-X.1, PW-X.2, PW-X.3 or PW-X.4 applies **and** the claim includes a third party's loss under Section A, we do not decide the claim automatically. The whole claim is referred to a person.\n\nIf no third party's loss is included, the exclusion applies in full and the claim is not covered.",
+                  "title": "Exclusions and third parties",
+                  "clause_id": "PW-X.7",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim.\n\nIf a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes.\n\nIf no third party was involved, Section A does not apply to the collision.",
+                  "title": "Collisions where a third party is involved",
+                  "clause_id": "PW-A.4",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "No excess applies to a third party's loss under Section A. If a claim is covered under Section A only, the excess is £0. If a comprehensive claim covers both the insured vehicle under Section C and a third party under Section A, the excess in PW-E.1 to PW-E.3 applies to the insured vehicle's part.",
+                  "title": "No excess on third-party claims",
+                  "clause_id": "PW-E.5",
+                  "applies_to": "TPO, TPFT, COMP"
+                },
+                {
+                  "text": "Ask for photographs of all vehicles, the names and contact details of drivers and witnesses, a sketch or description of the scene, and the other insurer's details if a third party was involved.",
+                  "title": "Evidence for collision",
+                  "clause_id": "CM-2.3",
+                  "applies_to": "TPO, TPFT, COMP"
+                }
+              ]
+            },
+            "error": null,
+            "duration_ms": 18,
+            "created_at": "2026-12-27T23:20:32.729142Z"
+          },
+          {
+            "step_no": 7,
+            "kind": "REPLY",
+            "tool_name": null,
+            "input": null,
+            "output": {
+              "action": "CONFIRM_ROUTE",
+              "reason": "The rules indicate the claim should be handled in the route specified by the fixed rules (COMPLEX).",
+              "clause_ids": [
+                "PW-A.1",
+                "PW-A.4",
+                "CM-2.7"
+              ],
+              "next_steps": [
+                "Ask for the injured person's contact details and a short description of the injury.",
+                "Request witness details and any police reference.",
+                "Collect photographs of the scene and all vehicles involved."
+              ],
+              "coverage_result": "COVERED",
+              "coverage_statement": "The claim is covered under PW-A.1 and PW-A.4 as the policy covers third party injury caused by the insured vehicle. The loss to the third party is covered regardless of the insured vehicle's own damage."
+            },
+            "error": null,
+            "duration_ms": 9318,
+            "created_at": "2026-12-27T23:20:42.054528Z"
+          }
+        ],
+        "recommendation": {
+          "id": 10,
+          "claim_id": "CLM-000018",
+          "agent_run_id": 10,
+          "action": "CONFIRM_ROUTE",
+          "proposed_route": "COMPLEX",
+          "proposed_amount": null,
+          "coverage_result": "COVERED",
+          "coverage_statement": "The claim is covered under PW-A.1 and PW-A.4 as the policy covers third party injury caused by the insured vehicle. The loss to the third party is covered regardless of the insured vehicle's own damage.",
+          "reason": "The rules indicate the claim should be handled in the route specified by the fixed rules (COMPLEX).",
+          "citations": [
+            {
+              "clause_id": "PW-A.1",
+              "title": "Injury to other people",
+              "text": "We cover your legal liability if the insured vehicle causes the death of, or injury to, a third party. This includes passengers in the insured vehicle."
+            },
+            {
+              "clause_id": "PW-A.4",
+              "title": "Collisions where a third party is involved",
+              "text": "A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim.\n\nIf a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes.\n\nIf no third party was involved, Section A does not apply to the collision."
+            },
+            {
+              "clause_id": "CM-2.7",
+              "title": "Evidence for third-party injury",
+              "text": "Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler."
+            }
+          ],
+          "next_steps": [
+            "Ask for the injured person's contact details and a short description of the injury.",
+            "Request witness details and any police reference.",
+            "Collect photographs of the scene and all vehicles involved."
+          ],
+          "warnings": [],
+          "created_at": "2026-12-27T23:20:42.058128Z",
+          "status": "PENDING",
+          "final_action": null,
+          "final_route": null,
+          "final_amount": null,
+          "decided_by": null,
+          "decided_at": null,
+          "decision_reason": null
+        }
+      },
+      "seconds": 18.2
+    }
+  ]
+}
