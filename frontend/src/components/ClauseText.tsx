@@ -1,3 +1,19 @@
+import type { CitedClause } from "../api/types";
+
+// One source: closed it shows the clause ID and title, open the text. The text comes from
+// the database, not from the model, so the user can check an answer against it.
+export function ClauseSource({ clause, origin }: { clause: CitedClause; origin?: string }) {
+  return (
+    <details>
+      <summary>
+        <strong>{clause.clause_id}</strong> {clause.title}
+      </summary>
+      {origin && <p className="small">{origin}</p>}
+      <ClauseText text={clause.text} />
+    </details>
+  );
+}
+
 // Shows a clause as it looks in the document. The documents use two kinds of Markdown that
 // would be hard to read as plain text: tables and bold words. Everything stays text for
 // React, so nothing in a clause can run as HTML.

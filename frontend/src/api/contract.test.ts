@@ -4,7 +4,7 @@
 // data. The compiler already forces the test data to have exactly the fields of the types.
 import { describe, expect, it } from "vitest";
 import openApiText from "../../../docs/api/openapi.json?raw";
-import { COVERAGE_LABELS } from "../pages/ClaimDetailPage";
+import { COVERAGE_LABELS } from "../format";
 import {
   sampleChatAnswer,
   sampleClaims,
@@ -13,11 +13,15 @@ import {
   sampleMetrics,
   sampleNewClaim,
   samplePolicy,
+  sampleProposal,
   sampleQuality,
+  sampleRun,
   sampleRuns,
+  sampleWaiting,
   sampleWorkload,
 } from "../test/fakeBackend";
 import {
+  ACTIONS,
   CIRCUMSTANCES,
   CLAIM_STATUSES,
   COVER_TYPES,
@@ -83,6 +87,11 @@ describe("types.ts agrees with openapi.json", () => {
     expect(valuesOf(fields?.document)).toEqual(DOCUMENTS);
   });
 
+  it("offers a team leader every action", () => {
+    const fields = openApi.components.schemas.RecommendationOut.properties;
+    expect(valuesOf(fields?.final_action)?.sort()).toEqual([...ACTIONS].sort());
+  });
+
   it("has a label for every coverage result", () => {
     const values = valuesOf(openApi.components.schemas.Assessment.properties?.coverage_result);
     expect(Object.keys(COVERAGE_LABELS).sort()).toEqual([...(values ?? [])].sort());
@@ -113,6 +122,11 @@ describe("types.ts agrees with openapi.json", () => {
     ["ChatAnswer", sampleChatAnswer()],
     ["Citation", sampleChatAnswer().citations[0]],
     ["SearchedClause", sampleChatAnswer().searched[0]],
+    ["AgentRunOut", sampleRun()],
+    ["AgentStepOut", sampleRun().steps[0]],
+    ["RecommendationOut", sampleProposal()],
+    ["CitedClause", sampleProposal().citations[0]],
+    ["WaitingItem", sampleWaiting()],
   ])("%s has the same fields", (schemaName, sample) => {
     expect(Object.keys(sample ?? {}).sort()).toEqual(fieldsOf(schemaName));
   });

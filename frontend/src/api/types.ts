@@ -350,6 +350,109 @@ export interface ChatAnswer {
   searched: SearchedClause[]; // what the search found, closest first, also for a refusal
 }
 
+// What a proposal of the agent, or a decision of a team leader, does with the claim.
+export type Action =
+  | "CONFIRM_ROUTE"
+  | "CHANGE_ROUTE" // only a team leader can choose this
+  | "REFER_SIU"
+  | "SETTLEMENT_OFFER"
+  | "REQUEST_INFO";
+
+export const ACTIONS: Action[] = [
+  "CONFIRM_ROUTE",
+  "CHANGE_ROUTE",
+  "REFER_SIU",
+  "SETTLEMENT_OFFER",
+  "REQUEST_INFO",
+];
+
+export type RunStatus = "RUNNING" | "COMPLETED" | "FAILED" | "TIMED_OUT" | "STEP_LIMIT";
+
+export interface AgentStep {
+  step_no: number;
+  kind: "DESCRIPTION" | "TOOL" | "REPLY";
+  tool_name: string | null; // only for TOOL
+  input: Record<string, unknown> | null;
+  output: Record<string, unknown> | null;
+  error: string | null; // a failed look-up, or why the reply was refused
+  duration_ms: number;
+  created_at: string;
+}
+
+export interface CitedClause {
+  clause_id: string;
+  title: string;
+  text: string;
+}
+
+// The agent's proposal, and the team leader's decision once there is one.
+export interface Recommendation {
+  id: number;
+  claim_id: string;
+  agent_run_id: number;
+  action: Action;
+  proposed_route: Route | null;
+  proposed_amount: string | null;
+  coverage_result: CoverageResult;
+  coverage_statement: string;
+  reason: string;
+  citations: CitedClause[];
+  next_steps: string[];
+  warnings: string[];
+  created_at: string;
+  status: "PENDING" | "APPROVED" | "OVERRIDDEN" | "REJECTED";
+  final_action: Action | null;
+  final_route: Route | null;
+  final_amount: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_reason: string | null;
+}
+
+// GET /api/v1/agent-runs/{run_id}, also the answer of POST /claims/{claim_id}/triage
+export interface AgentRun {
+  id: number;
+  claim_id: string;
+  started_by: string;
+  model_name: string;
+  status: RunStatus;
+  started_at: string;
+  ended_at: string | null;
+  error: string | null; // why there is no proposal
+  steps: AgentStep[]; // grows while the run works
+  recommendation: Recommendation | null;
+}
+
+// One item of GET /api/v1/recommendations (team leaders only)
+export interface WaitingItem {
+  id: number;
+  agent_run_id: number;
+  claim_id: string;
+  loss_type: LossType;
+  estimated_amount: string;
+  sla_due_at: string | null;
+  action: Action;
+  proposed_route: Route | null;
+  proposed_amount: string | null;
+  coverage_result: CoverageResult;
+  warnings: string[];
+  created_at: string;
+  started_by: string;
+}
+
+export interface WaitingPage {
+  items: WaitingItem[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+// POST /api/v1/recommendations/{id}/approve. Without an override the proposal counts.
+export interface Approval {
+  override?: { action: Action; route?: Route; amount?: string };
+  reason?: string;
+}
+
 export interface ErrorDetail {
   field: string; // e.g. "body.loss_date"
   problem: string;

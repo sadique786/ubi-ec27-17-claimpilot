@@ -1,5 +1,7 @@
 // The one place that talks HTTP to the backend.
 import type {
+  AgentRun,
+  Approval,
   ChatAnswer,
   ChatQuestion,
   ClaimDetail,
@@ -11,6 +13,7 @@ import type {
   LossType,
   Me,
   NewClaim,
+  Recommendation,
   Route,
   SortOrder,
   Token,
@@ -117,6 +120,30 @@ export function askQuestion(token: string, question: ChatQuestion): Promise<Chat
     token,
     method: "POST",
     body: JSON.stringify(question),
+  });
+}
+
+// Answers at once; the agent then works in the background.
+export function startTriage(token: string, claimId: string): Promise<AgentRun> {
+  return apiFetch<AgentRun>(`/claims/${encodeURIComponent(claimId)}/triage`, {
+    token,
+    method: "POST",
+  });
+}
+
+export function approve(token: string, id: number, approval: Approval): Promise<Recommendation> {
+  return apiFetch<Recommendation>(`/recommendations/${id}/approve`, {
+    token,
+    method: "POST",
+    body: JSON.stringify(approval),
+  });
+}
+
+export function reject(token: string, id: number, reason: string): Promise<Recommendation> {
+  return apiFetch<Recommendation>(`/recommendations/${id}/reject`, {
+    token,
+    method: "POST",
+    body: JSON.stringify({ reason }),
   });
 }
 

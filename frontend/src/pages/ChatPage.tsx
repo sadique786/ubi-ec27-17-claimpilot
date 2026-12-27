@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router";
 import { ApiError, askQuestion, isUnauthenticated } from "../api/client";
 import {
   COVER_TYPES,
   DOCUMENTS,
   type ChatAnswer,
   type ChatQuestion,
-  type Citation,
+  type ClaimDetail,
   type CoverType,
   type DocumentId,
 } from "../api/types";
-import { SESSION_ENDED } from "../api/useApi";
+import { SESSION_ENDED, useApi } from "../api/useApi";
 import { useAuth } from "../auth/AuthContext";
-import { ClauseText } from "../components/ClauseText";
+import { AgentRunView, useAgentRun } from "../components/AgentRunView";
+import { ClauseSource } from "../components/ClauseText";
+import { RequestState } from "../components/RequestState";
 import { COVER_LABELS, humanize } from "../format";
 
 // The three questions that the assignment names.
@@ -153,6 +156,8 @@ export function ChatPage() {
         </div>
       </form>
 
+      <AgentTrace />
+
       <ol className="exchanges" aria-label="Questions and answers">
         {exchanges.map((exchange) => (
           <li key={exchange.id} className="panel">
@@ -214,7 +219,11 @@ function ReplyView({
         <>
           <h3>Sources</h3>
           {answer.citations.map((citation) => (
-            <Source key={citation.clause_id} citation={citation} />
+            <ClauseSource
+              key={citation.clause_id}
+              clause={citation}
+              origin={`${citation.document}, ${citation.section}`}
+            />
           ))}
         </>
       )}
@@ -222,17 +231,53 @@ function ReplyView({
   );
 }
 
-// The clause text comes from the database, so the user can check the answer against it.
-function Source({ citation }: { citation: Citation }) {
+// What the agent did on one claim, to read next to the chat. The claim is in the URL
+// (?claim=CLM-000001), so the claim page can link to it. Decisions are made there, not here.
+function AgentTrace() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const claimId = searchParams.get("claim");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = String(new FormData(event.currentTarget).get("claim")).trim().toUpperCase();
+    setSearchParams(text === "" ? {} : { claim: text });
+  }
+
   return (
-    <details>
-      <summary>
-        <strong>{citation.clause_id}</strong> {citation.title}
-      </summary>
-      <p className="small">
-        {citation.document}, {citation.section}
-      </p>
-      <ClauseText text={citation.text} />
+    <details className="panel agent-trace" open={claimId !== null}>
+      <summary>Agent&apos;s work on a claim</summary>
+      <form onSubmit={handleSubmit} className="chat-options">
+        <label>
+          Claim ID
+          <input key={claimId} name="claim" defaultValue={claimId ?? ""} maxLength={40} />
+        </label>
+        <button type="submit" className="secondary">
+          Show
+        </button>
+      </form>
+      {claimId !== null && <ClaimTrace claimId={claimId} />}
     </details>
   );
+}
+
+function ClaimTrace({ claimId }: { claimId: string }) {
+  const { state, retry } = useApi<ClaimDetail>(`/claims/${encodeURIComponent(claimId)}`);
+  if (state.kind === "error" && (state.error.status === 404 || state.error.status === 422)) {
+    return <p role="alert">There is no claim with this ID.</p>;
+  }
+  if (state.kind !== "ready") return <RequestState state={state} what="claim" onRetry={retry} />;
+  const runId = state.data.workflow.latest_run_id;
+  return (
+    <>
+      <p>
+        <Link to={`/claims/${encodeURIComponent(claimId)}`}>Open claim {claimId}</Link>
+      </p>
+      {runId === null ? <p>The agent has not worked on this claim yet.</p> : <Trace runId={runId} />}
+    </>
+  );
+}
+
+function Trace({ runId }: { runId: number }) {
+  const { state, retry } = useAgentRun(runId);
+  return <AgentRunView state={state} onRetry={retry} />;
 }

@@ -38,6 +38,12 @@ export function Layout() {
             <NavLink to="/claims/new" onClick={() => setMenuOpen(false)}>
               New claim
             </NavLink>
+            {/* Only a convenience: the server refuses the list to anyone else. */}
+            {session?.user.role === "team_leader" && (
+              <NavLink to="/approvals" onClick={() => setMenuOpen(false)}>
+                Approvals
+              </NavLink>
+            )}
             <NavLink to="/chat" onClick={() => setMenuOpen(false)}>
               Wording chat
             </NavLink>

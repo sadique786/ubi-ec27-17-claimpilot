@@ -12,7 +12,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing; [screenshots](../evidence/m4/README.md) | M3, M4 | Tested |
 | FR-M05 | RAG over student-written wording and manual | corpus/ + pipelines/ingest + ai/rag | Ingestion tests; RAG evaluation (AC-12) | M5 | **Partial**: four answers of run 1 left out required facts |
 | FR-M06 | Agent gives coverage check + next steps | ai/agent + backend/app/agent_tools.py + services/agent_runs.py + core/actions.py | tests/unit/ai/test_agent.py (scripted model), tests/api/test_agent_tools.py, tests/api/test_agent_runs.py; agent evaluation (M6.5) | M6 | In progress |
-| FR-M07 | Team-leader approval before any disposition or settlement | services/recommendations.py + core/settlement.py + Approval screen (M6.4) | tests/api/test_recommendations.py: 401, 403 and every action; audit SQL test | M6 | In progress |
+| FR-M07 | Team-leader approval before any disposition or settlement | services/recommendations.py + core/settlement.py + DecisionForm and Approvals screen | tests/api/test_recommendations.py: 401, 403 and every action; audit SQL test; frontend/src/pages/Agent.test.tsx | M6 | Tested |
 | 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + Data quality screen | Test per check; component tests; [screenshot](../evidence/m4/data-quality-1280.png) | M2, M4 | Tested |
 | AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M2 (first), M7 (final) | Tested |
 | AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Tested |
@@ -26,7 +26,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
 | AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3, M6.1 (approval endpoints) | Tested |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | [RAG evaluation report](../evidence/ac12/README.md), run 1: 20 questions, 4 unanswerable, 4 of 4 declined. The project's own target for correct answers is a separate line in the report: 12 of 16, target 14, failed | M5 | Tested |
-| AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by services/agent_runs.py → agent_runs/agent_steps, GET /agent-runs/{run_id} + trace panel (M6.4) | tests/api/test_agent_runs.py; demo | M6 | In progress (stored and readable through the API; the panel follows in M6.4) |
+| AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by services/agent_runs.py → agent_runs/agent_steps, GET /agent-runs/{run_id} + AgentRunView on the claim and chat screens | tests/api/test_agent_runs.py, frontend/src/pages/Agent.test.tsx; demo | M6 | Tested |
 | AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Tested |
 | NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | Tested |

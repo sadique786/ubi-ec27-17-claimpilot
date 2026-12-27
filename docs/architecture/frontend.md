@@ -8,14 +8,15 @@ React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thi
 |---|---|---|
 | `/login` | Sign-in form | Public; a signed-in user goes to the page they wanted, or to `/claims` |
 | `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
-| `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, workflow, history | Signed in; the API enforces it again |
+| `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, agent (start, steps, proposal, a team leader's decision), workflow, history | Signed in; the API enforces it again |
 | `/claims/new` | New claim form (first notice of loss) | Signed in, both roles; the API enforces it again |
-| `/chat` | Wording chat: a question about the policy wording or the claims manual, answers with their source clauses | Signed in, both roles; the API enforces it again |
+| `/approvals` | Proposals that wait for a decision; each row opens the claim | In the menu for team leaders only; the API enforces it (403) |
+| `/chat` | Wording chat: a question about the policy wording or the claims manual, answers with their source clauses. Also the agent's work on one claim, read-only (`?claim=CLM-000001`) | Signed in, both roles; the API enforces it again |
 | `/overview` | Live work per queue and status, and three charts of the last pipeline run | Signed in; the API enforces it again |
 | `/data-quality` | The checks of the last pipeline run; run history | Signed in; the run history only for team leaders, which the API enforces (403) |
 | anything else | Redirect to `/claims` | |
 
-Planned: approvals (M6). A screen appears in the menu when it is built.
+A screen appears in the menu when it is built.
 
 ## Where state lives
 
@@ -52,8 +53,8 @@ sequenceDiagram
 | File | Responsibility |
 |---|---|
 | `src/api/types.ts` | Hand-written copies of the API's response models, and the value lists for the filters |
-| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError` (with the problem per field), builds the queue's path, saves a new claim, asks a question |
-| `src/api/useApi.ts` | `useApi<ClaimPage>("/claims?page=2")`: loads a GET path, ignores outdated answers, retries, signs out on 401 |
+| `src/api/client.ts` | The only code that calls `fetch`: adds the token, turns the backend error shape into `ApiError` (with the problem per field), builds the queue's path, saves a new claim, asks a question, starts the agent, sends a decision |
+| `src/api/useApi.ts` | `useApi<ClaimPage>("/claims?page=2")`: loads a GET path, ignores outdated answers, retries, asks again every two seconds while a run works, signs out on 401. `useSubmit()`: the same for a button that sends something |
 | `src/auth/AuthContext.tsx` | Signed-in session (token + user) in memory; `login`, `logout`, `useAuth()` |
 | `src/auth/RequireAuth.tsx` | Sends signed-out visitors to `/login` and remembers the page they wanted |
 | `src/components/Layout.tsx` | Menu, user and sign out around every signed-in screen |
@@ -61,6 +62,8 @@ sequenceDiagram
 | `src/components/Fact.tsx` | One name and value line, used by the claim detail and the new claim form |
 | `src/components/Pager.tsx` | Previous and Next for any paginated answer; offers the last page when the number in the URL is too high |
 | `src/components/ClauseText.tsx` | A clause with its tables and bold words, without a Markdown library |
+| `src/components/AgentRunView.tsx` | One run of the agent: proposal, clauses, warnings, decision, steps. The claim page and the wording chat share it |
+| `src/components/DecisionForm.tsx` | Approve, decide something else, or reject |
 | `src/components/BarChart.tsx` | A table with a bar in each row, for claims by route and by loss type |
 | `src/components/MonthChart.tsx` | Stacked columns per month (SVG), with the same numbers as a table |
 | `src/pages/` | One file per screen |
@@ -94,6 +97,10 @@ sequenceDiagram
 - **A handler's browser never asks for the run history.** This is only convenience: the API refuses the request anyway.
 - **The wording chat shows the source next to the answer.** Each cited clause opens to its full text, which comes from the database and not from the model, so a handler can check the answer. "Not found in the available sources." is an answer; a technical failure is an error with "Try again". A fixed line says that answers do not decide a claim.
 - **One question at a time, and each stands alone.** The model needs up to 90 seconds, so "Ask" and the examples wait for the running answer. The newest answer is on top, under the question box.
+- **The agent's panel stands next to the rule results,** so a team leader can compare both. Warnings come first. Every step opens to what was asked and what came back.
+- **The page asks for a running agent every two seconds** and stops when the run has ended. It then loads the claim again, because the status has changed.
+- **No decision is preselected.** Approving is always a choice. Which offer or route is allowed is decided by the server, and its answer names the limit.
+- **Decisions are made only on the claim page,** next to the facts. The approvals list and the wording chat link to it.
 - **One error shape.** Every failed request becomes an `ApiError` with the server's safe message; network failures and non-JSON error pages get a fixed generic message.
 - No state, data-fetching or UI libraries (ADR-002): `useState`, `useEffect`, one context and plain CSS.
 

@@ -1,5 +1,5 @@
 // Small display helpers. They only change how values look, never the values themselves.
-import type { CoverType, Role } from "./api/types";
+import type { Action, CoverageResult, CoverType, Role, Route } from "./api/types";
 
 // "AWAITING_APPROVAL" -> "Awaiting approval", "third_party_injury" -> "Third party injury",
 // "SIU_REFERRAL" -> "SIU referral" (an abbreviation: special investigations unit)
@@ -17,6 +17,31 @@ export const COVER_LABELS: Record<CoverType, string> = {
   TPFT: "Third party, fire, theft",
   COMP: "Comprehensive",
 };
+
+export const COVERAGE_LABELS: Record<CoverageResult, string> = {
+  COVERED: "Covered",
+  NOT_COVERED: "Not covered",
+  REFER: "Refer: a person must decide",
+};
+
+export const ACTION_LABELS: Record<Action, string> = {
+  CONFIRM_ROUTE: "Confirm the route of the rules",
+  CHANGE_ROUTE: "Change the route",
+  REFER_SIU: "Refer to special investigations (SIU)",
+  SETTLEMENT_OFFER: "Settlement offer (simulated)",
+  REQUEST_INFO: "Ask for more information",
+};
+
+// "Settlement offer (simulated): £460.00", "Confirm the route of the rules: Fast track"
+export function actionText(action: Action, route: Route | null, amount: string | null): string {
+  if (action === "SETTLEMENT_OFFER" && amount !== null) {
+    return `${ACTION_LABELS[action]}: ${formatMoney(amount)}`;
+  }
+  const withRoute = action === "CONFIRM_ROUTE" || action === "CHANGE_ROUTE";
+  return withRoute && route !== null
+    ? `${ACTION_LABELS[action]}: ${humanize(route)}`
+    : ACTION_LABELS[action];
+}
 
 // Shown in UTC so every user (and every test run) sees the same text.
 const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
