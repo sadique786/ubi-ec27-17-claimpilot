@@ -8,7 +8,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 
 **Exact contract:** [openapi.json](openapi.json) is generated from the code, and a test fails if the two differ. This page explains it.
 
-## Implemented (M1.4, M3.1 to M3.4, M5.3)
+## Implemented (M1.4, M3.1 to M3.4, M5.3, M6.1)
 
 | Method and path | Auth | Purpose |
 |---|---|---|
@@ -25,6 +25,9 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | GET `/api/v1/data-quality/latest` | any role | The quality checks of the last finished run |
 | GET `/api/v1/pipeline/runs` | team leader | Run history, newest first, paginated |
 | POST `/api/v1/chat` | any role | One question about the policy wording or the claims manual, answered with its sources |
+| GET `/api/v1/recommendations` | team leader | Proposals that wait for a decision, oldest first, paginated |
+| POST `/api/v1/recommendations/{recommendation_id}/approve` | team leader | Approve a proposal, or override it with another action |
+| POST `/api/v1/recommendations/{recommendation_id}/reject` | team leader | Reject a proposal |
 
 ### GET /api/v1/claims
 
@@ -150,6 +153,32 @@ The values show the format, not a real answer.
 - An answer takes seconds to a minute, depending on the machine. nginx waits 100 seconds for this address.
 - The question is not written to the log. The clause IDs, the result and the time are.
 
+### Recommendations
+
+Proposals of the agent, and a team leader's decision on them ([ADR-008](../adr/ADR-008-route-and-disposition.md), amendment 1). A handler gets 403 on all three endpoints, even for an ID that does not exist.
+
+`GET /recommendations` returns `{items, total, page, size}`. Each item has the claim (`claim_id`, `loss_type`, `estimated_amount`, `sla_due_at`), the proposal (`action`, `proposed_route`, `proposed_amount`, `coverage_result`, `warnings`), `created_at` and `started_by`.
+
+**Approve** with `{}`, or with an optional `reason`. **Override** by sending another action. The reason is then required:
+
+```json
+{"override": {"action": "SETTLEMENT_OFFER", "amount": "500.00"}, "reason": "Old damage on the door"}
+```
+
+| `override.action` | Also needed |
+|---|---|
+| `CONFIRM_ROUTE`, `REFER_SIU`, `REQUEST_INFO` | Nothing |
+| `CHANGE_ROUTE` | `route`: FAST_TRACK, STANDARD or COMPLEX, but not the route of the rules |
+| `SETTLEMENT_OFFER` | `amount`: above 0, at most 2 decimal places, up to the limit of this claim |
+
+**Reject** with `{"reason": "..."}`. A reason has 1 to 1,000 characters.
+
+- **200:** the whole recommendation: the proposal with its `citations`, `next_steps` and `warnings`, and the decision (`status`, `final_action`, `final_route`, `final_amount`, `decided_by`, `decided_at`, `decision_reason`). The new state of the claim is in `GET /claims/{claim_id}`, and its history has a new entry `RECOMMENDATION_APPROVED`, `RECOMMENDATION_OVERRIDDEN` or `RECOMMENDATION_REJECTED`.
+- **409:** the recommendation was already decided, or the proposed offer is no longer allowed because the rules ran again.
+- **422:** the override is not allowed on this claim. `details` names the field and the reason, for example the highest possible offer.
+
+Until M6.3 nothing creates a recommendation, so the list is empty.
+
 ## Tokens
 
 JWT HS256 signed with `JWT_SECRET` (≥ 32 characters; the backend refuses to start otherwise). Claims: `sub` (user id), `role`, `iat`, `exp` (30 minutes). Only HS256 is accepted, so unsigned (`alg: none`) tokens fail. A token stops working as soon as its user is deactivated, because the user is re-read on every request.
@@ -165,9 +194,9 @@ Every error, including 404, 405, 422 and 500, has the same shape and an `X-Reque
 | Status | code |
 |---|---|
 | 401 | UNAUTHENTICATED (missing, invalid, expired token; failed login, the same message for unknown user and wrong password) |
-| 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; first used on `/pipeline/runs`) |
+| 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; used on `/pipeline/runs` and `/recommendations`) |
 | 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED |
-| 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), or a unique or foreign key rule in the database refused the write |
+| 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), a recommendation that was already decided, or a unique or foreign key rule in the database refused the write |
 | 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed. Also used, without details, when the database refuses a value |
 | 500 | INTERNAL_ERROR with the fixed message "Internal server error"; the real exception is only logged, with the request id |
 | 503 | SERVICE_UNAVAILABLE: the database cannot be reached or has no free connection, or `/chat` got no answer from the model |

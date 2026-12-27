@@ -14,7 +14,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M3 Backend + database | 25 to 26 Dec (planned 14 to 16 Dec) | Verified: exit criteria met, see the M3 review below |
 | M4 Frontend | 26 Dec (planned 17 to 19 Dec) | Verified: exit criteria met, see the M4 review below |
 | M5 RAG + evaluation | from 26 Dec (planned 20 to 22 Dec) | In progress |
-| M6 Agent + approval | 23 to 26 Dec | Planned |
+| M6 Agent + approval | from 26 Dec (planned 23 to 26 Dec) | In progress |
 | M7 Acceptance evidence | 27 to 28 Dec | Planned |
 | M8 Docs + deck | 29 to 30 Dec | Planned |
 
@@ -138,7 +138,19 @@ M5 exit criteria: all 4 unanswerable final questions refused, an expected clause
 | M5.4 | Wording chat screen (`/chat`), clause text with its tables | Tested (local) | 2026-12-26, Claude's workspace: 142/142 frontend tests passed, lint, typecheck and build clean. In Chromium against the real backend, PostgreSQL and Ollama: a question with its answer and opened source, and a refusal. At 1280 and 375 px, with scripted answers: loading, answer, refusal and error, without sideways scrolling. Screenshots with real answers follow in M5.5, because Sadique must not see any answer before the final questions are committed |
 | M5.5 | Evaluation script (`ai/eval/rag_evaluation.py`), ADR-013, [steps for the final run](../testing/rag_question_guide.md#the-final-run); then the run, its report and the milestone review | In progress | 2026-12-26, Claude's workspace: script tested, 334/334 unit and acceptance tests passed, ruff clean, 3/3 import contracts kept. Tried on four tuning questions with the real application and model, from the questions to the report. **The final run waits for Sadique's 20 questions.** It has not taken place, so AC-12 has no result yet |
 
-## Decisions made during M1 to M5
+## M6 modules
+
+M6 exit criteria: tests of the agent with a scripted model, one real run from start to finish, 403 and audit completeness tests, a pipeline run after an approval that leaves the decision alone.
+
+| # | Module | Status | Evidence |
+|---|---|---|---|
+| M6.1 | Migration `0005` (`agent_runs`, `agent_steps`, `recommendations`), limit on offers (`core/settlement.py`), approve, override and reject, list of waiting proposals, index on `claims.disposition`, ADR-008 amendment 1 | Tested (local) | 2026-12-27, Claude's workspace, PostgreSQL 16 + pgvector: all 676 Python tests passed, run in three parts (346 unit and acceptance, 214 API, 116 database), ruff clean, 3/3 import contracts kept, 142/142 frontend tests passed. Six older tests had written a decision straight into the database, or compared a fixed list of tables or requests, so they were adapted to the new rules. The test with two leaders at the same moment was shown to fail without the row locks. The migration ran up, down and up again on a database with 10,000 claims, in under a second each. The index covers a filter column of the queue; it does not make the present filter faster, because that filter combines columns of two tables. Not run: Docker (CI does this on the pull request) |
+| M6.2 | Agent: LangGraph graph, prompt, checks, four tools, ADR-006 | Planned | |
+| M6.3 | Runs: start, background worker, saved steps, read a run | Planned | |
+| M6.4 | Screens: agent panel on the claim page, Approvals | Planned | |
+| M6.5 | Evaluation on ten claims (AC-03), report, milestone review | Planned | |
+
+## Decisions made during M1 to M6
 
 | Date | Decision | Approved by |
 |---|---|---|
@@ -162,6 +174,8 @@ M5 exit criteria: all 4 unanswerable final questions refused, an expected clause
 | 2026-12-26 | Milestone 4 design approved with seven choices: charts on their own Overview screen; due dates without an "overdue" mark; no menu entries for unbuilt screens; queue cards below 720 px; business rules only on the server; return to the same page after a session ends, but an unsent form is lost; four modules. | Sadique Ul Hussain |
 | 2026-12-26 | Milestone 5 design approved with eight choices, seven of them changes or additions to blueprint 2.1: the similarity limit stops only far-off questions; every number in an answer must be in a cited clause or the question; exact search without an HNSW index; one chunk per clause; an unusable model reply is an error, not "not found"; separate tuning (40) and final (20) question sets; a separate container job loads the clauses; each question stands alone. Sadique writes the final 20. | Sadique Ul Hussain |
 | 2026-12-26 | Neither embedding model passed B2 (25 of 30 in the first five, 27 needed). Chosen instead: `nomic-embed-text` and eight retrieved clauses instead of five (28 of 30 on the same questions). Keyword search was measured and not added. The search criterion of the final test changes to "among the first eight". ADR-005 amendment 3; ADR-005 is now Accepted for both models. | Sadique Ul Hussain |
+| 2026-12-26 | Milestone 6 design approved with eleven choices; the first ten change blueprint 2.1 or add to it: LangGraph is the only new package; the model's proposal is JSON text checked by code, with corrections within eight model calls; code limits the actions the agent may propose, and only a team leader can change the route; code calculates the offer, and nobody can go above it; three minutes instead of 90 seconds, one run at a time in the background; a list of warnings instead of `rules_conflict`; the agent's search also finds clauses by ID, `/chat` stays as it is; a decided claim stays decided; the final test for AC-03 runs in M6.5 instead of M7; a first model call reads the description alone and warns about an exclusion that the record does not have; a team leader may decide a run that they started. | Sadique Ul Hussain |
+| 2026-12-27 | Order of work: the final document search evaluation runs before any Milestone 6 change is merged; optional features start only after Milestone 6 and a first full rehearsal with Docker and Ollama. Additions to Milestone 6: an index on `claims.disposition`; the panel with the agent's steps on the claim page and on the chat page; an audit row when a run starts, succeeds and fails; the time limit of a run is a setting. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 

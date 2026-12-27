@@ -31,6 +31,9 @@ ACCESS = {  # no login, handler, team leader
     ("GET", "/api/v1/data-quality/latest"): BOTH_ROLES,
     ("GET", "/api/v1/pipeline/runs"): TEAM_LEADER,
     ("POST", "/api/v1/chat"): BOTH_ROLES,
+    ("GET", "/api/v1/recommendations"): TEAM_LEADER,
+    ("POST", "/api/v1/recommendations/{recommendation_id}/approve"): TEAM_LEADER,
+    ("POST", "/api/v1/recommendations/{recommendation_id}/reject"): TEAM_LEADER,
 }
 CALLERS = (None, "handler1", "teamlead1")
 BODIES = {
@@ -39,6 +42,8 @@ BODIES = {
     },
     "/api/v1/claims/fnol": {"json": {**VALID, "confirm_duplicate": True}},
     "/api/v1/chat": {"json": {"question": "Is theft covered?"}},
+    "/api/v1/recommendations/{recommendation_id}/approve": {"json": {}},
+    "/api/v1/recommendations/{recommendation_id}/reject": {"json": {"reason": "Wrong clause"}},
 }
 
 
@@ -58,7 +63,8 @@ def test_the_matrix_names_every_endpoint(app) -> None:
 
 
 @pytest.mark.parametrize("caller", range(len(CALLERS)), ids=["no login", "handler", "team leader"])
-def test_every_endpoint_for_one_caller(client, caller) -> None:
+def test_every_endpoint_for_one_caller(client, propose, caller) -> None:
+    waiting = {"approve": propose("CLM-S-0004"), "reject": propose("CLM-S-0005")}
     username = CALLERS[caller]
     headers = {}
     if username:
@@ -66,7 +72,11 @@ def test_every_endpoint_for_one_caller(client, caller) -> None:
     answers = {
         (method, path): client.request(
             method,
-            path.format(claim_id="CLM-S-0001", policy_no="POL-S-0001"),
+            path.format(
+                claim_id="CLM-S-0001",
+                policy_no="POL-S-0001",
+                recommendation_id=waiting.get(path.rpartition("/")[2]),
+            ),
             headers=headers,
             **BODIES.get(path, {}),
         ).status_code

@@ -80,6 +80,13 @@ APP_FORBIDDEN = {
     "change a clause": "UPDATE chunks SET content = 'Everything is covered.'",
     "delete clauses": "DELETE FROM chunks",
     "add a clause": "INSERT INTO chunks (doc_id) VALUES ('x')",
+    "change a proposal": "UPDATE recommendations SET action = 'SETTLEMENT_OFFER'",
+    "change a cited clause": "UPDATE recommendations SET citations = '[1]'",
+    "delete recommendations": "DELETE FROM recommendations",
+    "change a step": "UPDATE agent_steps SET output = '{}'",
+    "delete steps": "DELETE FROM agent_steps",
+    "move a run to another claim": "UPDATE agent_runs SET claim_id = claim_id",
+    "delete runs": "DELETE FROM agent_runs",
 }
 
 
@@ -91,7 +98,7 @@ def test_app_forbidden(conn_as, sql: str) -> None:
 APP_READS = (
     *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),
     *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),
-    "chunks",
+    *("chunks", "agent_runs", "agent_steps", "recommendations"),
 )
 
 
@@ -152,6 +159,11 @@ PIPELINE_FORBIDDEN = {
     "truncate clauses": "TRUNCATE chunks",
     "create table": "CREATE TABLE pipe_made (id integer)",
     "alter table": "ALTER TABLE policies ADD COLUMN sneaky integer",
+    "read recommendations": "SELECT * FROM recommendations",
+    "add a recommendation": "INSERT INTO recommendations (claim_id) VALUES ('x')",
+    "read runs": "SELECT * FROM agent_runs",
+    "read steps": "SELECT * FROM agent_steps",
+    "set the deciding recommendation": "UPDATE claims SET decided_recommendation_id = 1",
 }
 
 
@@ -186,6 +198,21 @@ def test_pipeline_reads_intake_columns(conn_as) -> None:
     assert row == (CLAIM, "collision")
 
 
+def _recommendation(app: psycopg.Connection, claim_id: str) -> int:
+    run_id = app.execute(
+        "INSERT INTO agent_runs (claim_id, started_by, model_name, status, ended_at)"
+        " SELECT %s, id, 'test-model', 'COMPLETED', now() FROM users"
+        " WHERE username = 't_handler' RETURNING id",
+        (claim_id,),
+    ).fetchone()[0]
+    return app.execute(
+        "INSERT INTO recommendations (claim_id, agent_run_id, action, coverage_result,"
+        " coverage_statement, reason, citations, next_steps, warnings) VALUES (%s, %s,"
+        " 'REFER_SIU', 'REFER', 'x', 'x', '[{}]', '[]', '[]') RETURNING id",
+        (claim_id, run_id),
+    ).fetchone()[0]
+
+
 def test_pipeline_rerun_never_overwrites_a_human_decision(test_db) -> None:
     """D3: a claim the backend has moved on stays as the backend left it after a re-run."""
     insert_intake = (
@@ -197,9 +224,12 @@ def test_pipeline_rerun_never_overwrites_a_human_decision(test_db) -> None:
     with test_db.connect("claimpilot_pipeline") as pipe:
         pipe.execute(insert_intake, (POLICY,))
     with test_db.connect("claimpilot_app") as app:
+        recommendation_id = _recommendation(app, "CLM-T-RERUN")
         app.execute(
             "UPDATE claims SET status = 'DISPOSITIONED', disposition = 'SIU_REFERRAL',"
-            " version = version + 1 WHERE claim_id = 'CLM-T-RERUN'"
+            " decided_recommendation_id = %s, version = version + 1"
+            " WHERE claim_id = 'CLM-T-RERUN'",
+            (recommendation_id,),
         )
     with test_db.connect("claimpilot_pipeline") as pipe:  # the batch runs again
         pipe.execute(insert_intake, (POLICY,))
@@ -237,11 +267,13 @@ def _migration(name: str):
     return module
 
 
-def _column_privileges(conn: psycopg.Connection, role: str, privilege: str) -> set[str]:
+def _column_privileges(
+    conn: psycopg.Connection, role: str, privilege: str, table: str = "claims"
+) -> set[str]:
     rows = conn.execute(
         "SELECT column_name FROM information_schema.column_privileges WHERE grantee = %s"
-        " AND table_name = 'claims' AND privilege_type = %s",
-        (role, privilege),
+        " AND privilege_type = %s AND table_name = %s",
+        (role, privilege, table),
     )
     return {row[0] for row in rows.fetchall()}
 
@@ -253,9 +285,63 @@ def test_column_grants_on_claims_match_the_migration(conn_as) -> None:
         *baseline.CLAIMS_INTAKE_COLUMNS,
         *_migration("0002_m2_gold").ADDED_INTAKE_COLUMNS,
     }
-    workflow = set(baseline.CLAIMS_WORKFLOW_COLUMNS)
+    decisions = _migration("0005_m6_recommendations")
+    workflow = {*baseline.CLAIMS_WORKFLOW_COLUMNS, *decisions.ADDED_WORKFLOW_COLUMNS}
     assert not intake & workflow
     assert _column_privileges(admin, "claimpilot_pipeline", "INSERT") == intake
     assert _column_privileges(admin, "claimpilot_pipeline", "SELECT") == intake
     assert _column_privileges(admin, "claimpilot_pipeline", "UPDATE") == set()
     assert _column_privileges(admin, "claimpilot_app", "UPDATE") == workflow
+
+
+def test_the_app_can_change_only_the_decision_and_the_result_of_a_run(conn_as) -> None:
+    migration, admin = _migration("0005_m6_recommendations"), conn_as("admin")
+    for table, columns in (
+        ("recommendations", migration.DECISION_COLUMNS),
+        ("agent_runs", migration.RUN_RESULT_COLUMNS),
+        ("agent_steps", ()),
+    ):
+        assert _column_privileges(admin, "claimpilot_app", "UPDATE", table) == set(columns)
+
+
+# --- rules that hold even if the backend has a bug ------------------------------------
+
+BROKEN_WRITES = {
+    "a decision without a recommendation": "UPDATE claims SET status = 'DISPOSITIONED',"
+    " disposition = 'FAST_TRACK' WHERE claim_id = 'CLM-T-0001'",
+    "an offer on an open claim": "UPDATE claims SET settlement_offer_amount = 1"
+    " WHERE claim_id = 'CLM-T-0001'",
+    "an approval without a person": "UPDATE recommendations SET status = 'APPROVED',"
+    " final_action = action, decided_at = now()",
+    "an approval of another action": "UPDATE recommendations SET status = 'APPROVED',"
+    " final_action = 'REQUEST_INFO', decided_at = now(), decided_by = 1",
+    "a rejection without a reason": "UPDATE recommendations SET status = 'REJECTED',"
+    " decided_at = now(), decided_by = 1",
+    "an override without a reason": "UPDATE recommendations SET status = 'OVERRIDDEN',"
+    " final_action = 'REQUEST_INFO', decided_at = now(), decided_by = 1",
+    "an offer without an amount": "UPDATE recommendations SET status = 'OVERRIDDEN',"
+    " final_action = 'SETTLEMENT_OFFER', final_route = 'STANDARD', decision_reason = 'x',"
+    " decided_at = now(), decided_by = 1",
+}
+
+
+@pytest.mark.parametrize("sql", BROKEN_WRITES.values(), ids=BROKEN_WRITES.keys())
+def test_the_database_refuses_an_incomplete_decision(conn_as, sql: str) -> None:
+    app = conn_as("claimpilot_app")
+    _recommendation(app, CLAIM)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        app.execute(sql)
+
+
+def test_one_active_run_and_one_waiting_proposal_per_claim(conn_as) -> None:
+    app = conn_as("claimpilot_app")
+    _recommendation(app, CLAIM)
+    with pytest.raises(psycopg.errors.UniqueViolation, match="one_pending"), app.transaction():
+        _recommendation(app, CLAIM)
+    start = (
+        "INSERT INTO agent_runs (claim_id, started_by, model_name)"
+        " SELECT %s, id, 'test-model' FROM users WHERE username = 't_handler'"
+    )
+    app.execute(start, (CLAIM,))
+    with pytest.raises(psycopg.errors.UniqueViolation, match="one_active"):
+        app.execute(start, (CLAIM,))

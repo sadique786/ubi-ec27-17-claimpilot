@@ -12,7 +12,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import sessionmaker
 
 from backend.app import errors
-from backend.app.api import auth, chat, claims, dashboard, health, policies
+from backend.app.api import auth, chat, claims, dashboard, health, policies, recommendations
 from backend.app.db.session import create_db_engine, verify_runtime_role
 from backend.app.logs import configure_logging
 from backend.app.settings import Settings
@@ -48,6 +48,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     api.include_router(policies.router)
     api.include_router(dashboard.router)
     api.include_router(chat.router)
+    api.include_router(recommendations.router)
     app.include_router(health.router)
     app.include_router(api)
     return app

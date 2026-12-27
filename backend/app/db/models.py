@@ -77,6 +77,10 @@ class Claim(Base):
     status: Mapped[str]
     disposition: Mapped[str | None]
     settlement_offer_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    # use_alter: the two tables point at each other.
+    decided_recommendation_id: Mapped[int | None] = mapped_column(
+        ForeignKey("recommendations.id", use_alter=True)
+    )
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     updated_at: Mapped[datetime | None]
     version: Mapped[int]
@@ -158,6 +162,67 @@ class DqResult(Base):
     checked_count: Mapped[int]
     failed_count: Mapped[int]
     sample_ids: Mapped[list[str]] = mapped_column(JSONB)
+
+
+class AgentRun(Base):
+    """One run of the triage agent on one claim."""
+
+    __tablename__ = "agent_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    started_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    model_name: Mapped[str]
+    status: Mapped[str]
+    started_at: Mapped[datetime]
+    ended_at: Mapped[datetime | None]
+    error: Mapped[str | None]
+
+
+class AgentStep(Base):
+    """One step of a run. The app role can add steps, never change them."""
+
+    __tablename__ = "agent_steps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("agent_runs.id"))
+    step_no: Mapped[int]
+    kind: Mapped[str]
+    tool_name: Mapped[str | None]
+    input: Mapped[dict | None] = mapped_column(JSONB)
+    output: Mapped[dict | None] = mapped_column(JSONB)
+    error: Mapped[str | None]
+    duration_ms: Mapped[int]
+    created_at: Mapped[datetime]
+
+
+class Recommendation(Base):
+    """The agent's proposal, and later a team leader's decision on it."""
+
+    __tablename__ = "recommendations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # the proposal: the app role cannot change these columns
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    agent_run_id: Mapped[int] = mapped_column(ForeignKey("agent_runs.id"))
+    action: Mapped[str]
+    proposed_route: Mapped[str | None]
+    proposed_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    coverage_result: Mapped[str]
+    coverage_statement: Mapped[str]
+    reason: Mapped[str]
+    citations: Mapped[list[dict[str, str]]] = mapped_column(JSONB)
+    next_steps: Mapped[list[str]] = mapped_column(JSONB)
+    warnings: Mapped[list[str]] = mapped_column(JSONB)
+    created_at: Mapped[datetime]
+    # the decision
+    status: Mapped[str]
+    final_action: Mapped[str | None]
+    final_route: Mapped[str | None]
+    final_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    decided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    decided_at: Mapped[datetime | None]
+    decision_reason: Mapped[str | None]
 
 
 class AuditEntry(Base):
