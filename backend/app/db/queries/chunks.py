@@ -35,3 +35,16 @@ def closest_clauses(
         "size": size,
     }
     return list(session.execute(CLOSEST, values).all())
+
+
+def clauses_by_id(session: Session, clause_ids: list[str]) -> list[Row]:
+    """The clauses with exactly these IDs, without a model. Unknown IDs are left out."""
+    return list(
+        session.execute(
+            text(
+                "SELECT clause_id, title, content, cover_types FROM chunks"
+                " WHERE clause_id = ANY (:clause_ids) ORDER BY clause_id"
+            ),
+            {"clause_ids": clause_ids},
+        ).all()
+    )
