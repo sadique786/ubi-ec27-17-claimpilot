@@ -13,7 +13,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M2 Wording, rules, pipeline | 25 to 26 Dec (planned 10 to 13 Dec) | Verified: exit criteria met, see the M2 review below |
 | M3 Backend + database | 25 to 26 Dec (planned 14 to 16 Dec) | Verified: exit criteria met, see the M3 review below |
 | M4 Frontend | 26 Dec (planned 17 to 19 Dec) | Verified: exit criteria met, see the M4 review below |
-| M5 RAG + evaluation | from 26 Dec (planned 20 to 22 Dec) | In progress |
+| M5 RAG + evaluation | 26 to 28 Dec (planned 20 to 22 Dec) | Built; **AC-12 not met** (12 of 16 answers correct, 14 needed), see the M5 review below |
 | M6 Agent + approval | from 26 Dec (planned 23 to 26 Dec) | In progress |
 | M7 Acceptance evidence | 27 to 28 Dec | Planned |
 | M8 Docs + deck | 29 to 30 Dec | Planned |
@@ -133,10 +133,36 @@ M5 exit criteria: all 4 unanswerable final questions refused, an expected clause
 | # | Module | Status | Evidence |
 |---|---|---|---|
 | M5.1 | 40 tuning questions, blank sheet and [guide](../testing/rag_question_guide.md) for the 20 final questions, embedding client (`pipelines/embedding.py`), benchmark B2 (`infra/bench/b2_embeddings.py`, `run-b2.sh`) | Tested (local) | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 528/528 passed (298 unit and acceptance + 230 database and API), ruff clean, 3/3 import contracts kept. A half-filled question sheet was shown to fail the check. Merged in PR #32, all four CI jobs passed. **B2 with real Ollama, same day: neither model passed** (25 of 30 each, 27 needed); see [the results](../evidence/b2/README.md) and the decision below |
-| M5.2 | Table `chunks` (migration `0004`), `ingest-corpus`, `corpus` job in Docker, ADR-004 amendment 1, ADR-005 amendment 3 | Tested | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 544/544 passed (299 unit and acceptance + 245 database and API), ruff clean, 3/3 import contracts kept. With real Ollama: the first run embedded 78 clauses, the second none. With Ollama stopped, the model missing, or a model with 384 dimensions it exits 1 and changes nothing. SQL search as `claimpilot_app`: 28 of 30 in the first eight, 0.8 ms median. Merged in PR #33, all four CI jobs passed: the image was built, and the `corpus` container stopped with the expected message, because CI has no Ollama. A successful `corpus` container has not been seen yet; that needs Docker and Ollama together (Mac) |
+| M5.2 | Table `chunks` (migration `0004`), `ingest-corpus`, `corpus` job in Docker, ADR-004 amendment 1, ADR-005 amendment 3 | Tested | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 544/544 passed (299 unit and acceptance + 245 database and API), ruff clean, 3/3 import contracts kept. With real Ollama: the first run embedded 78 clauses, the second none. With Ollama stopped, the model missing, or a model with 384 dimensions it exits 1 and changes nothing. SQL search as `claimpilot_app`: 28 of 30 in the first eight, 0.8 ms median. Merged in PR #33, all four CI jobs passed: the image was built, and the `corpus` container stopped with the expected message, because CI has no Ollama. On the Mac, 27 December, the container ended with exit code 0 (see the M5 review) |
 | M5.3 | `ai/rag` (prompt, reply form, checks), search query, `POST /chat`, longer nginx limit for this address, ADR-012 | Tested | 2026-12-26, Claude's workspace, PostgreSQL 16 + pgvector: 588/588 passed (325 unit and acceptance + 169 API + 94 database), ruff clean, 3/3 import contracts kept. The automated tests use a scripted model. **With real Ollama, the 40 tuning questions through `POST /chat`:** all 10 unanswerable ones refused, 29 of 30 others answered with a valid citation; details in [ADR-012](../adr/ADR-012-rag-grounding.md#measured-on-the-tuning-questions). Merged in PR #34, all four CI jobs passed; there, the Docker smoke test got the expected 503 from `/chat`, because CI has no Ollama |
-| M5.4 | Wording chat screen (`/chat`), clause text with its tables | Tested (local) | 2026-12-26, Claude's workspace: 142/142 frontend tests passed, lint, typecheck and build clean. In Chromium against the real backend, PostgreSQL and Ollama: a question with its answer and opened source, and a refusal. At 1280 and 375 px, with scripted answers: loading, answer, refusal and error, without sideways scrolling. Screenshots with real answers follow in M5.5, because Sadique must not see any answer before the final questions are committed |
-| M5.5 | Evaluation script (`ai/eval/rag_evaluation.py`), ADR-013, [steps for the final run](../testing/rag_question_guide.md#the-final-run); then the run, its report and the milestone review | In progress | 2026-12-26, Claude's workspace: script tested, 334/334 unit and acceptance tests passed, ruff clean, 3/3 import contracts kept. Tried on four tuning questions with the real application and model, from the questions to the report. **The final run waits for Sadique's 20 questions.** It has not taken place, so AC-12 has no result yet |
+| M5.4 | Wording chat screen (`/chat`), clause text with its tables | Tested (local) | 2026-12-26, Claude's workspace: 142/142 frontend tests passed, lint, typecheck and build clean. In Chromium against the real backend, PostgreSQL and Ollama: a question with its answer and opened source, and a refusal. At 1280 and 375 px, with scripted answers: loading, answer, refusal and error, without sideways scrolling. Merged in PR #35. [Screenshots with real answers](../evidence/m5/README.md) were taken after the final run |
+| M5.5 | Evaluation script (`ai/eval/rag_evaluation.py`), ADR-013, 20 final questions, final run, report and milestone review | Done; **the run failed its pass marks** | Script: 2026-12-26, Claude's workspace, 334/334 unit and acceptance tests passed, merged in PR #36. Questions written by Sadique, merged in PR #37. Run: 2026-12-27, Sadique's Mac, commit `54fc163`. [Result](../evidence/ac12/README.md): 12 of 16 answers correct, 14 needed; the other three measures passed |
+
+**M5 review, 28 December 2026. The milestone is built, but one of its four exit criteria is not met. AC-12 stays open.**
+
+| Exit criterion | Result | |
+|---|---|---|
+| All 4 unanswerable final questions refused | 4 of 4 | met |
+| Expected clause among the first eight for at least 15 of 16 | 16 of 16 | met |
+| At least 14 of 16 answers correct | **12 of 16** (F03, F05, F08 and F14 marked wrong) | **not met** |
+| Every shown answer with a valid citation | 16 of 16 | met |
+
+Details, machine and models: [AC-12 evidence](../evidence/ac12/README.md). The run used the frozen code and settings.
+
+**What works:** the search found the right clause every time, the refusals held, and no citation was invalid. Neither the search nor the embedding model needs a change because of this result.
+
+**What does not:** the chat model leaves out facts. All four wrong answers had the right clause in front of them and left part of it out. The checks after the model cannot notice this: they test where an answer comes from, not whether it is complete (ADR-012). A handler who reads only the answer can miss a required document. The full clause under each answer reduces this risk and does not remove it.
+
+**Likely reasons, not tested:** the prompt asks for one to three sentences, which is short for a clause with a list. On the tuning questions only one of the 29 shown answers left out a key fact, so they gave no warning.
+
+**What follows:**
+- AC-12 is recorded as not met. No setting was changed after the result.
+- A fix is a separate decision for Sadique. It may be developed on tuning questions only, never on the final 20. A run after a fix is `run-2`, a repeat on known questions, and is reported next to run 1.
+- The M6 agent uses the same search. Its text comes from the same model, so its evaluation should also look for left-out facts.
+
+**Seen for the first time:** the clauses were loaded and searched in Docker with Ollama on the Mac. `docker compose ps -a` at 21:33 UTC on 27 December shows `corpus`, `migrate` and `pipeline` as `Exited (0)`, and the database, backend and frontend as healthy. Before, the clause loading had succeeded only outside Docker.
+
+[Screenshots of the chat](../evidence/m5/README.md) with real answers, at 1280 and 375 px.
 
 ## M6 modules
 
@@ -179,6 +205,7 @@ M6 exit criteria: tests of the agent with a scripted model, one real run from st
 
 ## Known gaps and open items
 
+- **AC-12 is not met:** answers from document search can leave out facts that stand in the cited clause ([evidence](../evidence/ac12/README.md)).
 - "Today" for an online claim is the UTC date. In India between midnight and 05:30, a loss dated that same morning is refused until UTC reaches that date.
 - The API tests expect the freshly published sample, so they must run before `tests/db` (pytest's default order does this). Running `tests/db` first makes one API test fail.
 - Linux hosts: a container cannot reach an Ollama bound to 127.0.0.1 through `host.docker.internal` (it is the Docker bridge address there). Not needed for B1 (runs on the host); to be designed and tested for the full-stack 8 GB run in M7 (Ollama on that machine's Docker bridge address, e.g. 172.17.0.1 but not guaranteed; never 0.0.0.0).

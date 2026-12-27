@@ -15,7 +15,7 @@ Each part has its own test set, its own report and its own pass marks, fixed bef
 | Evaluation | Compared with | Needs a model | Report |
 |---|---|---|---|
 | Coverage rules (AC-01) | 30 labels written by Sadique | No | [ac01](../evidence/ac01/README.md) |
-| Document search and answers (AC-12) | 20 questions written by Sadique | Yes | `docs/evidence/ac12/`, after the final run |
+| Document search and answers (AC-12) | 20 questions written by Sadique | Yes | [ac12](../evidence/ac12/README.md) |
 | Agent (AC-03) | 10 fixed claims | Yes | Milestone 6 and 7 |
 
 For document search:

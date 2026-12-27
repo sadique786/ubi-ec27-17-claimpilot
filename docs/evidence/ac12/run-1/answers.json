@@ -1,0 +1,1199 @@
+{
+  "started_at": "2026-12-27T20:57:42+00:00",
+  "machine": "MacBook Air M4, 16 GB",
+  "commit": "54fc163cf007dd4f86b6c18a75d2a03b7bd82749",
+  "questions_sha256": "8f883d9cdd0508e1aab3d3af20ee458a7c644c0c6196cda7daa080f11a515340",
+  "ollama_version": "0.40.25",
+  "models": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593",
+    "nomic-embed-text:latest": "0a109f422b47"
+  },
+  "replies": [
+    {
+      "id": "F01",
+      "question": "Under third party only cover, is damage to the insured vehicle's windscreen covered?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-D.4"
+      ],
+      "key_facts": [
+        "No, third party only does not include Section D",
+        "Windscreen damage to the insured vehicle is not covered"
+      ],
+      "seconds": 13.0,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that third party only, and third party, fire and theft, do not include Section D. Windscreen damage to the insured vehicle is not covered. This means under third party only cover, damage to the insured vehicle's windscreen is not covered.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Section D: Windscreen and windows",
+            "clause_id": "PW-D.4",
+            "title": "No windscreen cover without comprehensive cover",
+            "text": "Third party only, and third party, fire and theft, do not include Section D. Windscreen damage to the insured vehicle is not covered."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-D.4",
+            "similarity": 0.856
+          },
+          {
+            "clause_id": "PW-C.6",
+            "similarity": 0.83
+          },
+          {
+            "clause_id": "PW-B.5",
+            "similarity": 0.806
+          },
+          {
+            "clause_id": "PW-A.4",
+            "similarity": 0.799
+          },
+          {
+            "clause_id": "PW-A.2",
+            "similarity": 0.779
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.779
+          },
+          {
+            "clause_id": "PW-D.1",
+            "similarity": 0.778
+          },
+          {
+            "clause_id": "PW-X.5",
+            "similarity": 0.771
+          }
+        ]
+      }
+    },
+    {
+      "id": "F02",
+      "question": "Does third-party, fire and theft insurance cover collision damage to the policyholder's own car?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-C.6"
+      ],
+      "key_facts": [
+        "TPFT does not include Section C; own-vehicle collision damage is not covered."
+      ],
+      "seconds": 4.8,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that third party, fire and theft cover does not include collision damage to the insured vehicle. This is because collision damage is only covered under Section C, which only comprehensive cover includes. Therefore, for third-party, fire and theft insurance, collision damage to the policyholder's own car is not covered.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Section C: Accidental damage, vandalism and flood",
+            "clause_id": "PW-C.6",
+            "title": "No own-damage cover without comprehensive cover",
+            "text": "Third party only, and third party, fire and theft, do not include Section C. Collision damage, vandalism or flood damage to the insured vehicle is not covered."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-B.5",
+            "similarity": 0.809
+          },
+          {
+            "clause_id": "PW-C.6",
+            "similarity": 0.8
+          },
+          {
+            "clause_id": "PW-A.4",
+            "similarity": 0.798
+          },
+          {
+            "clause_id": "PW-A.2",
+            "similarity": 0.772
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.758
+          },
+          {
+            "clause_id": "PW-B.1",
+            "similarity": 0.751
+          },
+          {
+            "clause_id": "PW-D.4",
+            "similarity": 0.749
+          },
+          {
+            "clause_id": "PW-A.1",
+            "similarity": 0.735
+          }
+        ]
+      }
+    },
+    {
+      "id": "F03",
+      "question": "What evidence should we request for a theft claim?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-2.2"
+      ],
+      "key_facts": [
+        "Police report number",
+        "All sets of keys or an explanation for any missing set",
+        "Vehicle registration document, proof of purchase or value, and where and when the vehicle was last seen"
+      ],
+      "seconds": 6.1,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that for a theft claim, a police report number is required, and it must be requested first. This applies to third party, fire and theft, and comprehensive cover types. The requirement means that without the police report number, cover cannot be confirmed, and the claim must be referred to someone who will ask for it.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 2: Evidence",
+            "clause_id": "CM-2.2",
+            "title": "Evidence for theft",
+            "text": "A theft claim needs:\n\n- the police report number;\n- all sets of keys, or an explanation for any missing set;\n- the vehicle registration document;\n- proof of purchase or value;\n- the place and time the vehicle was last seen.\n\nAsk for the police report number first. Cover cannot be confirmed without it."
+          },
+          {
+            "document": "Motor Policy Wording",
+            "section": "Conditions",
+            "clause_id": "PW-N.2",
+            "title": "Police report for theft",
+            "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-2.2",
+            "similarity": 0.845
+          },
+          {
+            "clause_id": "CM-2.1",
+            "similarity": 0.739
+          },
+          {
+            "clause_id": "PW-N.2",
+            "similarity": 0.737
+          },
+          {
+            "clause_id": "CM-2.6",
+            "similarity": 0.716
+          },
+          {
+            "clause_id": "CM-2.7",
+            "similarity": 0.701
+          },
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.701
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.698
+          },
+          {
+            "clause_id": "PW-B.3",
+            "similarity": 0.698
+          }
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "question": "If a loss happened during the insurance period but was reported after the policy expired, can it still be covered?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-1.4"
+      ],
+      "key_facts": [
+        "Yes, a loss inside the insurance period can still be covered when reported after the policy has ended"
+      ],
+      "seconds": 6.4,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that a loss inside the period of insurance is still covered if reported after the policy has ended, for cover types including third party only, third party, fire and theft, and comprehensive. This means that even if the report is made after the policy expires, the loss is still covered as long as it occurred during the insurance period.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Part 1: Definitions and how cover works",
+            "clause_id": "PW-1.4",
+            "title": "Reporting after the policy has ended",
+            "text": "What counts is when the loss happened. A loss inside the period of insurance is still covered if you report it after the policy has ended."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-1.4",
+            "similarity": 0.82
+          },
+          {
+            "clause_id": "PW-1.3",
+            "similarity": 0.719
+          },
+          {
+            "clause_id": "PW-N.1",
+            "similarity": 0.703
+          },
+          {
+            "clause_id": "PW-E.6",
+            "similarity": 0.696
+          },
+          {
+            "clause_id": "PW-N.7",
+            "similarity": 0.693
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.689
+          },
+          {
+            "clause_id": "PW-N.6",
+            "similarity": 0.688
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.687
+          }
+        ]
+      }
+    },
+    {
+      "id": "F05",
+      "question": "A comprehensive policyholder collided with a bollard and damaged only their own car. Is this type of collision damage covered?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-C.1"
+      ],
+      "key_facts": [
+        "Section C covers collision damage to the insured vehicle under comprehensive cover",
+        "A collision with an object is included",
+        "Fault does not matter"
+      ],
+      "seconds": 5.7,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "Clause PW-C.1 states that collision damage to the insured vehicle is covered under comprehensive cover. This means that for a comprehensive policyholder, damage to their own vehicle from a collision, such as with a bollard, is covered under Section C. The clause specifically applies to comprehensive cover and does not mention any exclusions for collisions involving only the insured vehicle.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Section C: Accidental damage, vandalism and flood",
+            "clause_id": "PW-C.1",
+            "title": "Collision damage",
+            "text": "We cover damage to the insured vehicle caused by a collision with another vehicle, a person, an animal or an object. It does not matter who was at fault."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-C.6",
+            "similarity": 0.778
+          },
+          {
+            "clause_id": "PW-A.4",
+            "similarity": 0.769
+          },
+          {
+            "clause_id": "PW-C.1",
+            "similarity": 0.755
+          },
+          {
+            "clause_id": "PW-A.2",
+            "similarity": 0.742
+          },
+          {
+            "clause_id": "PW-C.2",
+            "similarity": 0.733
+          },
+          {
+            "clause_id": "PW-X.5",
+            "similarity": 0.729
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.713
+          },
+          {
+            "clause_id": "PW-D.4",
+            "similarity": 0.708
+          }
+        ]
+      }
+    },
+    {
+      "id": "F06",
+      "question": "The insured car was stolen while its keys had been left inside it and nobody was in the vehicle. Is the theft covered?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-X.6"
+      ],
+      "key_facts": [
+        "The keys-left-in-the-vehicle exclusion applies to theft",
+        "The theft is not covered under this exclusion"
+      ],
+      "seconds": 5.1,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that for third party, fire and theft, and comprehensive cover, theft of the insured vehicle is not covered if its keys or another device that starts it were left in or on the vehicle while nobody was in it. This exclusion applies only to theft. Therefore, the theft is not covered in this scenario.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "General exclusions",
+            "clause_id": "PW-X.6",
+            "title": "Keys left in the vehicle",
+            "text": "We do not cover theft of the insured vehicle if its keys, or another device that starts it, were left in or on the vehicle while nobody was in it. This exclusion applies only to theft."
+          },
+          {
+            "document": "Motor Policy Wording",
+            "section": "Section B: Fire and theft",
+            "clause_id": "PW-B.3",
+            "title": "Theft of the vehicle",
+            "text": "We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-X.6",
+            "similarity": 0.859
+          },
+          {
+            "clause_id": "PW-B.3",
+            "similarity": 0.776
+          },
+          {
+            "clause_id": "PW-B.4",
+            "similarity": 0.774
+          },
+          {
+            "clause_id": "PW-B.1",
+            "similarity": 0.751
+          },
+          {
+            "clause_id": "PW-B.5",
+            "similarity": 0.748
+          },
+          {
+            "clause_id": "PW-C.6",
+            "similarity": 0.73
+          },
+          {
+            "clause_id": "PW-X.5",
+            "similarity": 0.712
+          },
+          {
+            "clause_id": "PW-C.2",
+            "similarity": 0.711
+          }
+        ]
+      }
+    },
+    {
+      "id": "F07",
+      "question": "If a windscreen can be repaired safely, must the insurer replace it?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-D.2"
+      ],
+      "key_facts": [
+        "The glass is repaired when it is safe to do so",
+        "Replacement is used when it cannot be repaired safely"
+      ],
+      "seconds": 4.0,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that for comprehensive cover, we repair the glass when a repair is safe and replace it when it cannot be repaired safely. This means that if a windscreen can be repaired safely, the insurer must repair it, not replace it.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Section D: Windscreen and windows",
+            "clause_id": "PW-D.2",
+            "title": "Repair before replacement",
+            "text": "We repair the glass when a repair is safe. We replace it when it cannot be repaired safely."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-D.2",
+            "similarity": 0.808
+          },
+          {
+            "clause_id": "PW-D.1",
+            "similarity": 0.788
+          },
+          {
+            "clause_id": "CM-2.5",
+            "similarity": 0.735
+          },
+          {
+            "clause_id": "PW-D.4",
+            "similarity": 0.731
+          },
+          {
+            "clause_id": "PW-E.4",
+            "similarity": 0.697
+          },
+          {
+            "clause_id": "PW-C.2",
+            "similarity": 0.666
+          },
+          {
+            "clause_id": "PW-C.6",
+            "similarity": 0.663
+          },
+          {
+            "clause_id": "PW-X.5",
+            "similarity": 0.659
+          }
+        ]
+      }
+    },
+    {
+      "id": "F08",
+      "question": "What excess applies to a covered windscreen claim, and are the ordinary and young driver excesses added?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-E.4"
+      ],
+      "key_facts": [
+        "The fixed windscreen excess is £75",
+        "Compulsory, voluntary and young driver excesses are not added"
+      ],
+      "seconds": 5.3,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that for a comprehensive cover, a covered windscreen claim has a fixed excess of £75 under PW-E.4. This excess is fixed and does not include the compulsory or young driver excesses, as explicitly stated in the clause. Therefore, the ordinary and young driver excesses are not added to this windscreen claim.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Excess",
+            "clause_id": "PW-E.4",
+            "title": "Windscreen excess",
+            "text": "A covered windscreen claim under Section D has one fixed excess of **£75**. The compulsory, voluntary and young driver excesses are not added."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-E.4",
+            "similarity": 0.869
+          },
+          {
+            "clause_id": "PW-E.3",
+            "similarity": 0.785
+          },
+          {
+            "clause_id": "PW-E.5",
+            "similarity": 0.755
+          },
+          {
+            "clause_id": "PW-E.6",
+            "similarity": 0.715
+          },
+          {
+            "clause_id": "PW-D.4",
+            "similarity": 0.713
+          },
+          {
+            "clause_id": "PW-N.6",
+            "similarity": 0.704
+          },
+          {
+            "clause_id": "CM-4.3",
+            "similarity": 0.703
+          },
+          {
+            "clause_id": "PW-E.1",
+            "similarity": 0.703
+          }
+        ]
+      }
+    },
+    {
+      "id": "F09",
+      "question": "A theft claim has no police report number yet. Can the insurer confirm cover, or should the claim be referred?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-N.2"
+      ],
+      "key_facts": [
+        "Cover cannot yet be confirmed",
+        "The claim is referred to a person who will ask for the police report number"
+      ],
+      "seconds": 5.6,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that for a theft claim with no police report number, cover cannot be confirmed and the claim is referred (PW-N.2). This applies to third party, fire and theft, and comprehensive cover types. Therefore, the insurer cannot confirm cover and must refer the claim.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Conditions",
+            "clause_id": "PW-N.2",
+            "title": "Police report for theft",
+            "text": "You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-N.2",
+            "similarity": 0.82
+          },
+          {
+            "clause_id": "PW-N.7",
+            "similarity": 0.78
+          },
+          {
+            "clause_id": "PW-N.4",
+            "similarity": 0.743
+          },
+          {
+            "clause_id": "PW-B.3",
+            "similarity": 0.74
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.739
+          },
+          {
+            "clause_id": "CM-3.2",
+            "similarity": 0.737
+          },
+          {
+            "clause_id": "PW-B.4",
+            "similarity": 0.736
+          },
+          {
+            "clause_id": "CM-2.2",
+            "similarity": 0.734
+          }
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "question": "What are the three preliminary claim routes, and what score range determines each one?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-4.1"
+      ],
+      "key_facts": [
+        "FAST_TRACK is under 30",
+        "STANDARD is 30 to 59",
+        "COMPLEX is 60 or more"
+      ],
+      "seconds": 6.9,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The three preliminary claim routes are FAST_TRACK (score under 30), STANDARD (score between 30 and 59), and COMPLEX (score 60 or more). This is stated in clause CM-4.1, which applies to third party only, third party, fire and theft, and comprehensive cover types. The score range determines which route a claim is initially assigned to, as defined in the table under 'The three routes'.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 4: Sorting claims into routes",
+            "clause_id": "CM-4.1",
+            "title": "The three routes",
+            "text": "Every claim gets exactly one preliminary route:\n\n| Route | Score | Meaning |\n|---|---|---|\n| FAST_TRACK | Under 30 | Simple and low cost; can be settled quickly |\n| STANDARD | 30 to 59 | Needs normal handling and evidence checks |\n| COMPLEX | 60 or more | Needs an experienced handler |"
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-4.1",
+            "similarity": 0.842
+          },
+          {
+            "clause_id": "CM-4.4",
+            "similarity": 0.752
+          },
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.74
+          },
+          {
+            "clause_id": "CM-4.3",
+            "similarity": 0.708
+          },
+          {
+            "clause_id": "PW-N.7",
+            "similarity": 0.684
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.671
+          },
+          {
+            "clause_id": "CM-6.2",
+            "similarity": 0.664
+          },
+          {
+            "clause_id": "CM-7.1",
+            "similarity": 0.657
+          }
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "question": "What qualifies as an early-loss fraud indicator?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-5.1"
+      ],
+      "key_facts": [
+        "Loss occurring 0–14 days after policy commencement."
+      ],
+      "seconds": 6.6,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that 'Early loss' is a fraud indicator in the 'The fraud indicators' clause, which applies to third party only, third party, fire and theft, and comprehensive covers. This means that if a loss happened between 0 and 14 days after the policy started, it qualifies as an early-loss fraud indicator, and the claim will be looked at more closely as per the clause.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 5: Fraud indicators and special investigations",
+            "clause_id": "CM-5.1",
+            "title": "The fraud indicators",
+            "text": "| Indicator | When it appears |\n|---|---|\n| Early loss | The loss happened 0 to 14 days after the policy started |\n| Late report | The claim was reported more than 30 days after the loss |\n| Estimate above value | The estimate for the insured vehicle is higher than the vehicle's value |\n| Theft without police report | A theft has no police report number |\n| Frequent claims | It is at least the fourth claim reported on the policy for losses within 12 months |"
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.807
+          },
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.718
+          },
+          {
+            "clause_id": "CM-1.1",
+            "similarity": 0.7
+          },
+          {
+            "clause_id": "CM-5.3",
+            "similarity": 0.7
+          },
+          {
+            "clause_id": "CM-5.2",
+            "similarity": 0.696
+          },
+          {
+            "clause_id": "PW-N.5",
+            "similarity": 0.67
+          },
+          {
+            "clause_id": "PW-N.1",
+            "similarity": 0.667
+          },
+          {
+            "clause_id": "PW-N.8",
+            "similarity": 0.665
+          }
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "question": "What is the first-decision time target for fast-track, standard and complex claims?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-7.1"
+      ],
+      "key_facts": [
+        "FAST_TRACK: 2 calendar days",
+        "STANDARD: 5 calendar days",
+        "COMPLEX: 10 calendar days",
+        "Time starts from the date and time of the report"
+      ],
+      "seconds": 7.5,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "Clause CM-7.1 states that the time to a first decision runs from the date and time of the report in calendar days, with targets of 2 days for FAST_TRACK, 5 days for STANDARD, and 10 days for COMPLEX claims. This means that for fast-track claims, the first decision must be made within 2 days; for standard claims, within 5 days; and for complex claims, within 10 days. These targets apply to third party only, third party, fire and theft, and comprehensive cover types.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 7: Time targets",
+            "clause_id": "CM-7.1",
+            "title": "Time to a first decision",
+            "text": "The time runs from the date and time of the report, in calendar days:\n\n| Route | Target |\n|---|---|\n| FAST_TRACK | 2 days |\n| STANDARD | 5 days |\n| COMPLEX | 10 days |"
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-7.1",
+            "similarity": 0.806
+          },
+          {
+            "clause_id": "CM-4.1",
+            "similarity": 0.726
+          },
+          {
+            "clause_id": "CM-7.2",
+            "similarity": 0.624
+          },
+          {
+            "clause_id": "CM-6.2",
+            "similarity": 0.62
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.618
+          },
+          {
+            "clause_id": "CM-1.1",
+            "similarity": 0.617
+          },
+          {
+            "clause_id": "PW-N.6",
+            "similarity": 0.616
+          },
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.611
+          }
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "question": "Who is authorized to approve a referral to the special investigations unit?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-5.4"
+      ],
+      "key_facts": [
+        "Only a team leader can approve an SIU referral",
+        "A handler or AI assistant can only propose it"
+      ],
+      "seconds": 4.8,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that only a team leader can approve a referral to the special investigations unit (SIU), and this applies to third party only, third party, fire and theft, and comprehensive cover types. This means that no handler or AI assistant can approve a referral; only a team leader has that authority.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 5: Fraud indicators and special investigations",
+            "clause_id": "CM-5.4",
+            "title": "Who approves a referral",
+            "text": "Only a team leader can approve a referral to SIU. A handler or the AI assistant can only propose it."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-5.4",
+            "similarity": 0.813
+          },
+          {
+            "clause_id": "CM-5.3",
+            "similarity": 0.759
+          },
+          {
+            "clause_id": "CM-3.3",
+            "similarity": 0.601
+          },
+          {
+            "clause_id": "CM-8.1",
+            "similarity": 0.587
+          },
+          {
+            "clause_id": "CM-8.4",
+            "similarity": 0.583
+          },
+          {
+            "clause_id": "CM-2.7",
+            "similarity": 0.573
+          },
+          {
+            "clause_id": "CM-5.2",
+            "similarity": 0.561
+          },
+          {
+            "clause_id": "CM-6.1",
+            "similarity": 0.553
+          }
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "question": "What information must be recorded for every approval, override, rejection or status change?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-8.2"
+      ],
+      "key_facts": [
+        "The person responsible",
+        "Date and time",
+        "Values before and after the change",
+        "Audit records cannot be changed or deleted"
+      ],
+      "seconds": 5.3,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "Clause CM-8.2 states that for every approval, override, rejection and status change, the person, date and time, and the values before and after must be recorded. This means that when a handler or team leader makes such a change, they must document these specific details. The clause applies to third party only, third party, fire and theft, and comprehensive cover types.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 8: Decisions and records",
+            "clause_id": "CM-8.2",
+            "title": "The audit record",
+            "text": "Every approval, override, rejection and status change is recorded with the person, the date and time, and the values before and after. Audit records are never changed or deleted."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-8.2",
+            "similarity": 0.83
+          },
+          {
+            "clause_id": "CM-8.1",
+            "similarity": 0.755
+          },
+          {
+            "clause_id": "CM-8.4",
+            "similarity": 0.748
+          },
+          {
+            "clause_id": "CM-8.3",
+            "similarity": 0.677
+          },
+          {
+            "clause_id": "PW-N.6",
+            "similarity": 0.663
+          },
+          {
+            "clause_id": "CM-1.3",
+            "similarity": 0.661
+          },
+          {
+            "clause_id": "PW-N.8",
+            "similarity": 0.656
+          },
+          {
+            "clause_id": "CM-5.4",
+            "similarity": 0.648
+          }
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "question": "Can the driver's age change whether a loss is covered under the policy?",
+      "answerable": true,
+      "expected_clauses": [
+        "PW-N.6"
+      ],
+      "key_facts": [
+        "No, driver age never changes whether a loss is covered",
+        "Age is used only to calculate the young driver excess"
+      ],
+      "seconds": 4.9,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that 'The age of the driver changes only the excess, never whether the loss is covered.' This applies to third party only, third party, fire and theft, and comprehensive cover types. Therefore, the driver's age does not affect whether a loss is covered, only the excess amount.",
+        "citations": [
+          {
+            "document": "Motor Policy Wording",
+            "section": "Conditions",
+            "clause_id": "PW-N.6",
+            "title": "Deciding on the facts in the record",
+            "text": "We make the first cover decision on the facts in the claim record and the schedule.\n\n- An exclusion applies only if the circumstance it describes was reported. If none was reported, we do not assume one and we do not refer the claim because of it.\n- The estimated cost of the loss never changes whether the loss is covered.\n- The age of the driver changes only the excess, never whether the loss is covered."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "PW-N.6",
+            "similarity": 0.732
+          },
+          {
+            "clause_id": "PW-E.3",
+            "similarity": 0.703
+          },
+          {
+            "clause_id": "CM-4.3",
+            "similarity": 0.694
+          },
+          {
+            "clause_id": "PW-X.1",
+            "similarity": 0.689
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.688
+          },
+          {
+            "clause_id": "PW-X.2",
+            "similarity": 0.681
+          },
+          {
+            "clause_id": "PW-1.4",
+            "similarity": 0.676
+          },
+          {
+            "clause_id": "PW-X.4",
+            "similarity": 0.667
+          }
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "question": "Does having a fraud indicator automatically prove that a customer has committed fraud?",
+      "answerable": true,
+      "expected_clauses": [
+        "CM-5.2"
+      ],
+      "key_facts": [
+        "No, an indicator is a reason to look more closely, not proof of dishonesty",
+        "Most claims with one indicator are honest"
+      ],
+      "seconds": 5.3,
+      "status": 200,
+      "reply": {
+        "answerable": true,
+        "answer": "The clause states that an indicator is only a reason to look closer and is not proof of fraud. It explicitly says most claims with one indicator are honest. Therefore, having a fraud indicator does not automatically prove fraud. This means the answer to the question is no.",
+        "citations": [
+          {
+            "document": "Claims Handling Manual",
+            "section": "Part 5: Fraud indicators and special investigations",
+            "clause_id": "CM-5.2",
+            "title": "What an indicator means",
+            "text": "An indicator is a reason to look closer. It is not proof of fraud, and most claims with one indicator are honest. Never tell a customer that they are suspected of fraud because of an indicator."
+          }
+        ],
+        "searched": [
+          {
+            "clause_id": "CM-5.2",
+            "similarity": 0.764
+          },
+          {
+            "clause_id": "CM-5.3",
+            "similarity": 0.745
+          },
+          {
+            "clause_id": "CM-5.4",
+            "similarity": 0.706
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.702
+          },
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.69
+          },
+          {
+            "clause_id": "PW-N.8",
+            "similarity": 0.667
+          },
+          {
+            "clause_id": "CM-4.3",
+            "similarity": 0.636
+          },
+          {
+            "clause_id": "CM-8.4",
+            "similarity": 0.636
+          }
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "question": "Does this policy include a courtesy car while the insured vehicle is being repaired?",
+      "answerable": false,
+      "expected_clauses": [],
+      "key_facts": [],
+      "seconds": 3.2,
+      "status": 200,
+      "reply": {
+        "answerable": false,
+        "answer": "Not found in the available sources.",
+        "citations": [],
+        "searched": [
+          {
+            "clause_id": "PW-B.4",
+            "similarity": 0.675
+          },
+          {
+            "clause_id": "PW-C.6",
+            "similarity": 0.674
+          },
+          {
+            "clause_id": "PW-X.5",
+            "similarity": 0.666
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.663
+          },
+          {
+            "clause_id": "PW-D.1",
+            "similarity": 0.662
+          },
+          {
+            "clause_id": "PW-A.4",
+            "similarity": 0.661
+          },
+          {
+            "clause_id": "PW-C.1",
+            "similarity": 0.657
+          },
+          {
+            "clause_id": "PW-C.2",
+            "similarity": 0.656
+          }
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "question": "Does the insurer provide a guaranteed replacement vehicle if a stolen car has not been recovered within seven days?",
+      "answerable": false,
+      "expected_clauses": [],
+      "key_facts": [],
+      "seconds": 3.1,
+      "status": 200,
+      "reply": {
+        "answerable": false,
+        "answer": "Not found in the available sources.",
+        "citations": [],
+        "searched": [
+          {
+            "clause_id": "PW-B.4",
+            "similarity": 0.728
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.677
+          },
+          {
+            "clause_id": "PW-X.6",
+            "similarity": 0.663
+          },
+          {
+            "clause_id": "PW-B.3",
+            "similarity": 0.66
+          },
+          {
+            "clause_id": "PW-B.1",
+            "similarity": 0.659
+          },
+          {
+            "clause_id": "PW-X.3",
+            "similarity": 0.65
+          },
+          {
+            "clause_id": "PW-X.5",
+            "similarity": 0.646
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.63
+          }
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "question": "What renewal premium will this customer pay next year?",
+      "answerable": false,
+      "expected_clauses": [],
+      "key_facts": [],
+      "seconds": 0.2,
+      "status": 200,
+      "reply": {
+        "answerable": false,
+        "answer": "Not found in the available sources.",
+        "citations": [],
+        "searched": [
+          {
+            "clause_id": "CM-6.2",
+            "similarity": 0.604
+          },
+          {
+            "clause_id": "PW-E.3",
+            "similarity": 0.58
+          },
+          {
+            "clause_id": "PW-C.5",
+            "similarity": 0.58
+          },
+          {
+            "clause_id": "PW-E.4",
+            "similarity": 0.58
+          },
+          {
+            "clause_id": "CM-8.4",
+            "similarity": 0.575
+          },
+          {
+            "clause_id": "CM-6.4",
+            "similarity": 0.57
+          },
+          {
+            "clause_id": "PW-D.2",
+            "similarity": 0.565
+          },
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.559
+          }
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "question": "What claims has this customer made with other insurance companies, and what is their external industry-wide fraud score?",
+      "answerable": false,
+      "expected_clauses": [],
+      "key_facts": [],
+      "seconds": 4.3,
+      "status": 200,
+      "reply": {
+        "answerable": false,
+        "answer": "Not found in the available sources.",
+        "citations": [],
+        "searched": [
+          {
+            "clause_id": "CM-4.2",
+            "similarity": 0.664
+          },
+          {
+            "clause_id": "PW-N.7",
+            "similarity": 0.64
+          },
+          {
+            "clause_id": "CM-5.3",
+            "similarity": 0.633
+          },
+          {
+            "clause_id": "CM-5.1",
+            "similarity": 0.633
+          },
+          {
+            "clause_id": "CM-5.4",
+            "similarity": 0.633
+          },
+          {
+            "clause_id": "PW-E.5",
+            "similarity": 0.63
+          },
+          {
+            "clause_id": "PW-X.7",
+            "similarity": 0.626
+          },
+          {
+            "clause_id": "CM-4.3",
+            "similarity": 0.625
+          }
+        ]
+      }
+    }
+  ]
+}

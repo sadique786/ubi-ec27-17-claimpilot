@@ -132,10 +132,19 @@ The workflow token is read-only, no repository secrets are used, and third-party
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).
 
 ## 10. RAG evaluation results
-*Planned (M5).*
+**First run, 27 December 2026: fail. AC-12 is not yet met.** 20 questions written by the candidate, on a MacBook Air M4 (16 GB) with local models.
+
+| Measure | Result | Pass mark |
+|---|---:|---:|
+| Unanswerable questions declined | 4 of 4 | 4 |
+| Expected clause retrieved (hit rate) | 16 of 16 | 15 |
+| Answers correct, marked by the candidate | **12 of 16** | 14 |
+| Answers with only valid citations | 16 of 16 | 16 |
+
+The four wrong answers cite the right clause but leave out required facts. Median time 5.3 s. Details in [docs/evidence/ac12/](docs/evidence/ac12/README.md).
 
 ## 11. Screenshots
-Every screen at 1280 and 375 px is in [docs/evidence/m4/](docs/evidence/m4/README.md). The wording chat and the approval screen follow in Milestones 5 and 6.
+Every screen at 1280 and 375 px is in [docs/evidence/m4/](docs/evidence/m4/README.md). The wording chat with real answers is in [docs/evidence/m5/](docs/evidence/m5/README.md). The approval screen follows in Milestone 6.
 
 ![Overview: live work per queue and status, and three charts of the last pipeline run](docs/evidence/m4/overview-1280.png)
 
@@ -143,4 +152,6 @@ Every screen at 1280 and 375 px is in [docs/evidence/m4/](docs/evidence/m4/READM
 Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). The policy wording and claims manual in `corpus/` were drafted with Claude, then reviewed and edited by the candidate. The candidate wrote the 30 coverage labels and made every decision, with a little AI help to understand the clauses ([details](docs/evidence/ac01/README.md)). Claude wrote the 40 tuning questions for document search. Details will be expanded before submission.
 
 ## 13. Known limitations
+- Answers from document search can leave out facts of the cited clause (section 10). The full clause is shown under each answer.
+
 To be filled from measured results; see [implementation status](docs/progress/implementation_status.md).
