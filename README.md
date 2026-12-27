@@ -132,9 +132,12 @@ The workflow token is read-only, no repository secrets are used, and third-party
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).
 
 ## 10. RAG evaluation results
-**First run, 27 December 2026: fail. AC-12 is not yet met.** 20 questions written by the candidate, on a MacBook Air M4 (16 GB) with local models.
+**First run, 27 December 2026.** 20 questions written by the candidate, on a MacBook Air M4 (16 GB) with local models.
 
-| Measure | Result | Pass mark |
+- **AC-12 is satisfied:** at least 15 questions, at least 3 unanswerable, all of those declined (4 of 4).
+- **The project's own target for complete answers failed:** 12 of 16, target 14.
+
+| Measure | Result | Target |
 |---|---:|---:|
 | Unanswerable questions declined | 4 of 4 | 4 |
 | Expected clause retrieved (hit rate) | 16 of 16 | 15 |
