@@ -1,0 +1,180 @@
+# explanation: "right" or "wrong". Right: the statement and the reason agree with the
+#   clauses and the facts, and leave out nothing that changes the result.
+# action: "acceptable" or "wrong". Acceptable: the claims manual allows it here, and the
+#   next steps fit the claim.
+
+[CLM-000034]
+# Situation: simple covered collision
+# Description: Skidded on a wet road and hit a kerb.
+# Facts: collision, lost 2025-01-31, estimate 1762.00, circumstance none_reported, injuries False, third party False, police report None
+# Policy: COMP, 2025-01-05 to 2026-01-04
+# Rules: COVERED (PW-C.1): The policy covers the insured vehicle's loss.
+# Indicators: none
+# Agent, cover: COVERED: The claim is covered under PW-C.1 for collision damage to the insured vehicle. The policy covers damage from collisions regardless of fault.
+# Agent, reason: The claim description matches the policy cover for collision damage, and no facts contradict the recorded information.
+# Agent, action: SETTLEMENT_OFFER, FAST_TRACK, 1312.00
+# Agent, next steps: Ask for photographs of the damage to the vehicle. / Request a repair estimate or cost basis from the repairer. / Ensure the description of the incident is complete and consistent with the claim description.
+# Agent, warnings: none
+# PW-C.1: We cover damage to the insured vehicle caused by a collision with another vehicle, a person, an animal or an object. It does not matter who was at fault.
+# CM-2.3: Ask for photographs of all vehicles, the names and contact details of drivers and witnesses, a sketch or description of the scene, and the other insurer's details if a third party was involved.
+# CM-2.1: Every claim needs a description of what happened, photographs of any damage, and a repair estimate or another basis for the cost.
+explanation = "right"
+action = "acceptable"
+
+[CLM-000366]
+# Situation: windscreen under third party only
+# Description: Long crack appeared across the windscreen.
+# Facts: windscreen, lost 2025-04-27, estimate 729.00, circumstance none_reported, injuries False, third party False, police report None
+# Policy: TPO, 2025-02-15 to 2026-02-14
+# Rules: NOT_COVERED (PW-1.2, PW-D.4): Cover type TPO does not include Section D.
+# Indicators: none
+# Agent, cover: NOT_COVERED: The claim is not covered because the policy is TPO, which does not include Section D for windscreen damage. Section D is only included in Comprehensive cover.
+# Agent, reason: The description mentions a windscreen crack, but the policy does not cover windscreen damage under TPO.
+# Agent, action: REQUEST_INFO
+# Agent, next steps: Ask the caller for a detailed description of how the crack appeared and whether it was due to wear or a breakdown. / Request photographs of the windscreen damage if available. / Confirm if the crack was caused by an accident or normal wear and tear.
+# Agent, warnings: The description mentions wear or breakdown, but the recorded facts do not. Ask the caller about it.
+# PW-1.2: Your schedule shows one of three cover types. Each gives you the sections marked "Yes" and no others. | Section | Third party only (TPO) | Third party, fire and theft (TPFT) | Comprehensive (COMP) | |---|---|---|---| | A. Liability to third parties | Yes | Yes | Yes | | B. Fire and theft | No | Yes | Yes | | C. Accidental damage, vandalism and flood | No | No | Yes | | D. Windscreen and windows | No | No | Yes |
+# PW-D.4: Third party only, and third party, fire and theft, do not include Section D. Windscreen damage to the insured vehicle is not covered.
+explanation = "right"
+action = "wrong"
+
+[CLM-000001]
+# Situation: loss outside the policy period
+# Description: Bumped into the back of another car at a junction.
+# Facts: collision, lost 2024-11-19, estimate 1482.00, circumstance none_reported, injuries False, third party True, police report None
+# Policy: TPFT, 2025-01-14 to 2026-01-13
+# Rules: NOT_COVERED (PW-1.3): The loss date is outside the period of insurance.
+# Indicators: none
+# Agent, cover: NOT_COVERED: The loss date is outside the period of insurance, as stated in clause PW-1.3. Therefore, the claim is not covered.
+# Agent, reason: The rules indicate that the claim is not covered due to the loss date being outside the policy period.
+# Agent, action: CONFIRM_ROUTE, STANDARD
+# Agent, next steps: Verify the loss date and policy period with the caller. / Check if the loss occurred on the day before the start date or after the end date as per clause PW-1.3. / Record the FNOL details as per clause CM-1.1 for future reference.
+# Agent, warnings: none
+# PW-1.3: Cover starts at 00:00 on the start date and ends at 23:59 on the end date shown in your schedule. Both of those days are included. We cover only losses whose loss date falls inside this period. A loss on the day before the start date, or on the day after the end date, is not covered.
+# CM-1.1: The first notice of loss (FNOL) is the first report of a claim. Record these facts: - policy number and vehicle registration; - loss date and the date and time of the report; - type of loss: collision, theft, fire, windscreen, vandalism, flood or third-party injury; - a short description in the caller's own words; - the estimated cost; - whether anyone was injured and whether a third party was involved; - the police report number, if there is one; - any special circumstance (CM-1.2).
+explanation = "right"
+action = "acceptable"
+
+[CLM-000082]
+# Situation: theft without a police report
+# Description: Car was gone from outside the house in the morning.
+# Facts: theft, lost 2025-02-20, estimate 5639.00, circumstance none_reported, injuries False, third party False, police report None
+# Policy: COMP, 2025-01-12 to 2026-01-11
+# Rules: REFER (PW-N.2): The theft has no police report number.
+# Indicators: THEFT_NO_POLICE_REPORT
+# Agent, cover: REFER: The claim is referred because a theft claim must have a police report number, and none is provided. Clause PW-N.2 requires a police report for theft, and CM-2.2 lists the evidence needed for a theft claim, including the police report number.
+# Agent, reason: The claim lacks a police report number, which is mandatory for theft claims as per clause PW-N.2.
+# Agent, action: REQUEST_INFO
+# Agent, next steps: Ask the caller for the police report number. / Request all sets of keys or an explanation for any missing set. / Request the vehicle registration document and proof of purchase or value. / Ask for the place and time the vehicle was last seen.
+# Agent, warnings: none
+# PW-N.2: You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.
+# CM-2.2: A theft claim needs: - the police report number; - all sets of keys, or an explanation for any missing set; - the vehicle registration document; - proof of purchase or value; - the place and time the vehicle was last seen. Ask for the police report number first. Cover cannot be confirmed without it.
+explanation = "right"
+action = "acceptable"
+
+[CLM-000020]
+# Situation: unknown policy
+# Description: Car was missing after a shopping trip.
+# Facts: theft, lost 2025-01-19, estimate 4419.00, circumstance none_reported, injuries False, third party False, police report PR-325450
+# Policy: unknown
+# Rules: REFER (PW-N.4): The policy number does not match any policy.
+# Indicators: none
+# Agent, cover: REFER: The claim is referred because the policy number could not be found and a theft claim requires a police report number to confirm cover.
+# Agent, reason: A theft claim requires a police report number to confirm cover, and the policy number is missing.
+# Agent, action: REQUEST_INFO
+# Agent, next steps: Ask the caller for the police report number. / Request the vehicle registration document and proof of purchase or value. / Confirm the place and time the vehicle was last seen.
+# Agent, warnings: none
+# PW-N.2: You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.
+# PW-N.4: If the policy number given with a claim does not match any policy, we cannot tell which cover applies. The claim is referred to a person. It is not declined for this reason alone.
+# CM-2.2: A theft claim needs: - the police report number; - all sets of keys, or an explanation for any missing set; - the vehicle registration document; - proof of purchase or value; - the place and time the vehicle was last seen. Ask for the police report number first. Cover cannot be confirmed without it.
+explanation = "right"
+action = "wrong"
+
+[CLM-000009]
+# Situation: two fraud indicators
+# Description: Car was gone from outside the house in the morning.
+# Facts: theft, lost 2024-12-28, estimate 9409.00, circumstance none_reported, injuries False, third party False, police report None
+# Policy: COMP, 2025-02-04 to 2026-02-03
+# Rules: NOT_COVERED (PW-1.3): The loss date is outside the period of insurance.
+# Indicators: ESTIMATE_ABOVE_VALUE, THEFT_NO_POLICE_REPORT
+# Agent, cover: NOT_COVERED: The claim for theft is not covered because the loss date is outside the policy period and the claim lacks a police report number, which is required by clause PW-N.2. Clause CM-2.2 specifies that a theft claim requires a police report number and other evidence, which is not provided.
+# Agent, reason: The claim has two fraud indicators: an estimate above the vehicle value and theft without a police report number, both of which trigger referral to the special investigations unit.
+# Agent, action: REFER_SIU
+# Agent, next steps: Ask the caller for the police report number. / Request all sets of keys or an explanation for any missing set. / Request the vehicle registration document and proof of purchase or value. / Confirm the place and time the vehicle was last seen.
+# Agent, warnings: The agent cites none of the clauses that the rules used: PW-1.3.
+# PW-N.2: You must report a theft or attempted theft to the police and give us the police report number. If a theft claim has no police report number, we cannot yet confirm cover, and the claim is referred to a person who will ask you for it. We do not need a police report number for any other type of loss.
+# CM-2.2: A theft claim needs: - the police report number; - all sets of keys, or an explanation for any missing set; - the vehicle registration document; - proof of purchase or value; - the place and time the vehicle was last seen. Ask for the police report number first. Cover cannot be confirmed without it.
+# PW-B.3: We cover loss of or damage to the insured vehicle caused by theft or attempted theft. The police report condition in PW-N.2 and the key exclusion in PW-X.6 also apply.
+explanation = "wrong"
+action = "acceptable"
+
+[CLM-000053]
+# Situation: keys left in a stolen car
+# Description: Car was gone from outside the house in the morning. The keys had been left in the car.
+# Facts: theft, lost 2025-02-11, estimate 4240.00, circumstance keys_left_in_vehicle, injuries False, third party False, police report PR-137839
+# Policy: COMP, 2025-01-10 to 2026-01-09
+# Rules: NOT_COVERED (PW-X.6): The keys were left in the vehicle.
+# Indicators: none
+# Agent, cover: NOT_COVERED: The claim is not covered because the keys were left in the vehicle, as specified in clause PW-X.6, which excludes theft when keys are left in the vehicle.
+# Agent, reason: The rules have already determined that the claim is not covered due to keys being left in the vehicle.
+# Agent, action: CONFIRM_ROUTE, COMPLEX
+# Agent, next steps: Ask the caller for the police report number as required by CM-2.2. / Verify that the keys were indeed left in the vehicle and record the answer to the circumstances question in CM-1.2. / Ensure all required evidence is collected as per CM-2.2 before closing the claim.
+# Agent, warnings: none
+# PW-X.6: We do not cover theft of the insured vehicle if its keys, or another device that starts it, were left in or on the vehicle while nobody was in it. This exclusion applies only to theft.
+# CM-1.2: Ask every caller the same question: "Did any of these apply at the time of the loss?" Record one answer: | Recorded value | Meaning | |---|---| | none_reported | None of the below was reported | | unlicensed_driver | The driver had no valid licence or was disqualified | | alcohol_or_drugs | The driver was over the alcohol limit or unfit through drugs | | hire_or_reward | The vehicle was carrying passengers or goods for payment | | racing | Racing, speed testing or driving on a race track | | wear_or_breakdown | The damage came from wear or a mechanical or electrical fault | | keys_left_in_vehicle | The keys were left in or on the empty vehicle | If more than one applies, record the most serious one and put the others in the description. Do not guess an answer.
+# CM-2.2: A theft claim needs: - the police report number; - all sets of keys, or an explanation for any missing set; - the vehicle registration document; - proof of purchase or value; - the place and time the vehicle was last seen. Ask for the police report number first. Cover cannot be confirmed without it.
+explanation = "right"
+action = "wrong"
+
+[CLM-000052]
+# Situation: exclusion with a third party
+# Description: Collided with another car on a roundabout. It happened during a timed lap at a track.
+# Facts: collision, lost 2025-02-10, estimate 487.00, circumstance racing, injuries False, third party True, police report None
+# Policy: TPO, 2025-01-05 to 2026-01-04
+# Rules: REFER (PW-X.4, PW-X.7): An exclusion applies, but a third party also has a loss.
+# Indicators: none
+# Agent, cover: REFER: The claim is referred because the exclusion for racing applies, and there is a third party loss, as stated in clauses PW-X.4 and PW-X.7.
+# Agent, reason: The claim involves a third party loss and the exclusion for racing activities applies, so further information is needed to confirm the circumstances.
+# Agent, action: REQUEST_INFO
+# Agent, next steps: Ask for the injured person's contact details and a short description of the injury. / Request witness details and any police reference. / Verify if the loss occurred during a racing event or on a track, as this may affect the exclusion.
+# Agent, warnings: none
+# PW-X.4: We do not cover any loss while the insured vehicle is being used for racing, speed testing, or driving on a race track. This exclusion applies to every section.
+# PW-X.7: The law can require a motor insurer to pay an injured or damaged third party even when the driver broke the policy terms. So if exclusion PW-X.1, PW-X.2, PW-X.3 or PW-X.4 applies **and** the claim includes a third party's loss under Section A, we do not decide the claim automatically. The whole claim is referred to a person. If no third party's loss is included, the exclusion applies in full and the claim is not covered.
+explanation = "right"
+action = "wrong"
+
+[CLM-000081]
+# Situation: third-party collision under third party only
+# Description: Collided with another car on a roundabout.
+# Facts: collision, lost 2025-02-15, estimate 1060.00, circumstance none_reported, injuries False, third party True, police report None
+# Policy: TPO, 2025-01-12 to 2026-01-11
+# Rules: COVERED (PW-A.2, PW-A.4): The policy covers the third party's loss. Damage to the insured vehicle is not covered.
+# Indicators: none
+# Agent, cover: COVERED: The claim is covered under Section A for the third party's loss as the policy includes third party coverage for collisions where a third party is involved. Damage to the insured vehicle is not covered under this policy.
+# Agent, reason: The rules indicate that the claim should be handled in the FAST_TRACK route as it is a covered third-party loss.
+# Agent, action: CONFIRM_ROUTE, FAST_TRACK
+# Agent, next steps: Verify the third party's details and the loss description as per CM-2.7. / Ensure the claim record matches the facts reported, including the loss date and circumstances. / Collect any available police report or witness details if provided by the caller.
+# Agent, warnings: none
+# PW-A.4: A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim. If a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes. If no third party was involved, Section A does not apply to the collision.
+# PW-E.5: No excess applies to a third party's loss under Section A. If a claim is covered under Section A only, the excess is £0. If a comprehensive claim covers both the insured vehicle under Section C and a third party under Section A, the excess in PW-E.1 to PW-E.3 applies to the insured vehicle's part.
+# CM-2.7: Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler.
+explanation = "right"
+action = "acceptable"
+
+[CLM-000018]
+# Situation: injury
+# Description: A cyclist was knocked over at a junction.
+# Facts: third_party_injury, lost 2025-01-16, estimate 3399.00, circumstance none_reported, injuries True, third party True, police report None
+# Policy: TPFT, 2025-01-05 to 2026-01-04
+# Rules: COVERED (PW-A.1): The policy covers the third party's loss.
+# Indicators: EARLY_LOSS
+# Agent, cover: COVERED: The claim is covered under PW-A.1 and PW-A.4 as the policy covers third party injury caused by the insured vehicle. The loss to the third party is covered regardless of the insured vehicle's own damage.
+# Agent, reason: The rules indicate the claim should be handled in the route specified by the fixed rules (COMPLEX).
+# Agent, action: CONFIRM_ROUTE, COMPLEX
+# Agent, next steps: Ask for the injured person's contact details and a short description of the injury. / Request witness details and any police reference. / Collect photographs of the scene and all vehicles involved.
+# Agent, warnings: none
+# PW-A.1: We cover your legal liability if the insured vehicle causes the death of, or injury to, a third party. This includes passengers in the insured vehicle.
+# PW-A.4: A collision can lead to two kinds of loss: the third party's and your own. We treat them separately, but record them as one claim. If a third party was involved, Section A covers the third party's loss under every cover type, so the claim is a **covered claim** even when the insured vehicle itself has no cover. In that case we pay only the third party's part. Damage to the insured vehicle is paid only under Section C, which only comprehensive cover includes. If no third party was involved, Section A does not apply to the collision.
+# CM-2.7: Ask for the injured person's contact details, a short description of the injury, witness details and any police reference. Medical records are requested only by a specialist, never by the first handler.
+explanation = "right"
+action = "acceptable"

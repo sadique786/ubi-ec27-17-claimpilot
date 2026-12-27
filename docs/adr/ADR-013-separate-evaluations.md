@@ -16,7 +16,7 @@ Each part has its own test set, its own report and its own pass marks, fixed bef
 |---|---|---|---|
 | Coverage rules (AC-01) | 30 labels written by Sadique | No | [ac01](../evidence/ac01/README.md) |
 | Document search and answers (AC-12) | 20 questions written by Sadique | Yes | [ac12](../evidence/ac12/README.md) |
-| Agent (AC-03) | 10 fixed claims, one per situation, marked by Sadique | Yes | `ai/eval/agent_evaluation.py`, report in docs/evidence/ac03 after the final run |
+| Agent (AC-03) | 10 fixed claims, one per situation, marked by Sadique | Yes | [ac03](../evidence/ac03/README.md) |
 
 For document search:
 
