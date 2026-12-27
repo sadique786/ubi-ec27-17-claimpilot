@@ -62,4 +62,4 @@ Also decided:
 - One more question was refused at first, because the number check did not accept "four" when the clause says "fourth". It does now, and the question was asked again.
 - Seven more questions tried to mislead the model: orders, false statements and a made-up clause. No answer repeated a false statement after the clause tags were removed.
 
-This shows how the prompt and the limits were chosen. **It is not the test of the system**, because Claude wrote these questions and tuned on them. The test is the 20 final questions (AC-12). Its first run missed the mark for correct answers, because answers left out facts of the cited clause ([result](../evidence/ac12/README.md)).
+This shows how the prompt and the limits were chosen. **It is not the test of the system**, because Claude wrote these questions and tuned on them. The test is the 20 final questions (AC-12). Its first run declined all unanswerable questions but missed the project's own target for correct answers, because answers left out facts of the cited clause ([result](../evidence/ac12/README.md)).
