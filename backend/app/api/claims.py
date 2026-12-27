@@ -176,6 +176,7 @@ class Workflow(BaseModel):
     updated_by: str | None
     updated_at: datetime | None
     version: int
+    latest_run_id: int | None  # of the agent: GET /agent-runs/{run_id}
 
 
 class ClaimDetail(BaseModel):
@@ -286,7 +287,7 @@ def read_claim(session: SessionDep, claim_id: RecordId) -> ClaimDetail:
     found = get_claim(session, claim_id)
     if found is None:
         raise HTTPException(status_code=404, detail="Claim not found")
-    claim, triage, sla_due_at, updated_by = found
+    claim, triage, sla_due_at, updated_by, latest_run_id = found
     policy, vehicle = (claim.policy_no and get_policy(session, claim.policy_no)) or (None, None)
     return ClaimDetail(
         claim=ClaimFacts.model_validate(claim),
@@ -301,6 +302,7 @@ def read_claim(session: SessionDep, claim_id: RecordId) -> ClaimDetail:
             updated_by=updated_by,
             updated_at=claim.updated_at,
             version=claim.version,
+            latest_run_id=latest_run_id,
         ),
     )
 

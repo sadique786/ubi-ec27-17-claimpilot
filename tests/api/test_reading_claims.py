@@ -198,7 +198,7 @@ def test_driver_age_is_in_no_response(app, client, handler_headers) -> None:
 
 
 def test_history_newest_first_with_paging(client, handler_headers, prepared_db) -> None:
-    url = f"{CLAIMS}/CLM-S-0004/audit"
+    url = f"{CLAIMS}/CLM-S-0011/audit"  # no other test changes this claim
     assert client.get(url, headers=handler_headers).json() == {
         "items": [],
         "total": 0,
@@ -207,7 +207,7 @@ def test_history_newest_first_with_paging(client, handler_headers, prepared_db) 
     }
     insert = (
         "INSERT INTO audit_log (actor_id, actor_type, action, entity_type, entity_id, after,"
-        " request_id) VALUES ({}, %s, %s, %s, 'CLM-S-0004', '{{\"status\": \"NEW\"}}', 'req-1')"
+        " request_id) VALUES ({}, %s, %s, %s, 'CLM-S-0011', '{{\"status\": \"NEW\"}}', 'req-1')"
     )
     handler_id = "(SELECT id FROM users WHERE username = 'handler1')"
     with prepared_db.connect("claimpilot_app") as app:

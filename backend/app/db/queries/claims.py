@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from sqlalchemy import Row, Select, func, or_, select
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import AuditEntry, Claim, TriagedClaim, TriageScore, User
+from backend.app.db.models import AgentRun, AuditEntry, Claim, TriagedClaim, TriageScore, User
 
 SORT_ORDERS = {
     "newest": TriagedClaim.reported_at.desc(),
@@ -86,9 +86,15 @@ def list_claims(
 
 
 def get_claim(session: Session, claim_id: str) -> Row | None:
-    """(Claim, TriageScore or None, due time or None, username of the last change or None)."""
+    """(Claim, TriageScore, due time, username of the last change, ID of the latest run).
+
+    Each but the first can be None.
+    """
+    latest_run = (
+        select(func.max(AgentRun.id)).where(AgentRun.claim_id == Claim.claim_id).scalar_subquery()
+    )
     return session.execute(
-        select(Claim, TriageScore, TriagedClaim.sla_due_at, User.username)
+        select(Claim, TriageScore, TriagedClaim.sla_due_at, User.username, latest_run)
         .outerjoin(TriageScore, TriageScore.claim_id == Claim.claim_id)
         .outerjoin(TriagedClaim, TriagedClaim.claim_id == Claim.claim_id)
         .outerjoin(User, User.id == Claim.updated_by)

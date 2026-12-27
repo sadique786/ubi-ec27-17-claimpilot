@@ -25,6 +25,8 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | GET `/api/v1/data-quality/latest` | any role | The quality checks of the last finished run |
 | GET `/api/v1/pipeline/runs` | team leader | Run history, newest first, paginated |
 | POST `/api/v1/chat` | any role | One question about the policy wording or the claims manual, answered with its sources |
+| POST `/api/v1/claims/{claim_id}/triage` | any role | Start the triage agent on one claim |
+| GET `/api/v1/agent-runs/{run_id}` | any role | One run of the agent: every step, the proposal and the decision |
 | GET `/api/v1/recommendations` | team leader | Proposals that wait for a decision, oldest first, paginated |
 | POST `/api/v1/recommendations/{recommendation_id}/approve` | team leader | Approve a proposal, or override it with another action |
 | POST `/api/v1/recommendations/{recommendation_id}/reject` | team leader | Reject a proposal |
@@ -177,7 +179,31 @@ Proposals of the agent, and a team leader's decision on them ([ADR-008](../adr/A
 - **409:** the recommendation was already decided, or the proposed offer is no longer allowed because the rules ran again.
 - **422:** the override is not allowed on this claim. `details` names the field and the reason, for example the highest possible offer.
 
-Until M6.3 nothing creates a recommendation, so the list is empty.
+### Runs of the agent
+
+`POST /claims/{claim_id}/triage` has no body. It answers **202** with the new run and its address in `Location`. The agent then works in the background, one run after the other ([ADR-006](../adr/ADR-006-triage-agent.md)). A client reads `GET /agent-runs/{run_id}` every few seconds until `status` is no longer `RUNNING`.
+
+```json
+{
+  "id": 7, "claim_id": "CLM-S-0004", "started_by": "handler1",
+  "model_name": "qwen3:4b-instruct-2507-q4_K_M", "status": "RUNNING",
+  "started_at": "2026-12-28T09:30:00Z", "ended_at": null, "error": null,
+  "steps": [
+    {"step_no": 1, "kind": "DESCRIPTION", "tool_name": null, "input": null,
+     "output": {"found": "ordinary_accident"}, "error": null, "duration_ms": 2100,
+     "created_at": "2026-12-28T09:30:02Z"}
+  ],
+  "recommendation": null
+}
+```
+
+- **`status`:** `RUNNING`, `COMPLETED` (there is a `recommendation`), `FAILED`, `TIMED_OUT` or `STEP_LIMIT` (there is an `error`).
+- **`steps`** are saved as they happen, so they can be read during the run. `DESCRIPTION` is the first look at the caller's words, `TOOL` one look-up, `REPLY` an answer of the model. A step with an `error` was refused, and the agent went on.
+- **`recommendation`** has the same form as in the answer of an approval, with the decision once there is one.
+- **409:** the agent is already working on this claim, a proposal waits for a decision, the claim is decided, or the rules have not run on it yet.
+- The claim is `UNDER_TRIAGE` during the run and `AWAITING_APPROVAL` after a proposal. After a run without one it is open again: `NEW`, or `INFO_REQUESTED` if the last decision asked for information. `workflow.latest_run_id` in `GET /claims/{claim_id}` names the newest run.
+- The history of the claim gets `AGENT_RUN_STARTED`, then `AGENT_RUN_COMPLETED` or `AGENT_RUN_FAILED`. The last two have no person: the system wrote them.
+- One run may take three minutes (`AGENT_TIME_LIMIT_SECONDS` in `.env`, 30 to 900). Waiting for other runs does not count. While a run works, `/chat` can wait for the model and may end with 503.
 
 ## Tokens
 
@@ -196,7 +222,7 @@ Every error, including 404, 405, 422 and 500, has the same shape and an `X-Reque
 | 401 | UNAUTHENTICATED (missing, invalid, expired token; failed login, the same message for unknown user and wrong password) |
 | 403 | FORBIDDEN: logged in, but the route needs another role (`require_role`; used on `/pipeline/runs` and `/recommendations`) |
 | 404 / 405 | NOT_FOUND / METHOD_NOT_ALLOWED |
-| 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), a recommendation that was already decided, or a unique or foreign key rule in the database refused the write |
+| 409 | CONFLICT: a repeated incident (`existing_claim_id` in `details`), a recommendation that was already decided, a claim that the agent cannot work on now, or a unique or foreign key rule in the database refused the write |
 | 422 | VALIDATION_ERROR, `details`: `[{"field": "query.size", "problem": "..."}]`; submitted values are never echoed. Also used, without details, when the database refuses a value |
 | 500 | INTERNAL_ERROR with the fixed message "Internal server error"; the real exception is only logged, with the request id |
 | 503 | SERVICE_UNAVAILABLE: the database cannot be reached or has no free connection, or `/chat` got no answer from the model |
