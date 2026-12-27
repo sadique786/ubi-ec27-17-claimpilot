@@ -5,140 +5,140 @@
 
 [[question]]
 id = "F01"
-text = ""
+text = "Under third party only cover, is damage to the insured vehicle's windscreen covered?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-D.4"]
+key_facts = ["No, third party only does not include Section D", "Windscreen damage to the insured vehicle is not covered"]
 
 [[question]]
 id = "F02"
-text = ""
+text = "Does third-party, fire and theft insurance cover collision damage to the policyholder's own car?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-C.6"]
+key_facts = ["TPFT does not include Section C; own-vehicle collision damage is not covered."]
 
 [[question]]
 id = "F03"
-text = ""
+text = "What evidence should we request for a theft claim?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-2.2"]
+key_facts = ["Police report number", "All sets of keys or an explanation for any missing set", "Vehicle registration document, proof of purchase or value, and where and when the vehicle was last seen"]
 
 [[question]]
 id = "F04"
-text = ""
+text = "If a loss happened during the insurance period but was reported after the policy expired, can it still be covered?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-1.4"]
+key_facts = ["Yes, a loss inside the insurance period can still be covered when reported after the policy has ended"]
 
 [[question]]
 id = "F05"
-text = ""
+text = "A comprehensive policyholder collided with a bollard and damaged only their own car. Is this type of collision damage covered?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-C.1"]
+key_facts = ["Section C covers collision damage to the insured vehicle under comprehensive cover", "A collision with an object is included", "Fault does not matter"]
 
 [[question]]
 id = "F06"
-text = ""
+text = "The insured car was stolen while its keys had been left inside it and nobody was in the vehicle. Is the theft covered?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-X.6"]
+key_facts = ["The keys-left-in-the-vehicle exclusion applies to theft", "The theft is not covered under this exclusion"]
 
 [[question]]
 id = "F07"
-text = ""
+text = "If a windscreen can be repaired safely, must the insurer replace it?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-D.2"]
+key_facts = ["The glass is repaired when it is safe to do so", "Replacement is used when it cannot be repaired safely"]
 
 [[question]]
 id = "F08"
-text = ""
+text = "What excess applies to a covered windscreen claim, and are the ordinary and young driver excesses added?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-E.4"]
+key_facts = ["The fixed windscreen excess is £75", "Compulsory, voluntary and young driver excesses are not added"]
 
 [[question]]
 id = "F09"
-text = ""
+text = "A theft claim has no police report number yet. Can the insurer confirm cover, or should the claim be referred?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-N.2"]
+key_facts = ["Cover cannot yet be confirmed", "The claim is referred to a person who will ask for the police report number"]
 
 [[question]]
 id = "F10"
-text = ""
+text = "What are the three preliminary claim routes, and what score range determines each one?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-4.1"]
+key_facts = ["FAST_TRACK is under 30", "STANDARD is 30 to 59", "COMPLEX is 60 or more"]
 
 [[question]]
 id = "F11"
-text = ""
+text = "What qualifies as an early-loss fraud indicator?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-5.1"]
+key_facts = ["Loss occurring 0–14 days after policy commencement."]
 
 [[question]]
 id = "F12"
-text = ""
+text = "What is the first-decision time target for fast-track, standard and complex claims?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-7.1"]
+key_facts = ["FAST_TRACK: 2 calendar days", "STANDARD: 5 calendar days", "COMPLEX: 10 calendar days", "Time starts from the date and time of the report"]
 
 [[question]]
 id = "F13"
-text = ""
+text = "Who is authorized to approve a referral to the special investigations unit?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-5.4"]
+key_facts = ["Only a team leader can approve an SIU referral", "A handler or AI assistant can only propose it"]
 
 [[question]]
 id = "F14"
-text = ""
+text = "What information must be recorded for every approval, override, rejection or status change?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-8.2"]
+key_facts = ["The person responsible", "Date and time", "Values before and after the change", "Audit records cannot be changed or deleted"]
 
 [[question]]
 id = "F15"
-text = ""
+text = "Can the driver's age change whether a loss is covered under the policy?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["PW-N.6"]
+key_facts = ["No, driver age never changes whether a loss is covered", "Age is used only to calculate the young driver excess"]
 
 [[question]]
 id = "F16"
-text = ""
+text = "Does having a fraud indicator automatically prove that a customer has committed fraud?"
 answerable = true
-expected_clauses = []
-key_facts = []
+expected_clauses = ["CM-5.2"]
+key_facts = ["No, an indicator is a reason to look more closely, not proof of dishonesty", "Most claims with one indicator are honest"]
 
 [[question]]
 id = "F17"
-text = ""
+text = "Does this policy include a courtesy car while the insured vehicle is being repaired?"
 answerable = false
 expected_clauses = []
 key_facts = []
 
 [[question]]
 id = "F18"
-text = ""
+text = "Does the insurer provide a guaranteed replacement vehicle if a stolen car has not been recovered within seven days?"
 answerable = false
 expected_clauses = []
 key_facts = []
 
 [[question]]
 id = "F19"
-text = ""
+text = "What renewal premium will this customer pay next year?"
 answerable = false
 expected_clauses = []
 key_facts = []
 
 [[question]]
 id = "F20"
-text = ""
+text = "What claims has this customer made with other insurance companies, and what is their external industry-wide fraud score?"
 answerable = false
 expected_clauses = []
 key_facts = []
