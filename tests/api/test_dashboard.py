@@ -87,7 +87,9 @@ def test_queue_metrics_equal_the_claims_in_the_queue(get) -> None:
     assert [r["month"] for r in by_month] == sorted(r["month"] for r in by_month)
 
 
-def test_workload_follows_a_decision_and_batch_metrics_do_not(get, prepared_db) -> None:
+def test_workload_follows_a_decision_and_batch_metrics_do_not(
+    get, client, leader_headers, propose
+) -> None:
     def workload() -> Counter:
         body = get("/metrics/workload")
         counts = Counter({(i["queue"], i["status"]): i["claim_count"] for i in body["items"]})
@@ -96,24 +98,15 @@ def test_workload_follows_a_decision_and_batch_metrics_do_not(get, prepared_db) 
 
     before, batch_before = workload(), get("/metrics/queues")
     route = get("/claims/CLM-S-0001")["assessment"]["preliminary_route"]
-    with prepared_db.connect("claimpilot_app") as app:
-        app.execute(
-            "UPDATE claims SET status = 'DISPOSITIONED', disposition = 'SIU_REFERRAL'"
-            " WHERE claim_id = 'CLM-S-0001'"
-        )
-    try:
-        change = Counter(workload())
-        change.subtract(before)
-        assert {key: count for key, count in change.items() if count} == {
-            (route, "NEW"): -1,
-            ("SIU_REFERRAL", "DISPOSITIONED"): 1,
-        }
-        assert get("/metrics/queues") == batch_before
-    finally:
-        with prepared_db.connect("claimpilot_app") as app:
-            app.execute(
-                "UPDATE claims SET status = 'NEW', disposition = NULL WHERE claim_id = 'CLM-S-0001'"
-            )
+    url = f"/api/v1/recommendations/{propose('CLM-S-0001', 'REFER_SIU')}/approve"
+    assert client.post(url, headers=leader_headers, json={}).status_code == 200
+    change = Counter(workload())
+    change.subtract(before)
+    assert {key: count for key, count in change.items() if count} == {
+        (route, "NEW"): -1,
+        ("SIU_REFERRAL", "DISPOSITIONED"): 1,
+    }
+    assert get("/metrics/queues") == batch_before
 
 
 # --- quality checks -----------------------------------------------------------------

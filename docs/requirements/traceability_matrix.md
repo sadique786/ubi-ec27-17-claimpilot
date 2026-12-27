@@ -12,19 +12,19 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing; [screenshots](../evidence/m4/README.md) | M3, M4 | Tested |
 | FR-M05 | RAG over student-written wording and manual | corpus/ + pipelines/ingest + ai/rag | Ingestion tests; RAG evaluation (AC-12) | M5 | In progress |
 | FR-M06 | Agent gives coverage check + next steps | ai/agent + backend agent_tools.py | Fake-LLM graph tests; agent evaluation | M6 | Planned |
-| FR-M07 | Team-leader approval before any disposition or settlement | RecommendationService + approval matrix + Approval screen | 401/403/200 test per action; audit SQL test | M6 | Planned |
+| FR-M07 | Team-leader approval before any disposition or settlement | services/recommendations.py + core/settlement.py + Approval screen (M6.4) | tests/api/test_recommendations.py: 401, 403 and every action; audit SQL test | M6 | In progress |
 | 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + Data quality screen | Test per check; component tests; [screenshot](../evidence/m4/data-quality-1280.png) | M2, M4 | Tested |
 | AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M2 (first), M7 (final) | Tested |
 | AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Tested |
 | AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
-| AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Planned |
+| AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + RecommendationService | API test; audit completeness SQL | M6 | Tested (decisions; the status changes of a run follow in M6.3) |
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs ([first runs, API and browser](../evidence/ac05/README.md)); timed demo | M3, M7 | In progress |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | In progress |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | In progress |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
-| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3 (M6 adds the approval endpoints) | Tested |
+| AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3, M6.1 (approval endpoints) | Tested |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | RAG evaluation report | M5 | In progress |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by the backend → agent_runs/agent_steps + trace panel | API test; demo | M6 | Planned |
 | AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
@@ -38,7 +38,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
 | ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Tested |
-| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3 (M6 adds the approval endpoints) | Tested |
+| ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3, M6.1 (approval endpoints) | Tested |
 | ER-G | Untrusted context, citation verification | ai/rag | `test_rag_answer.py`: orders in a question or clause, made-up clause, invalid citation, invented number, unusable reply | M5 | Tested |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports (ADR-013) | M5 to M7 | In progress |
 | FR-G01..G03 | Photo metadata, SLA per queue, repairer suggestion | Deferred | Only after all ACs are Verified | After M7 | Planned |

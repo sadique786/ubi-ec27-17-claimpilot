@@ -8,6 +8,7 @@ TABLES = {
     *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),  # 0001
     *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),  # 0002
     "chunks",  # 0004
+    *("agent_runs", "agent_steps", "recommendations"),  # 0005
 }
 
 
@@ -74,6 +75,21 @@ def test_every_table_is_owned_by_claimpilot_owner(conn_as) -> None:
     assert set(tables.values()) == {"claimpilot_owner"}
 
 
+def test_every_filter_column_of_the_queue_has_an_index(conn_as) -> None:
+    """The first column counts: an index on (a, b) does not help a filter on b alone."""
+    indexed = conn_as("admin").execute(
+        "SELECT i.indrelid::regclass::text, a.attname FROM pg_index i"
+        " JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]"
+    )
+    assert {
+        ("claims", "status"),
+        ("claims", "disposition"),
+        ("claims_triage_view", "preliminary_route"),
+        ("claims_triage_view", "loss_type"),
+        ("claims_triage_view", "cover_type"),
+    } <= set(indexed.fetchall())
+
+
 def test_audit_trigger_function_is_hardened(conn_as) -> None:
     row = (
         conn_as("admin")
@@ -110,4 +126,4 @@ def test_downgrade_then_upgrade_round_trip(test_db, conn_as) -> None:
     up = test_db.alembic("upgrade", "head")
     assert up.returncode == 0, up.stderr
     current = test_db.alembic("current")
-    assert "0004 (head)" in current.stdout
+    assert "0005 (head)" in current.stdout

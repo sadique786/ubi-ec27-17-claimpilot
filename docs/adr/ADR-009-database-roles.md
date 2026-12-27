@@ -15,8 +15,8 @@ One database, one schema (`public`), three login roles, each with one job:
 | Role | Used by | Can | Cannot |
 |---|---|---|---|
 | `claimpilot_owner` | One-shot `migrate` job only (Alembic + seed) | Owns every table, sequence and function; CREATE on schema `public` | Superuser, create roles or databases, replication, bypass RLS |
-| `claimpilot_app` | FastAPI at runtime | Read what it serves; insert claims; update only the claims workflow columns; INSERT + SELECT on `audit_log` | Own anything, any DDL, DELETE or TRUNCATE, update audit or claims intake columns, `SET session_replication_role` |
-| `claimpilot_pipeline` | Pipeline CLI | Write reference data and run logs; INSERT + SELECT on the claims **intake columns only** | Touch `users`, `audit_log` (or later `recommendations`, agent tables); UPDATE or DELETE claims; any DDL |
+| `claimpilot_app` | FastAPI at runtime | Read what it serves; insert claims; update only the claims workflow columns; insert runs, steps and recommendations, then update only the result of a run and the decision on a recommendation; INSERT + SELECT on `audit_log` | Own anything, any DDL, DELETE or TRUNCATE, update audit or claims intake columns, `SET session_replication_role` |
+| `claimpilot_pipeline` | Pipeline CLI | Write reference data and run logs; INSERT + SELECT on the claims **intake columns only** | Touch `users`, `audit_log`, `recommendations` or the agent tables; UPDATE or DELETE claims; any DDL |
 
 - **Bootstrap** (`infra/postgres/init/01-roles.sh`, superuser, first start only, idempotent): creates the roles, `CREATE EXTENSION vector`, revokes database and schema privileges from PUBLIC, gives only the owner CREATE on `public`.
 - **Everything else is Alembic** (ER-B): tables, constraints, indexes, grants and triggers. Each migration that creates a table writes that table's grants. `env.py` refuses to run as any role but `claimpilot_owner`, so every object is owned by it.

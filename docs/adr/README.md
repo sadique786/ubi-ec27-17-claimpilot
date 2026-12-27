@@ -11,9 +11,9 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | [ADR-003](ADR-003-local-medallion.md) | Local medallion: Bronze CSV/JSON, Silver Parquet, Gold in PostgreSQL only | Accepted | M1 |
 | [ADR-004](ADR-004-pgvector.md) | pgvector in the same PostgreSQL; exact cosine search, one row per clause, no HNSW index (amendment 1) | Accepted | M1, M5.2 |
 | [ADR-005](ADR-005-local-models.md) | Native Ollama; chat model qwen3 4B instruct, chosen from B1 (amendment 2); embedding model nomic-embed-text and eight retrieved clauses, chosen after B2 (amendment 3) | Accepted | M1.8, M5.2 |
-| ADR-006 | One LangGraph StateGraph, 4 tools as plain functions, 8 steps / 90 s | Proposed | M6 |
+| ADR-006 | One LangGraph StateGraph, 4 tools as plain functions, 8 model calls / 3 minutes | Proposed | M6 |
 | [ADR-007](ADR-007-pure-rules.md) | Pure-Python core/ owns all rules; LLM never authoritative | Accepted | M2.4 |
-| [ADR-008](ADR-008-route-and-disposition.md) | Preliminary route separated from approved disposition | Accepted | M2.4 |
+| [ADR-008](ADR-008-route-and-disposition.md) | Preliminary route separated from approved disposition; what a decision does and the limit on offers (amendment 1) | Accepted | M2.4, M6.1 |
 | [ADR-009](ADR-009-database-roles.md) | Three DB roles in one schema; column-level grants; isolated credentials | Accepted | M1.2 |
 | [ADR-010](ADR-010-online-fnol.md) | Online FNOL calls pipelines.process_fnol in-process | Accepted | M2.5 |
 | [ADR-011](ADR-011-no-protected-attributes.md) | No protected attributes in scoring | Accepted | M2.4 |

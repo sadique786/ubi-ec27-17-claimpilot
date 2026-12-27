@@ -19,20 +19,11 @@ def queue(client, headers, **params) -> list[dict]:
 
 
 @pytest.fixture
-def decided_claim(prepared_db):
+def decided_claim(client, leader_headers, propose):
     """CLM-S-0001 with an approved decision that differs from its preliminary route."""
-    with prepared_db.connect("claimpilot_app") as app:
-        app.execute(
-            "UPDATE claims SET status = 'DISPOSITIONED', disposition = 'SIU_REFERRAL',"
-            " updated_by = (SELECT id FROM users WHERE username = 'teamlead1'),"
-            " updated_at = now(), version = 2 WHERE claim_id = 'CLM-S-0001'"
-        )
-    yield "CLM-S-0001"
-    with prepared_db.connect("claimpilot_app") as app:
-        app.execute(
-            "UPDATE claims SET status = 'NEW', disposition = NULL, updated_by = NULL,"
-            " updated_at = NULL, version = 1 WHERE claim_id = 'CLM-S-0001'"
-        )
+    url = f"/api/v1/recommendations/{propose('CLM-S-0001', 'REFER_SIU')}/approve"
+    assert client.post(url, headers=leader_headers, json={}).status_code == 200
+    return "CLM-S-0001"
 
 
 # --- queue --------------------------------------------------------------------------

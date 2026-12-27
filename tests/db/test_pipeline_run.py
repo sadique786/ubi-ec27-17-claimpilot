@@ -100,17 +100,15 @@ def test_ac3_and_ac4_rerun_repeats_checksums_and_adds_no_rows(test_db, config, f
     assert _scalar(test_db, "SELECT count(*) FROM policies WHERE policy_no LIKE 'POL-S-%'") == (19,)
 
 
-def test_ac5_rerun_keeps_a_decision_made_in_the_app(test_db, config, first_run) -> None:
+def test_ac5_rerun_keeps_a_change_made_in_the_app(test_db, config, first_run) -> None:
     with test_db.connect("claimpilot_app") as app:
         app.execute(
-            "UPDATE claims SET status = 'DISPOSITIONED', disposition = 'FAST_TRACK',"
-            " version = version + 1 WHERE claim_id = 'CLM-S-0001'"
+            "UPDATE claims SET status = 'INFO_REQUESTED', version = version + 1"
+            " WHERE claim_id = 'CLM-S-0001'"
         )
     cli.run(SAMPLE, RUN_DATE, config)
-    row = _scalar(
-        test_db, "SELECT status, disposition, version FROM claims WHERE claim_id = 'CLM-S-0001'"
-    )
-    assert row == ("DISPOSITIONED", "FAST_TRACK", 2)
+    row = _scalar(test_db, "SELECT status, version FROM claims WHERE claim_id = 'CLM-S-0001'")
+    assert row == ("INFO_REQUESTED", 2)
 
 
 def test_ac6_every_rejected_row_has_a_reason(config, first_run) -> None:
