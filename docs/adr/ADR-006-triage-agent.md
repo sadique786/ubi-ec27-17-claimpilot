@@ -33,8 +33,9 @@ read_description -> ask_model <-> run_tools
 | Every other claim | CONFIRM_ROUTE or REQUEST_INFO |
 
 4. **The reply is JSON text, checked by code*** (`ai/agent/checks.py`). Refused, and sent back with the reason: a missing look-up, no policy clause, a clause that this run did not find, an action that is not allowed, a broken form. Shown to the team leader as a warning: a cover result that differs from the rules, no clause that the rules used, a number that no look-up contains.
-5. **Limits:** eight calls to the model, the first one included, and a deadline that the backend sets (three minutes*). A look-up that fails returns its error to the model.
-6. **The agent writes nothing.** It reports every step to the backend and ends with a result: COMPLETED with a proposal, or FAILED, TIMED_OUT or STEP_LIMIT with a reason. Saving is the backend's work (M6.3), and every decision is a team leader's (ADR-008).
+5. **Limits:** eight calls to the model, the first one included, and a deadline that the backend sets: three minutes*, a setting (`AGENT_TIME_LIMIT_SECONDS`). A look-up that fails returns its error to the model.
+6. **The agent writes nothing.** It reports every step to the backend and ends with a result: COMPLETED with a proposal, or FAILED, TIMED_OUT or STEP_LIMIT with a reason. Saving is the backend's work, and every decision is a team leader's (ADR-008). The proposed route and amount come from the rules, not from the model.
+7. **A run works in the background** (`backend/app/services/agent_runs.py`): one thread in the backend, one run after the other, because the local model answers one request at a time. Every step is saved as it happens. A restart ends an interrupted run as FAILED and frees its claim.
 
 ## Alternatives
 
@@ -45,6 +46,8 @@ read_description -> ask_model <-> run_tools
 | A fifth tool to hand in the proposal | In the trial the model wrote the JSON as text instead of calling it |
 | A free choice of action | In some trial runs the model ignored the claims manual |
 | A fixed order of look-ups without an agent | The assignment asks for a model that chooses its tools |
+| A job queue such as Celery with Redis | One more service in 8 GB of memory, for one run at a time |
+| Running inside the request | The browser would wait up to three minutes, and nobody would see the steps |
 | Several agents | More calls to a slow local model, and nothing to gain for one claim |
 
 ## Consequences
@@ -53,4 +56,5 @@ read_description -> ask_model <-> run_tools
 - An order hidden in a description can at worst lead to a bad proposal. No tool pays, approves or writes.
 - The checks prove where a proposal comes from. They cannot prove that the explanation is good: that is what the evaluation on ten claims measures (AC-03, M6.5).
 - LangGraph contains the client of LangSmith, a cloud service for traces. It sends nothing unless an environment variable such as `LANGSMITH_TRACING` or `LANGCHAIN_TRACING_V2` is set, and this project never sets one.
-- The agent uses a context of 8,192 tokens, `/chat` 4,096. Ollama loads the model again when it changes between them, which costs a few seconds.
+- The agent uses a context of 8,192 tokens, `/chat` 4,096. Ollama loads the model again when it changes between them, which costs a few seconds. While a run works, `/chat` waits for the model and may reach its own limit of 90 seconds.
+- The backend must run as one process (system overview). If the database is away at the very end of a run, its claim stays UNDER_TRIAGE until the backend starts again.

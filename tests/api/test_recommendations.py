@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import exc as sa_exc
 from sqlalchemy import insert
 
+from backend.app.services import claim_changes
 from backend.app.services import recommendations as service
 from pipelines import cli
 from pipelines.config import PipelineConfig
@@ -290,13 +291,13 @@ def test_a_second_decision_is_409(propose, decide, prepared_db, what) -> None:
 def test_two_leaders_at_the_same_moment(app, propose, leader_headers, monkeypatch) -> None:
     """Both read the waiting proposal before either saves. Without the lock both succeed."""
     recommendation_id = propose(COVERED)
-    real, both_started = service._state, threading.Barrier(2)
+    real, both_started = service.state, threading.Barrier(2)
 
     def slow(claim):
         threading.Event().wait(0.3)
         return real(claim)
 
-    monkeypatch.setattr(service, "_state", slow)
+    monkeypatch.setattr(service, "state", slow)
 
     def post(what):
         client = TestClient(app, raise_server_exceptions=False)
@@ -318,12 +319,12 @@ def test_without_its_audit_row_a_decision_is_not_saved(
     before = snapshot(prepared_db)
 
     def failing_insert(target):
-        assert target is service.AuditEntry
+        assert target is claim_changes.AuditEntry
         raise sa_exc.OperationalError("INSERT", {}, Exception("connection lost"))
 
-    monkeypatch.setattr(service, "insert", failing_insert)
+    monkeypatch.setattr(claim_changes, "insert", failing_insert)
     error_of(decide(recommendation_id, what, **body), 503)
-    monkeypatch.setattr(service, "insert", insert)
+    monkeypatch.setattr(claim_changes, "insert", insert)
     assert snapshot(prepared_db) == before
     assert decide(recommendation_id, what, **body).status_code == 200
 

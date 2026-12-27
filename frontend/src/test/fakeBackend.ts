@@ -241,6 +241,7 @@ export function sampleDetail(): ClaimDetail {
       updated_by: null,
       updated_at: null,
       version: 1,
+      latest_run_id: null,
     },
   };
 }

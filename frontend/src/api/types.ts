@@ -195,6 +195,7 @@ export interface Workflow {
   updated_by: string | null;
   updated_at: string | null;
   version: number;
+  latest_run_id: number | null; // of the agent
 }
 
 // One entry of GET /api/v1/claims/{claim_id}/audit. `before` and `after` depend on the

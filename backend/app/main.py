@@ -2,9 +2,13 @@
 
 Run: uv run uvicorn backend.app.main:create_app --factory --host 0.0.0.0 --port 8000
 
-Start-up order: settings validated → engine created → database role verified. If any
-step fails, the process exits before accepting requests.
+Start-up order: settings validated → engine created → database role verified → runs of the
+agent that a restart cut off are ended. If any step fails, the process exits before
+accepting requests.
 """
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,13 +16,29 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import sessionmaker
 
 from backend.app import errors
-from backend.app.api import auth, chat, claims, dashboard, health, policies, recommendations
+from backend.app.api import (
+    agent_runs,
+    auth,
+    chat,
+    claims,
+    dashboard,
+    health,
+    policies,
+    recommendations,
+)
 from backend.app.db.session import create_db_engine, verify_runtime_role
 from backend.app.logs import configure_logging
+from backend.app.services.agent_runs import AgentWorker, fail_interrupted_runs
 from backend.app.settings import Settings
 
 API_PREFIX = "/api/v1"
 PUBLIC_PATHS = {"/health", f"{API_PREFIX}/auth/token"}  # everything else needs a token
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    fail_interrupted_runs(app.state.session_factory)
+    yield
 
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
@@ -27,10 +47,11 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     engine = engine or create_db_engine(settings.database_url)
     verify_runtime_role(engine)
 
-    app = FastAPI(title="ClaimPilot API", version="0.1.0")
+    app = FastAPI(title="ClaimPilot API", version="0.1.0", lifespan=_lifespan)
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = sessionmaker(bind=engine, expire_on_commit=False)
+    app.state.agent_worker = AgentWorker(engine, settings)
 
     app.add_middleware(
         CORSMiddleware,
@@ -45,6 +66,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     api.include_router(auth.public_router)
     api.include_router(auth.protected_router)
     api.include_router(claims.router)
+    api.include_router(agent_runs.router)
     api.include_router(policies.router)
     api.include_router(dashboard.router)
     api.include_router(chat.router)

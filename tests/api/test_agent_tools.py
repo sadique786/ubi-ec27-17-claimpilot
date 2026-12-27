@@ -3,7 +3,6 @@
 import json
 import time
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -11,53 +10,13 @@ from sqlalchemy.exc import InternalError
 
 from ai.agent.graph import ToolError, run_agent
 from backend.app import agent_tools
-from backend.app.agent_tools import open_case
-from pipelines.config import IngestConfig
+from backend.app.agent_tools import open_case, read_claim_file
 from pipelines.corpus import read_corpus
-from pipelines.ingest import ingest
-from tests.fake_ollama import fake_ollama
+from tests.api.conftest import CORPUS
 
 pytestmark = pytest.mark.db
 
-CORPUS = Path(__file__).parents[2] / "corpus"
 CLAUSES = {c.clause_id: c for document in read_corpus(CORPUS) for c in document.clauses}
-
-
-class Ollama:
-    """Every text gets the vector of the first clause, unless embedding is switched off."""
-
-    def __init__(self) -> None:
-        self.replies: list[dict] = []
-        self.questions: list[str] = []
-        self.embeds = True
-
-    def answer(self, path: str, body: dict) -> tuple[int, dict]:
-        if path == "/api/chat":
-            return 200, {"message": self.replies.pop(0), "done_reason": "stop"}
-        texts = body["input"]
-        if texts[0].startswith("search_document: "):
-            vectors = [[float(n == i) for n in range(768)] for i in range(len(texts))]
-            return 200, {"embeddings": vectors}
-        self.questions += texts
-        if not self.embeds:
-            return 500, {"error": "no model"}
-        return 200, {"embeddings": [[1.0] + [0.0] * 767]}
-
-
-@pytest.fixture
-def ollama() -> Ollama:
-    return Ollama()
-
-
-@pytest.fixture
-def config(prepared_db, settings, ollama) -> Iterator:
-    """Settings of an app whose clauses are loaded and whose Ollama is scripted."""
-    pipeline_url = prepared_db.sqlalchemy_url("claimpilot_pipeline").replace("+psycopg", "", 1)
-    with fake_ollama(ollama.answer) as url:
-        ingest(CORPUS, IngestConfig(pipeline_url, url, settings.embed_model))
-        yield settings.model_copy(update={"ollama_base_url": url})
-    with prepared_db.connect("admin") as admin:
-        admin.execute("TRUNCATE chunks")
 
 
 @pytest.fixture
@@ -69,7 +28,10 @@ def engine(settings) -> Iterator:
 
 @pytest.fixture
 def case_of(engine, config):
-    return lambda claim_id: open_case(engine, config, claim_id, time.monotonic() + 10)
+    def _case(claim_id: str):
+        return open_case(engine, config, read_claim_file(engine, claim_id), time.monotonic() + 10)
+
+    return _case
 
 
 # Two claims of the sample: covered, fast track and nothing unusual; and an unknown policy.

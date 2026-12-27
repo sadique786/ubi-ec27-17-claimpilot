@@ -16,10 +16,10 @@ Six flows move data through ClaimPilot. Batch data and single online claims shar
 | policies, vehicles | Reference data | Pipeline (insert or update) | Everyone | Synthetic only |
 | claims, intake columns | The FNOL as received | Pipeline (insert if absent) or FNOL API (insert) | Everyone | Facts are immutable after insert |
 | triage_scores | Deterministic preliminary route, score, indicators, coverage pre-check, rules_version | process functions (batch or online) | Queue, agent tool | Recomputed identically on re-run |
-| claims, workflow columns | Live status and approved disposition | Backend services only (RecommendationService for disposition) | Queue, detail | Pipeline role has INSERT only on the intake columns and no UPDATE on claims |
-| recommendations | AI proposal + human decision | `services/recommendations.py` (decisions, M6.1); saving a proposal follows in M6.3 | Approval screen | The proposal columns cannot be changed (column grants). The agent has no access |
+| claims, workflow columns | Live status and approved disposition | Backend services only: `services/agent_runs.py` for the status during and after a run, `services/recommendations.py` for a decision | Queue, detail | Pipeline role has INSERT only on the intake columns and no UPDATE on claims |
+| recommendations | AI proposal + human decision | `services/agent_runs.py` saves the proposal, `services/recommendations.py` the decision | Approval screen | The proposal columns cannot be changed (column grants). The agent has no access |
 | audit_log | Who did what, when; for an online claim also the JSON as received | Backend services, in the same transaction as the change | Detail, audit checks | Insert-only (trigger) |
-| agent_runs, agent_steps | Agent execution trace | Backend, from the LangGraph event stream | Trace panel | Append-only during a run |
+| agent_runs, agent_steps | Agent execution trace | `services/agent_runs.py`, each step in its own transaction as the agent reports it | `GET /agent-runs/{run_id}`, trace panel (M6.4) | Steps can only be added (grants). One RUNNING run per claim (partial unique index) |
 | chunks | `corpus/*.md`: one row per clause, with metadata and embedding | Corpus ingestion (`ingest-corpus`) | retrieve function (/chat and search_wording) | Keyed by (doc_id, clause_id, chunk_no). Only new or changed clauses are embedded; clauses removed from the files are deleted |
 | pipeline_runs, dq_results | Lineage and DQ results | Pipeline | DQ panel, run history | One row per run and per check |
 

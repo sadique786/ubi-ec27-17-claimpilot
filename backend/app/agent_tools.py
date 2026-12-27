@@ -45,7 +45,7 @@ _MEANING = {
 
 
 @dataclass(frozen=True)
-class _File:
+class ClaimFile:
     """Claim, policy and rule results, read once: a pipeline run in between changes nothing."""
 
     claim: Claim
@@ -55,20 +55,22 @@ class _File:
     offer: Decimal | None
 
 
-def open_case(engine: Engine, settings: Settings, claim_id: str, deadline: float) -> Case:
+def read_claim_file(engine: Engine, claim_id: str) -> ClaimFile:
+    with Session(_read_only(engine), expire_on_commit=False) as session:
+        return _read(session, claim_id)
+
+
+def open_case(engine: Engine, settings: Settings, file: ClaimFile, deadline: float) -> Case:
     """The case that the agent works on. `deadline` is a time.monotonic() value."""
-    read_only = engine.execution_options(postgresql_readonly=True)
-    with Session(read_only, expire_on_commit=False) as session:
-        file = _read(session, claim_id)
 
     def search_wording(query: str) -> dict:
-        return _search_wording(read_only, settings, deadline, query)
+        return _search_wording(_read_only(engine), settings, deadline, query)
 
     def open_toolbox(mentioned: str | None) -> Toolbox:
         return _toolbox(file, mentioned, search_wording)
 
     return Case(
-        claim_id=claim_id,
+        claim_id=file.claim.claim_id,
         description=file.claim.description,
         has_policy=file.policy is not None,
         coverage_result=file.rules.coverage_result,
@@ -77,7 +79,11 @@ def open_case(engine: Engine, settings: Settings, claim_id: str, deadline: float
     )
 
 
-def _read(session: Session, claim_id: str) -> _File:
+def _read_only(engine: Engine) -> Engine:
+    return engine.execution_options(postgresql_readonly=True)
+
+
+def _read(session: Session, claim_id: str) -> ClaimFile:
     claim = session.get_one(Claim, claim_id)
     rules = session.get_one(TriageScore, claim_id)
     policy, vehicle = (claim.policy_no and get_policy(session, claim.policy_no)) or (None, None)
@@ -88,10 +94,10 @@ def _read(session: Session, claim_id: str) -> _File:
         vehicle_value=vehicle.value if vehicle else None,
         third_party=claim.third_party,
     )
-    return _File(claim, policy, vehicle, rules, offer)
+    return ClaimFile(claim, policy, vehicle, rules, offer)
 
 
-def _toolbox(file: _File, mentioned: str | None, search_wording) -> Toolbox:
+def _toolbox(file: ClaimFile, mentioned: str | None, search_wording) -> Toolbox:
     claim, rules = file.claim, file.rules
     differs = mentioned is not None and mentioned != claim.circumstance
     warning = None
@@ -179,7 +185,7 @@ def _only_this(claim: Claim, claim_id: str) -> None:
         raise ToolError(f"This run is about {claim.claim_id} only")
 
 
-def _meaning(action: Action, file: _File) -> str:
+def _meaning(action: Action, file: ClaimFile) -> str:
     detail = {
         Action.CONFIRM_ROUTE: f" ({file.rules.preliminary_route})",
         Action.SETTLEMENT_OFFER: f" (£{file.offer:,.2f})" if file.offer else "",

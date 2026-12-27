@@ -42,11 +42,15 @@ def test_every_success_response_has_a_named_schema(operations) -> None:
         assert "$ref" in success[0]["content"]["application/json"]["schema"], name
 
 
+# Everything a start needs is in its path.
+WITHOUT_BODY = {"POST /api/v1/claims/{claim_id}/triage"}
+
+
 def test_every_input_has_a_schema(operations) -> None:
     for name, operation in operations.items():
         for parameter in operation.get("parameters", []):
             assert parameter["schema"], f"{name} {parameter['name']}"
-        if name.startswith("POST"):
+        if name.startswith("POST") and name not in WITHOUT_BODY:
             (body,) = operation["requestBody"]["content"].values()
             assert "$ref" in body["schema"], name
 

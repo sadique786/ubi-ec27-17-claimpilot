@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import insert
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import AuditEntry, Claim, Recommendation, TriageScore
+from backend.app.db.models import Claim, Recommendation, TriageScore
 from backend.app.db.queries.policies import get_policy
 from backend.app.errors import ErrorDetail, RequestProblem
+from backend.app.services.claim_changes import open_status, save_change, state
 from core.coverage import Coverage
 from core.settlement import highest_offer
 
@@ -56,7 +56,7 @@ def approve(
     recommendation.final_action = decision.action
     recommendation.final_route = decision.route
     recommendation.final_amount = decision.amount
-    before = _state(claim)
+    before = state(claim)
     if decision.action == "REQUEST_INFO":
         claim.status = "INFO_REQUESTED"
     else:
@@ -73,9 +73,8 @@ def reject(
     """Nothing takes effect, and the agent can run on the claim again."""
     recommendation, claim = _lock_pending(session, recommendation_id)
     recommendation.status = "REJECTED"
-    before = _state(claim)
-    # An open claim points to a decision only if that decision was to ask for information.
-    claim.status = "NEW" if claim.decided_recommendation_id is None else "INFO_REQUESTED"
+    before = state(claim)
+    claim.status = open_status(claim)
     _finish(session, recommendation, claim, before, reason, user_id, request_id)
 
 
@@ -153,15 +152,6 @@ def _offer_problem(session: Session, claim: Claim, amount: Decimal) -> ErrorDeta
     return None
 
 
-def _state(claim: Claim) -> dict:
-    offer = claim.settlement_offer_amount
-    return {
-        "status": claim.status,
-        "disposition": claim.disposition,
-        "settlement_offer_amount": None if offer is None else str(offer),
-    }
-
-
 def _finish(
     session: Session,
     recommendation: Recommendation,
@@ -172,29 +162,18 @@ def _finish(
     request_id: str,
 ) -> None:
     """Who, when and why, on the recommendation, the claim and in the audit log."""
-    now = datetime.now(UTC)
     recommendation.decided_by = user_id
-    recommendation.decided_at = now
+    recommendation.decided_at = datetime.now(UTC)
     recommendation.decision_reason = reason
-    claim.updated_by = user_id
-    claim.updated_at = now
-    claim.version += 1
-    session.flush()
-    session.execute(
-        insert(AuditEntry).values(
-            actor_id=user_id,
-            actor_type="user",
-            action=f"RECOMMENDATION_{recommendation.status}",
-            entity_type="claim",
-            entity_id=claim.claim_id,
-            before=before,
-            after={
-                **_state(claim),
-                "recommendation_id": recommendation.id,
-                "proposed_action": recommendation.action,
-                "final_action": recommendation.final_action,
-                "reason": reason,
-            },
-            request_id=request_id,
-        )
+    save_change(
+        session,
+        claim,
+        before,
+        f"RECOMMENDATION_{recommendation.status}",
+        user_id=user_id,
+        request_id=request_id,
+        recommendation_id=recommendation.id,
+        proposed_action=recommendation.action,
+        final_action=recommendation.final_action,
+        reason=reason,
     )
