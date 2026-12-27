@@ -11,7 +11,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | FR-M03 | One preliminary route per claim + fraud indicators | core/triage, core/indicators → triage_scores | Unit test per rule; AC-02 query | M2 | Tested |
 | FR-M04 | Queue dashboard with filters | GET /claims (Gold joined to live workflow) + Queue screen | API and component tests; AC-05 timing; [screenshots](../evidence/m4/README.md) | M3, M4 | Tested |
 | FR-M05 | RAG over student-written wording and manual | corpus/ + pipelines/ingest + ai/rag | Ingestion tests; RAG evaluation (AC-12) | M5 | In progress |
-| FR-M06 | Agent gives coverage check + next steps | ai/agent + backend agent_tools.py | Fake-LLM graph tests; agent evaluation | M6 | Planned |
+| FR-M06 | Agent gives coverage check + next steps | ai/agent + backend/app/agent_tools.py + core/actions.py | tests/unit/ai/test_agent.py (scripted model), tests/api/test_agent_tools.py; agent evaluation (M6.5) | M6 | In progress |
 | FR-M07 | Team-leader approval before any disposition or settlement | services/recommendations.py + core/settlement.py + Approval screen (M6.4) | tests/api/test_recommendations.py: 401, 403 and every action; audit SQL test | M6 | In progress |
 | 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + Data quality screen | Test per check; component tests; [screenshot](../evidence/m4/data-quality-1280.png) | M2, M4 | Tested |
 | AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M2 (first), M7 (final) | Tested |
@@ -35,7 +35,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
 | ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal; claim sent through the API, then a batch run | M2 | Tested |
 | ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | In progress |
-| ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; fake-function tests | M6 | Planned |
+| ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + RecommendationService | Import contract; read-only transactions; tests/api/test_agent_tools.py: a whole run changes nothing | M6 | Tested (agent; saving a proposal follows in M6.3) |
 | ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
 | ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Tested |
 | ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3, M6.1 (approval endpoints) | Tested |

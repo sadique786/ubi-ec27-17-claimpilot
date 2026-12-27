@@ -28,7 +28,8 @@ def fake_ollama(answer: Callable[[str, dict], tuple[int, dict]]) -> Iterator[str
             pass
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # The default poll of 0.5 s is how long every shutdown would take.
+    threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
     try:
         yield f"http://127.0.0.1:{server.server_port}"
     finally:

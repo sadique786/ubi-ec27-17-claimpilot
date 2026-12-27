@@ -57,9 +57,9 @@ Arrows mean "may import". `core` imports nothing from the project; `ai` imports 
 | Database layer (backend/app/db + migrations) | SQLAlchemy models, repositories, Alembic (single DDL owner), DB roles | Be imported by ai/ or pipelines/ | PostgreSQL |
 | Pipeline runner (pipelines/ CLI) | Batch: generate, Bronze, Silver, Gold, DQ, run log, transactional Gold publish, corpus ingestion | Update workflow, recommendation or audit tables (no DB grant) | data/, PostgreSQL (pipeline role), Ollama embeddings, core/ |
 | pipelines/ library functions | process_fnol() and build_gold(): the same transforms the batch uses | Know about HTTP or users | core/ |
-| core/ | Coverage decision with clause IDs, triage score and preliminary route, fraud indicators, registration and field validators, excess calculation | Any I/O, clock reads, DB, HTTP or LLM | Nothing |
+| core/ | Coverage decision with clause IDs, triage score and preliminary route, fraud indicators, registration and field validators, excess calculation, highest offer, actions the agent may propose | Any I/O, clock reads, DB, HTTP or LLM | Nothing |
 | RAG (ai/rag) | Prompt, reply form, similarity limit, citation and number checks, refusal (ADR-012) | Touch the database: the backend passes the clause search in as a plain function | Search function, Ollama |
-| Agent orchestrator (ai/agent) | LangGraph state, tool-selection loop, step limit, timeout, error handling, output validation, trace events | Hold a DB session, approve, execute actions | Tool and retrieve functions passed in by the backend |
+| Agent orchestrator (ai/agent) | LangGraph state, tool-selection loop, call limit, deadline, tool errors, checks on the reply, steps of the trace (ADR-006) | Hold a DB session, approve, write anything | Look-ups passed in by the backend, Ollama |
 | Human approval workflow | Approval matrix, role check, row lock, disposition change, audit, all in one transaction | Accept calls from ai/ | RecommendationService |
 | Infrastructure (infra/, .github/) | Dockerfiles, compose, .env.example, CI, DB roles bootstrap, seed users | Contain secrets | All |
 
@@ -67,4 +67,4 @@ Frontend modules and choices: [frontend.md](frontend.md).
 
 ## Composition root
 
-The backend is the only composition root. At startup it builds the agent's four tool functions (backend/app/agent_tools.py, wrapping read-only query functions) and the retrieve function, and passes them into ai/ as plain callables. There are no interface classes and no DI framework; tests pass fake functions instead. The agent's trace is LangGraph's event stream, which the backend saves to agent_runs and agent_steps.
+The backend is the only composition root. For each run it builds the agent's four look-ups for one claim (backend/app/agent_tools.py, read-only transactions), and for each question the clause search, and passes them into ai/ as plain functions. There are no interface classes and no DI framework; tests pass fake functions instead. The agent reports each step from LangGraph's event stream to the backend, which will save it to agent_steps (M6.3).
