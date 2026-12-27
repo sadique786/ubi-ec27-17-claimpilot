@@ -2,6 +2,7 @@
 // It records every request so tests can check what the frontend sent.
 import { vi } from "vitest";
 import type {
+  AgentRun,
   AuditItem,
   ChatAnswer,
   ClaimDetail,
@@ -14,7 +15,9 @@ import type {
   PolicyDetail,
   QualityReport,
   QueueMetrics,
+  Recommendation,
   Role,
+  WaitingItem,
   Workload,
 } from "../api/types";
 
@@ -296,6 +299,96 @@ export function sampleHistory(): AuditItem[] {
   ];
 }
 
+// A finished run on CLM-S-0001 whose proposal waits for a team leader.
+export function sampleRun(): AgentRun {
+  return {
+    id: 7,
+    claim_id: "CLM-S-0001",
+    started_by: "handler1",
+    model_name: "test-model",
+    status: "COMPLETED",
+    started_at: "2026-06-10T09:00:00Z",
+    ended_at: "2026-06-10T09:01:30Z",
+    error: null,
+    steps: [
+      {
+        step_no: 1,
+        kind: "DESCRIPTION",
+        tool_name: null,
+        input: null,
+        output: { found: "ordinary_accident" },
+        error: null,
+        duration_ms: 1500,
+        created_at: "2026-06-10T09:00:02Z",
+      },
+      {
+        step_no: 2,
+        kind: "TOOL",
+        tool_name: "get_policy",
+        input: { policy_no: "POL-X" },
+        output: null,
+        error: "The policy of this claim is POL-S-0001",
+        duration_ms: 4,
+        created_at: "2026-06-10T09:00:20Z",
+      },
+      {
+        step_no: 3,
+        kind: "REPLY",
+        tool_name: null,
+        input: null,
+        output: { action: "SETTLEMENT_OFFER" },
+        error: null,
+        duration_ms: 20_000,
+        created_at: "2026-06-10T09:01:30Z",
+      },
+    ],
+    recommendation: sampleProposal(),
+  };
+}
+
+export function sampleProposal(): Recommendation {
+  return {
+    id: 3,
+    claim_id: "CLM-S-0001",
+    agent_run_id: 7,
+    action: "SETTLEMENT_OFFER",
+    proposed_route: "FAST_TRACK",
+    proposed_amount: "460.00",
+    coverage_result: "COVERED",
+    coverage_statement: "Section C covers collision damage.",
+    reason: "The description fits the record.",
+    citations: [{ clause_id: "PW-C.1", title: "Collision", text: "We cover <b>damage</b>." }],
+    next_steps: ["Ask for photographs."],
+    warnings: ["A number in the reason is not in the look-ups."],
+    created_at: "2026-06-10T09:01:30Z",
+    status: "PENDING",
+    final_action: null,
+    final_route: null,
+    final_amount: null,
+    decided_by: null,
+    decided_at: null,
+    decision_reason: null,
+  };
+}
+
+export function sampleWaiting(): WaitingItem {
+  return {
+    id: 3,
+    agent_run_id: 7,
+    claim_id: "CLM-S-0001",
+    loss_type: "theft",
+    estimated_amount: "535.00",
+    sla_due_at: "2026-06-14T09:30:00Z",
+    action: "SETTLEMENT_OFFER",
+    proposed_route: "FAST_TRACK",
+    proposed_amount: "460.00",
+    coverage_result: "COVERED",
+    warnings: ["A number in the reason is not in the look-ups."],
+    created_at: "2026-06-10T09:01:30Z",
+    started_by: "handler1",
+  };
+}
+
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -332,6 +425,11 @@ export interface FakeBackend {
   failMetricsWith: number | null;
   quality: QualityReport;
   failQualityWith: number | null;
+  // What GET /agent-runs/{run_id} answers. Starting the agent sets it to a run without steps.
+  run: AgentRun;
+  waiting: WaitingItem[];
+  // The next start or decision fails like this, one entry each. Then they succeed.
+  agentProblems: { status: number; message: string; details?: ErrorDetail[] }[];
 }
 
 export function installFakeBackend(): FakeBackend {
@@ -351,6 +449,9 @@ export function installFakeBackend(): FakeBackend {
     failMetricsWith: null,
     quality: sampleQuality(),
     failQualityWith: null,
+    run: sampleRun(),
+    waiting: [sampleWaiting()],
+    agentProblems: [],
   };
   const claims = sampleClaims();
 
@@ -442,6 +543,48 @@ export function installFakeBackend(): FakeBackend {
 
     if (url.pathname === "/api/v1/claims/CLM-S-0001") {
       return json(200, state.detail);
+    }
+
+    if (url.pathname === "/api/v1/claims/CLM-S-0001/triage") {
+      const problem = state.agentProblems.shift();
+      if (problem) return json(problem.status, errorBody("PROBLEM", problem.message));
+      state.run = { ...sampleRun(), status: "RUNNING", ended_at: null, steps: [], recommendation: null };
+      const { workflow } = state.detail;
+      workflow.status = "UNDER_TRIAGE";
+      workflow.latest_run_id = 7;
+      workflow.version += 1;
+      return json(202, state.run);
+    }
+
+    if (url.pathname.startsWith("/api/v1/agent-runs/")) {
+      return json(200, state.run);
+    }
+
+    if (url.pathname.startsWith("/api/v1/recommendations")) {
+      if (state.role !== "team_leader") {
+        return json(403, errorBody("FORBIDDEN", "You do not have permission to do this"));
+      }
+      if (url.pathname === "/api/v1/recommendations") {
+        const items = state.waiting;
+        return json(200, { items, total: items.length, page: 1, size: 25 });
+      }
+      const problem = state.agentProblems.shift();
+      if (problem) {
+        return json(problem.status, errorBody("PROBLEM", problem.message, problem.details));
+      }
+      const approved = url.pathname === "/api/v1/recommendations/3/approve";
+      const decided: Recommendation = {
+        ...sampleProposal(),
+        status: approved ? "APPROVED" : "REJECTED",
+        final_action: approved ? "SETTLEMENT_OFFER" : null,
+        final_amount: approved ? "460.00" : null,
+        decided_by: "teamlead1",
+        decided_at: "2026-06-11T10:00:00Z",
+      };
+      state.run = { ...state.run, recommendation: decided };
+      state.detail.workflow.status = approved ? "DISPOSITIONED" : "NEW";
+      state.detail.workflow.version += 1;
+      return json(200, decided);
     }
 
     if (url.pathname === "/api/v1/claims/CLM-S-0001/audit") {

@@ -1,28 +1,32 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
-import { readPage } from "../api/client";
+import { readPage, startTriage } from "../api/client";
 import type {
   Assessment,
   AuditItem,
   AuditPage,
   ClaimDetail,
   ClaimFacts,
-  CoverageResult,
   Policy,
+  Route,
   Vehicle,
   Workflow,
 } from "../api/types";
-import { useApi } from "../api/useApi";
+import { useApi, useSubmit } from "../api/useApi";
+import { useAuth } from "../auth/AuthContext";
+import { AgentRunView, useAgentRun } from "../components/AgentRunView";
+import { DecisionForm } from "../components/DecisionForm";
 import { Fact } from "../components/Fact";
 import { Pager } from "../components/Pager";
 import { RequestState } from "../components/RequestState";
-import { COVER_LABELS, formatDate, formatDateTime, formatMoney, humanize } from "../format";
-
-export const COVERAGE_LABELS: Record<CoverageResult, string> = {
-  COVERED: "Covered",
-  NOT_COVERED: "Not covered",
-  REFER: "Refer: a person must decide",
-};
+import {
+  COVER_LABELS,
+  COVERAGE_LABELS,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  humanize,
+} from "../format";
 
 // Field names in the history that the screens call something else.
 const FIELD_LABELS: Record<string, string> = {
@@ -32,12 +36,16 @@ const FIELD_LABELS: Record<string, string> = {
 
 export function ClaimDetailPage() {
   const { claimId = "" } = useParams();
-  const { state, retry } = useApi<ClaimDetail>(`/claims/${encodeURIComponent(claimId)}`);
+  const { state, retry, refresh } = useApi<ClaimDetail>(`/claims/${encodeURIComponent(claimId)}`);
 
   // The queue passes its filters along. Without them (a bookmark, for example) the link
   // opens the plain queue.
   const location = useLocation();
-  const linkState = location.state as { queueSearch?: string; justSaved?: boolean } | null;
+  const linkState = location.state as {
+    queueSearch?: string;
+    justSaved?: boolean;
+    fromApprovals?: boolean;
+  } | null;
   const queueSearch = linkState?.queueSearch ?? "";
 
   // 404: no such claim. 422: the text in the URL cannot be a claim ID. Retrying either
@@ -49,7 +57,11 @@ export function ClaimDetailPage() {
     <>
       <title>{`${claimId} | ClaimPilot`}</title>
       <p>
-        <Link to={`/claims${queueSearch}`}>Back to the queue</Link>
+        {linkState?.fromApprovals ? (
+          <Link to="/approvals">Back to the approvals</Link>
+        ) : (
+          <Link to={`/claims${queueSearch}`}>Back to the queue</Link>
+        )}
       </p>
       <h1>Claim {claimId}</h1>
       {linkState?.justSaved && (
@@ -68,18 +80,28 @@ export function ClaimDetailPage() {
             <ReportedFacts claim={state.data.claim} />
             <PolicyContext policy={state.data.policy} vehicle={state.data.vehicle} />
             <RuleResults assessment={state.data.assessment} />
+            <AgentPanel detail={state.data} onChange={refresh} />
             <WorkflowPanel workflow={state.data.workflow} />
           </div>
-          <History claimId={claimId} />
+          {/* A new version of the claim has a new entry, so the history starts again. */}
+          <History key={state.data.workflow.version} claimId={claimId} />
         </>
       )}
     </>
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({
+  title,
+  className = "",
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="panel" aria-label={title}>
+    <section className={`panel ${className}`} aria-label={title}>
       <h2>{title}</h2>
       {children}
     </section>
@@ -203,6 +225,98 @@ function RuleResults({ assessment }: { assessment: Assessment | null }) {
   );
 }
 
+// Starts the agent, shows its newest run, and takes a team leader's decision. `onChange`
+// loads the claim again, because each of these changes its status.
+function AgentPanel({ detail, onChange }: { detail: ClaimDetail; onChange: () => void }) {
+  const { claim, assessment, workflow } = detail;
+  const { busy, error, submit } = useSubmit();
+  const canStart = workflow.status === "NEW" || workflow.status === "INFO_REQUESTED";
+
+  // The version of the claim that this page started a run on. Until the new version is
+  // here, the button stays off.
+  const [startedOn, setStartedOn] = useState<number | null>(null);
+
+  async function start() {
+    const problem = await submit((token) => startTriage(token, claim.claim_id));
+    if (problem === null) setStartedOn(workflow.version);
+    // 409: someone else was faster. The page must show that.
+    if (problem === null || problem.status === 409) onChange();
+  }
+
+  return (
+    <Panel title="Agent" className="agent">
+      <p className="small">
+        A language model reads the claim, the policy and the wording, and proposes one action.
+      </p>
+      {canStart && assessment !== null && (
+        <button type="button" disabled={busy || startedOn === workflow.version} onClick={() => void start()}>
+          {workflow.latest_run_id === null ? "Start the agent" : "Start the agent again"}
+        </button>
+      )}
+      {error !== null && (
+        <p role="alert" className="error">
+          {error.message}
+        </p>
+      )}
+      {workflow.latest_run_id !== null && (
+        <LatestRun
+          runId={workflow.latest_run_id}
+          claimIsBehind={workflow.status === "UNDER_TRIAGE"}
+          rulesRoute={assessment?.preliminary_route ?? null}
+          onChange={onChange}
+        />
+      )}
+    </Panel>
+  );
+}
+
+function LatestRun({
+  runId,
+  claimIsBehind,
+  rulesRoute,
+  onChange,
+}: {
+  runId: number;
+  claimIsBehind: boolean; // the claim, as this page knows it, still has the agent at work
+  rulesRoute: Route | null;
+  onChange: () => void;
+}) {
+  const { session } = useAuth();
+  const { state, retry, refresh } = useAgentRun(runId);
+  const run = state.kind === "ready" ? state.data : null;
+
+  // The run has ended, so the claim has a new status.
+  const mustReload = claimIsBehind && run !== null && run.status !== "RUNNING";
+  useEffect(() => {
+    if (mustReload) onChange();
+  }, [mustReload, onChange]);
+
+  const waiting = run?.recommendation?.status === "PENDING" ? run.recommendation : null;
+  return (
+    <>
+      <AgentRunView state={state} onRetry={retry} />
+      {waiting !== null && session?.user.role === "team_leader" && (
+        <DecisionForm
+          key={waiting.id}
+          proposal={waiting}
+          rulesRoute={rulesRoute}
+          onChange={() => {
+            refresh();
+            onChange();
+          }}
+        />
+      )}
+      {run !== null && (
+        <p className="small">
+          <Link to={`/chat?claim=${encodeURIComponent(run.claim_id)}`}>
+            Read this next to the wording chat
+          </Link>
+        </p>
+      )}
+    </>
+  );
+}
+
 function WorkflowPanel({ workflow }: { workflow: Workflow }) {
   return (
     <Panel title="Workflow">
@@ -268,7 +382,10 @@ function History({ claimId }: { claimId: string }) {
 }
 
 function HistoryEntry({ item }: { item: AuditItem }) {
-  const names = Object.keys({ ...item.before, ...item.after });
+  // A value that stayed "none" says nothing.
+  const names = Object.keys({ ...item.before, ...item.after }).filter(
+    (name) => item.after?.[name] !== null || item.before?.[name] !== null,
+  );
   // Simple values read as a sentence. Anything larger, such as the JSON a new claim was
   // sent with, is folded away.
   const isObject = (value: unknown) => typeof value === "object" && value !== null;

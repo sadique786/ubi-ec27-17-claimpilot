@@ -19,7 +19,7 @@ Six flows move data through ClaimPilot. Batch data and single online claims shar
 | claims, workflow columns | Live status and approved disposition | Backend services only: `services/agent_runs.py` for the status during and after a run, `services/recommendations.py` for a decision | Queue, detail | Pipeline role has INSERT only on the intake columns and no UPDATE on claims |
 | recommendations | AI proposal + human decision | `services/agent_runs.py` saves the proposal, `services/recommendations.py` the decision | Approval screen | The proposal columns cannot be changed (column grants). The agent has no access |
 | audit_log | Who did what, when; for an online claim also the JSON as received | Backend services, in the same transaction as the change | Detail, audit checks | Insert-only (trigger) |
-| agent_runs, agent_steps | Agent execution trace | `services/agent_runs.py`, each step in its own transaction as the agent reports it | `GET /agent-runs/{run_id}`, trace panel (M6.4) | Steps can only be added (grants). One RUNNING run per claim (partial unique index) |
+| agent_runs, agent_steps | Agent execution trace | `services/agent_runs.py`, each step in its own transaction as the agent reports it | `GET /agent-runs/{run_id}`, trace panel | Steps can only be added (grants). One RUNNING run per claim (partial unique index) |
 | chunks | `corpus/*.md`: one row per clause, with metadata and embedding | Corpus ingestion (`ingest-corpus`) | retrieve function (/chat and search_wording) | Keyed by (doc_id, clause_id, chunk_no). Only new or changed clauses are embedded; clauses removed from the files are deleted |
 | pipeline_runs, dq_results | Lineage and DQ results | Pipeline | DQ panel, run history | One row per run and per check |
 
