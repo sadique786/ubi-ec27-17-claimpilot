@@ -16,7 +16,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | 6.4 DQ | 5+ DQ checks persisted and visible | pipelines/quality + Data quality screen | Test per check; component tests; [screenshot](../evidence/m4/data-quality-1280.png) | M2, M4 | Tested |
 | AC-01 | Coverage correct on 30 labels, at least 27 | core/coverage (rules evaluation only) | Accuracy + confusion matrix vs Sadique's labels | M2 (first), M7 (final) | Tested |
 | AC-02 | 100% of claims have exactly 1 route; distribution reported | core/triage + PK on triage_scores | SQL test + distribution in run report | M2 | Tested |
-| AC-03 | Every coverage statement cites a valid clause (10-run sample) | Agent validator | Agent evaluation, 10 fixed claims | M7 | Planned |
+| AC-03 | Every coverage statement cites a valid clause (10-run sample) | Checks on the reply (ai/agent/checks.py) | ai/eval/agent_evaluation.py, 10 fixed claims through the running app | M6 | In progress (script tested; the final run follows on the Mac) |
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + services/recommendations.py + services/agent_runs.py | API test; audit completeness SQL | M6 | Tested (every decision, and every start and end of a run) |
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs ([first runs, API and browser](../evidence/ac05/README.md)); timed demo | M3, M7 | In progress |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |

@@ -128,6 +128,8 @@ The workflow token is read-only, no repository secrets are used, and third-party
 
 **Document search evaluation** (AC-12, [ADR-013](docs/adr/ADR-013-separate-evaluations.md)): `ai/eval/rag_evaluation.py` sends 20 questions to the running application, and a person marks the answers. Steps in the [question guide](docs/testing/rag_question_guide.md#the-final-run).
 
+**Agent evaluation** (AC-03, AC-13, [ADR-013](docs/adr/ADR-013-separate-evaluations.md)): `ai/eval/agent_evaluation.py` runs the agent on ten fixed claims in the running application, and a person marks its proposals. The commands are at the top of the file.
+
 ## 9. Deployment
 *Planned.* Local Docker deployment, verified on a clean clone (AC-07).
 
