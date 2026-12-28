@@ -52,6 +52,17 @@ export const COVER_TYPES: CoverType[] = ["TPO", "TPFT", "COMP"];
 
 export const SORT_ORDERS: SortOrder[] = ["newest", "due_soonest", "highest_score"];
 
+// Where a claim stands with its time target. The first three have no decision yet.
+export type SlaState = "OVERDUE" | "DUE_SOON" | "DUE_LATER" | "DECIDED_IN_TIME" | "DECIDED_LATE";
+
+export const SLA_STATES: SlaState[] = [
+  "OVERDUE",
+  "DUE_SOON",
+  "DUE_LATER",
+  "DECIDED_IN_TIME",
+  "DECIDED_LATE",
+];
+
 export const CLAIM_STATUSES: ClaimStatus[] = [
   "NEW",
   "UNDER_TRIAGE",
@@ -230,6 +241,16 @@ export interface Workload {
   as_of: string; // ISO 8601 date-time
   total_claims: number;
   items: WorkloadItem[];
+}
+
+// GET /api/v1/metrics/sla. `queue` is where the claims wait for their first decision: the
+// suggested route, whatever was decided later. The states have the names of SlaState.
+export type QueueSla = { queue: Route; target_days: number } & Record<Lowercase<SlaState>, number>;
+
+export interface SlaMetrics {
+  as_of: string; // ISO 8601 date-time
+  total_claims: number;
+  items: QueueSla[];
 }
 
 // GET /api/v1/metrics/queues: numbers of the last published pipeline run.

@@ -117,6 +117,7 @@ describe("claims queue", () => {
   it.each([
     ["Suggested route", "COMPLEX", "route=COMPLEX"],
     ["Cover type", "TPFT", "cover_type=TPFT"],
+    ["Time target", "OVERDUE", "sla=OVERDUE"],
     ["Sort by", "due_soonest", "sort=due_soonest"],
   ])("sends the %s choice", async (label, value, expected) => {
     const user = await signInAndWaitForQueue();
@@ -161,13 +162,13 @@ describe("claims queue", () => {
   it("reads every filter from the URL and ignores values it does not know", async () => {
     renderApp(
       "/claims?queue=STANDARD&route=STANDARD&status=NEW&loss_type=collision&cover_type=COMP" +
-        "&q=CLM&sort=highest_score&page=1",
+        "&sla=OVERDUE&as_of=2026-06-10T08:00:00Z&q=CLM&sort=highest_score&page=1",
     );
     const user = await signIn();
     await screen.findByText(/^Page 1 of 1/);
     expect(claimRequests()[0].path).toBe(
       "/claims?page=1&size=25&queue=STANDARD&route=STANDARD&status=NEW&loss_type=collision" +
-        "&cover_type=COMP&q=CLM&sort=highest_score",
+        "&cover_type=COMP&sla=OVERDUE&as_of=2026-06-10T08%3A00%3A00Z&q=CLM&sort=highest_score",
     );
     await user.click(screen.getByRole("button", { name: "Clear all filters" }));
     await screen.findByText("Page 1 of 2 (26 claims)");
@@ -175,8 +176,20 @@ describe("claims queue", () => {
   });
 
   it("falls back to the plain queue for unknown values in the URL", async () => {
-    await signInAndWaitForQueue("/claims?queue=x&route=SIU_REFERRAL&status=new&sort=up&page=-4");
+    await signInAndWaitForQueue(
+      "/claims?queue=x&route=SIU_REFERRAL&status=new&sla=late&as_of=2026-06-10&sort=up&page=-4",
+    );
     expect(claimRequests()[0].path).toBe("/claims?page=1&size=25");
+  });
+
+  it("says which time the claims belong to, and goes back to the present", async () => {
+    const user = await signInAndWaitForQueue("/claims?sla=OVERDUE&as_of=2026-06-10T08:00:00Z");
+    expect(screen.getByText("10 Jun 2026, 08:00 UTC")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Use the present time" }));
+    await waitFor(() =>
+      expect(claimRequests().at(-1)?.path).toBe("/claims?page=1&size=25&sla=OVERDUE"),
+    );
+    expect(screen.queryByText("10 Jun 2026, 08:00 UTC")).toBeNull();
   });
 
   it("offers the last page when the page number is too high", async () => {

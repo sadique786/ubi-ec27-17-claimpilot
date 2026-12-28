@@ -17,6 +17,7 @@ import type {
   QueueMetrics,
   Recommendation,
   Role,
+  SlaMetrics,
   WaitingItem,
   Workload,
 } from "../api/types";
@@ -63,6 +64,19 @@ export function sampleWorkload(): Workload {
       { queue: "STANDARD", status: "NEW", claim_count: 1200 },
       { queue: "STANDARD", status: "UNDER_TRIAGE", claim_count: 35 },
       { queue: "SIU_REFERRAL", status: "DISPOSITIONED", claim_count: 1 },
+    ],
+  };
+}
+
+export function sampleSla(): SlaMetrics {
+  const none = { overdue: 0, due_soon: 0, due_later: 0, decided_in_time: 0, decided_late: 0 };
+  return {
+    as_of: "2026-06-10T08:00:00.123456Z",
+    total_claims: 1236,
+    items: [
+      { ...none, queue: "FAST_TRACK", target_days: 2, decided_in_time: 1 },
+      { ...none, queue: "STANDARD", target_days: 5, overdue: 1100, due_soon: 30, due_later: 104 },
+      { ...none, queue: "COMPLEX", target_days: 10, decided_late: 1 },
     ],
   };
 }
@@ -601,6 +615,14 @@ export function installFakeBackend(): FakeBackend {
         return json(state.failWorkloadWith, errorBody("INTERNAL_ERROR", "Internal server error"));
       }
       return json(200, sampleWorkload());
+    }
+
+    if (url.pathname === "/api/v1/metrics/sla") {
+      const asOf = url.searchParams.get("as_of");
+      if (asOf !== null && asOf > "2030") {
+        return json(422, errorBody("PROBLEM", "The reference time must not be in the future"));
+      }
+      return json(200, { ...sampleSla(), ...(asOf !== null && { as_of: asOf }) });
     }
 
     if (url.pathname === "/api/v1/metrics/queues") {

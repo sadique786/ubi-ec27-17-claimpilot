@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
-import { claimsPath, readPage, type ClaimFilters } from "../api/client";
+import { claimsPath, readAsOf, readPage, type ClaimFilters } from "../api/client";
 import {
   CLAIM_STATUSES,
   COVER_TYPES,
   DISPOSITIONS,
   LOSS_TYPES,
   ROUTES,
+  SLA_STATES,
   SORT_ORDERS,
   type ClaimPage,
   type ClaimQueueItem,
@@ -17,7 +18,15 @@ import {
 import { useApi } from "../api/useApi";
 import { Pager } from "../components/Pager";
 import { RequestState } from "../components/RequestState";
-import { COVER_LABELS, formatCount, formatDate, formatMoney, humanize } from "../format";
+import {
+  COVER_LABELS,
+  formatCount,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  humanize,
+  SLA_LABELS,
+} from "../format";
 
 const MAX_SEARCH_LENGTH = 50; // the API's limit
 
@@ -39,6 +48,8 @@ function readFilters(params: URLSearchParams): ClaimFilters {
     status: oneOf(CLAIM_STATUSES, params.get("status")),
     lossType: oneOf(LOSS_TYPES, params.get("loss_type")),
     coverType: oneOf(COVER_TYPES, params.get("cover_type")),
+    sla: oneOf(SLA_STATES, params.get("sla")),
+    asOf: readAsOf(params.get("as_of")),
     search: (params.get("q") ?? "").trim().slice(0, MAX_SEARCH_LENGTH),
     sort: oneOf(SORT_ORDERS, params.get("sort")) ?? "newest",
     page: readPage(params.get("page")),
@@ -73,6 +84,15 @@ export function ClaimsQueuePage() {
       <h1>Claims queue</h1>
       <QueueTabs selected={filters.queue} onSelect={(queue) => setFilter("queue", queue)} />
       <FilterBar filters={filters} onChange={setFilter} onClear={() => setSearchParams({})} />
+      {filters.asOf !== null && (
+        <p>
+          Claims reported until <strong>{formatDateTime(filters.asOf)}</strong>. The time targets
+          are those of that moment; all other columns show the present.{" "}
+          <button type="button" className="link" onClick={() => setFilter("as_of", "")}>
+            Use the present time
+          </button>
+        </p>
+      )}
       <RequestState state={state} what="claims" onRetry={retry} />
       {state.kind === "ready" && <ClaimsTable data={state.data} onPage={goToPage} />}
     </>
@@ -141,8 +161,13 @@ function FilterBar({
     filters.status,
     filters.lossType,
     filters.coverType,
+    filters.sla,
   ].filter((value) => value !== null).length;
-  const anyInUse = dropDownsInUse > 0 || filters.queue !== null || filters.search !== "";
+  const anyInUse =
+    dropDownsInUse > 0 ||
+    filters.queue !== null ||
+    filters.asOf !== null ||
+    filters.search !== "";
 
   // The search runs on Enter or the button, so one search is one request.
   function handleSearch(event: FormEvent<HTMLFormElement>) {
@@ -201,6 +226,12 @@ function FilterBar({
           value={filters.coverType}
           options={COVER_TYPES.map((c) => [c, COVER_LABELS[c]])}
           onChange={(value) => onChange("cover_type", value)}
+        />
+        <Choice
+          label="Time target"
+          value={filters.sla}
+          options={SLA_STATES.map((s) => [s, SLA_LABELS[s]])}
+          onChange={(value) => onChange("sla", value)}
         />
         <label>
           Sort by

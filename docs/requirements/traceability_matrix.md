@@ -41,5 +41,6 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3, M6.1 (approval endpoints) | Tested |
 | ER-G | Untrusted context, citation verification | ai/rag | `test_rag_answer.py`: orders in a question or clause, made-up clause, invalid citation, invented number, unusable reply | M5 | Tested |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports (ADR-013) | M5 to M7 | In progress |
-| FR-G01..G03 | Photo metadata, SLA per queue, repairer suggestion | Planned, in the order SLA, photo metadata, repairer | After the first full Docker and Ollama rehearsal | After M6 | Planned |
+| FR-G02 | SLA tracking per queue | db/queries/sla.py, `GET /metrics/sla`, filter `sla` of the queue, TimeTargets.tsx | `test_sla.py`, `test_sla_full_data_set.py`, frontend tests | After M6 | Tested |
+| FR-G01, G03 | Photo metadata, repairer suggestion | Planned, in this order | After SLA tracking | After M6 | Planned |
 | FR-S01, S02 | Fraud model; customer status page | Conditional, status page first | Only after all mandatory ACs and the first drafts of runbook and deck | Stretch | Planned |

@@ -17,6 +17,7 @@ import {
   sampleQuality,
   sampleRun,
   sampleRuns,
+  sampleSla,
   sampleWaiting,
   sampleWorkload,
 } from "../test/fakeBackend";
@@ -29,6 +30,7 @@ import {
   DOCUMENTS,
   LOSS_TYPES,
   ROUTES,
+  SLA_STATES,
   SORT_ORDERS,
 } from "./types";
 
@@ -63,6 +65,7 @@ describe("types.ts agrees with openapi.json", () => {
     ["status", CLAIM_STATUSES],
     ["loss_type", LOSS_TYPES],
     ["cover_type", COVER_TYPES],
+    ["sla", SLA_STATES],
     ["sort", SORT_ORDERS],
   ])("filter %s has the same values", (name, list) => {
     const parameter = parameters.find((p) => p.name === name);
@@ -70,8 +73,10 @@ describe("types.ts agrees with openapi.json", () => {
   });
 
   it("knows every parameter of the queue", () => {
-    const known = ["queue", "route", "status", "loss_type", "cover_type", "q", "sort"];
-    expect(parameters.map((p) => p.name).sort()).toEqual([...known, "page", "size"].sort());
+    const known = ["queue", "route", "status", "loss_type", "cover_type", "sla", "as_of", "q"];
+    expect(parameters.map((p) => p.name).sort()).toEqual(
+      [...known, "sort", "page", "size"].sort(),
+    );
   });
 
   it("offers every circumstance and loss type on the new claim form", () => {
@@ -101,6 +106,8 @@ describe("types.ts agrees with openapi.json", () => {
     ["ClaimQueueItem", sampleClaims()[0]],
     ["Workload", sampleWorkload()],
     ["WorkloadItem", sampleWorkload().items[0]],
+    ["SlaMetrics", sampleSla()],
+    ["QueueSla", sampleSla().items[0]],
     ["ClaimDetail", sampleDetail()],
     ["ClaimFacts", sampleDetail().claim],
     ["PolicyOut", sampleDetail().policy],

@@ -31,6 +31,7 @@ ACCESS = {  # no login, handler, team leader
     ("GET", "/api/v1/policies/{policy_no}"): BOTH_ROLES,
     ("GET", "/api/v1/metrics/queues"): BOTH_ROLES,
     ("GET", "/api/v1/metrics/workload"): BOTH_ROLES,
+    ("GET", "/api/v1/metrics/sla"): BOTH_ROLES,
     ("GET", "/api/v1/data-quality/latest"): BOTH_ROLES,
     ("GET", "/api/v1/pipeline/runs"): TEAM_LEADER,
     ("POST", "/api/v1/chat"): BOTH_ROLES,

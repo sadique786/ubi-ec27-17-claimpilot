@@ -6,6 +6,7 @@ import {
   claimsPath,
   createClaim,
   isUnauthenticated,
+  readAsOf,
   readPage,
   requestToken,
   type ClaimFilters,
@@ -102,6 +103,8 @@ describe("claimsPath", () => {
     status: null,
     lossType: null,
     coverType: null,
+    sla: null,
+    asOf: null,
     search: "",
     sort: "newest",
     page: 1,
@@ -121,14 +124,30 @@ describe("claimsPath", () => {
       status: "DISPOSITIONED",
       lossType: "theft",
       coverType: "TPFT",
+      sla: "OVERDUE",
+      asOf: "2026-06-10T08:00:00Z",
       search: "AB12 & page=9",
       sort: "highest_score",
       page: 3,
     });
     expect(path).toBe(
       "/claims?page=3&size=25&queue=SIU_REFERRAL&route=COMPLEX&status=DISPOSITIONED" +
-        "&loss_type=theft&cover_type=TPFT&q=AB12+%26+page%3D9&sort=highest_score",
+        "&loss_type=theft&cover_type=TPFT&sla=OVERDUE&as_of=2026-06-10T08%3A00%3A00Z" +
+        "&q=AB12+%26+page%3D9&sort=highest_score",
     );
+  });
+});
+
+describe("readAsOf", () => {
+  it.each([
+    [null, null],
+    ["2026-06-10T08:00:00Z", "2026-06-10T08:00:00Z"],
+    ["2026-06-10T08:00:00.123456Z", "2026-06-10T08:00:00.123456Z"],
+    ["2026-06-10T08:00:00", null], // no time zone
+    ["2026-13-10T08:00:00Z", null],
+    ["yesterday", null],
+  ])("reads %s as %s", (text, expected) => {
+    expect(readAsOf(text)).toBe(expected);
   });
 });
 

@@ -22,6 +22,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | GET `/api/v1/policies/{policy_no}` | any role | A policy and its vehicle |
 | GET `/api/v1/metrics/queues` | any role | Chart data of the last published pipeline run |
 | GET `/api/v1/metrics/workload` | any role | Claims per queue and status, counted now |
+| GET `/api/v1/metrics/sla` | any role | Time targets of the first decision per queue, now or at an earlier time |
 | GET `/api/v1/data-quality/latest` | any role | The quality checks of the last finished run |
 | GET `/api/v1/pipeline/runs` | team leader | Run history, newest first, paginated |
 | POST `/api/v1/chat` | any role | One question about the policy wording or the claims manual, answered with its sources |
@@ -42,6 +43,8 @@ All parameters are optional and combine with AND.
 | `status` | NEW, UNDER_TRIAGE, AWAITING_APPROVAL, DISPOSITIONED, INFO_REQUESTED |
 | `loss_type` | collision, theft, fire, windscreen, vandalism, flood, third_party_injury |
 | `cover_type` | TPO, TPFT, COMP |
+| `sla` | Time target of the first decision, at `as_of` or else now: OVERDUE, DUE_SOON (within 24 hours), DUE_LATER, DECIDED_IN_TIME, DECIDED_LATE |
+| `as_of` | A time with a time zone, not in the future (else 422). Leaves out claims reported later. Only `sla` looks back to this time; `status` and all fields of the answer stay the present ones |
 | `q` | Part of a claim ID, policy number or registration, up to 50 characters. Upper and lower case, and spaces in a registration, make no difference. `%` and `_` are ordinary characters |
 | `sort` | `newest` (default), `due_soonest`, `highest_score` |
 | `page`, `size` | 1 to 100000 (default 1), 1 to 100 (default 25) |
@@ -118,9 +121,13 @@ Two endpoints count claims, and they answer different questions:
 |---|---|---|
 | `/metrics/queues` | `queue_metrics`, written by the pipeline | A pipeline run is published |
 | `/metrics/workload` | Live count over the queue | A claim is captured or its status or disposition changes |
+| `/metrics/sla` | Live count over the queue and the decisions | A claim is captured, a team leader decides, or time passes |
 
 - **`/metrics/queues`:** `run_id`, `as_of` (end of that run), `total_claims`, and three lists. `by_route` and `by_loss_type` have `claim_count`, `avg_estimate` and `indicator_rate` (share of claims with a fraud indicator, 0 to 1). `by_month` has `claim_count` per month of report and route. The stored averages are rounded per day, so an average can differ from an exact one by up to 0.01. Before the first run, `run_id` is null and the lists are empty.
 - **`/metrics/workload`:** `as_of`, `total_claims`, and `items` with `queue`, `status`, `claim_count`. `queue` means the same as the filter of `GET /claims`.
+- **`/metrics/sla`:** optional `as_of` as in `GET /claims`. The answer has `as_of`, `total_claims` and one item per route of the rules with `target_days` and the number of claims in each state of the filter `sla`, for example `overdue`. The states exclude each other, so they add up to all claims.
+  - The target runs from the report to the first proposal that a team leader approves or overrides (manual CM-7.1). A rejection does not stop the clock; an approved request for information does.
+  - A claim counts under the route of the rules, also after a decision has moved it. So its target never changes, and there is no row for SIU, which has no target in the manual.
 - **`/data-quality/latest`:** `run` (`run_id`, `status`, `started_at`, `ended_at`) and `checks` (`check_name`, `layer`, `severity`, `passed`, `checked_count`, `failed_count`, and the first 20 failing records in `sample_ids`). A failed run is shown too, because hiding it would hide the reason it failed. It has no checks if it failed before they ran.
 - **`/pipeline/runs`:** `{items, total, page, size}`; each run also has its parameters, row counts per layer and file checksums. A handler gets 403.
 

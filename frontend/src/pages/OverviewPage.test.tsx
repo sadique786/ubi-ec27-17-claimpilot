@@ -72,6 +72,68 @@ describe("overview", () => {
     expect(await screen.findByText(/1,000 claims.*9 Jun 2026, 06:00 UTC/)).toBeTruthy();
   });
 
+  it("counts the time targets per queue, with totals", async () => {
+    await openOverview();
+    expect(await rowOf("Time targets", "Standard")).toEqual([
+      "Standard",
+      "5 days",
+      "1,100",
+      "30",
+      "104",
+      "0",
+      "0",
+      "1,234",
+    ]);
+    expect(await rowOf("Time targets", "All queues")).toEqual([
+      "All queues",
+      "–",
+      "1,100",
+      "30",
+      "104",
+      "1",
+      "1",
+      "1,236",
+    ]);
+  });
+
+  it("opens exactly the claims behind a time target, at the time of the count", async () => {
+    const user = await openOverview();
+    await rowOf("Time targets", "Standard"); // wait for it
+    const region = within(screen.getByRole("region", { name: "Time targets" }));
+    await user.click(region.getAllByRole("link", { name: "30" })[0]);
+    expect(await screen.findByRole("heading", { name: "Claims queue" })).toBeTruthy();
+    const last = backend.requests.filter((r) => r.path.startsWith("/claims?")).at(-1);
+    const sent = new URLSearchParams(last?.path.split("?")[1]);
+    expect(Object.fromEntries(sent)).toEqual({
+      page: "1",
+      size: "25",
+      route: "STANDARD",
+      sla: "DUE_SOON",
+      as_of: "2026-06-10T08:00:00.123456Z",
+    });
+    expect(screen.getByText("10 Jun 2026, 08:00 UTC")).toBeTruthy();
+  });
+
+  it("shows the time targets at a chosen time, and at the present time again", async () => {
+    const user = await openOverview();
+    await rowOf("Time targets", "Standard");
+    const region = within(screen.getByRole("region", { name: "Time targets" }));
+    const field = () => region.getByLabelText("Show figures as of (UTC)");
+    const asked = () => backend.requests.filter((r) => r.path.startsWith("/metrics/sla")).at(-1);
+    fireEvent.change(field(), { target: { value: "2026-06-05T12:30" } });
+    await user.click(region.getByRole("button", { name: "Show" }));
+    expect(await region.findByText("5 Jun 2026, 12:30 UTC")).toBeTruthy();
+    expect(asked()?.path).toBe("/metrics/sla?as_of=2026-06-05T12%3A30%3A00Z");
+
+    fireEvent.change(field(), { target: { value: "2030-01-01T00:00" } });
+    await user.click(region.getByRole("button", { name: "Show" }));
+    expect((await region.findByRole("alert")).textContent).toContain("must not be in the future");
+
+    await user.click(region.getByRole("button", { name: "Use the present time" }));
+    expect(await region.findByText("10 Jun 2026, 08:00 UTC")).toBeTruthy();
+    expect(asked()?.path).toBe("/metrics/sla");
+  });
+
   it("shows the routes from fast track to complex, with their two figures", async () => {
     await openOverview();
     const name = "Claims by suggested route";

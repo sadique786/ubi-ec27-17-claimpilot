@@ -1,11 +1,12 @@
 """The claims queue, one claim in detail, its history, and capturing a new claim."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import (
+    AwareDatetime,
     BaseModel,
     BeforeValidator,
     ConfigDict,
@@ -30,7 +31,7 @@ from backend.app.db.queries.claims import (
     list_claims,
 )
 from backend.app.db.queries.policies import get_policy
-from backend.app.errors import error_responses, request_id_of
+from backend.app.errors import ErrorDetail, RequestProblem, error_responses, request_id_of
 from backend.app.services.fnol import create_claim
 from pipelines.quality import ESTIMATE_CAP
 
@@ -59,9 +60,25 @@ Circumstance = Literal[
 ]
 Route = Literal["FAST_TRACK", "STANDARD", "COMPLEX"]
 Disposition = Literal["FAST_TRACK", "STANDARD", "COMPLEX", "SIU_REFERRAL"]
+SlaState = Literal["OVERDUE", "DUE_SOON", "DUE_LATER", "DECIDED_IN_TIME", "DECIDED_LATE"]
 Sort = Literal["newest", "due_soonest", "highest_score"]
 Page = Annotated[int, Query(ge=1, le=MAX_PAGE)]
 Size = Annotated[int, Query(ge=1, le=100)]
+
+
+def reference_time(
+    as_of: Annotated[
+        AwareDatetime | None,
+        Query(description="Leave out reports, and for sla decisions, after this time (with zone)"),
+    ] = None,
+) -> datetime | None:
+    if as_of and as_of > datetime.now(UTC):
+        detail = ErrorDetail(field="query.as_of", problem="must not be in the future")
+        raise RequestProblem(422, "The reference time must not be in the future", [detail])
+    return as_of
+
+
+ReferenceTime = Annotated[datetime | None, Depends(reference_time)]
 
 
 class FromRow(BaseModel):
@@ -226,6 +243,11 @@ def get_claims(
             description="Part of a claim ID, policy number or registration",
         ),
     ] = None,
+    sla: Annotated[
+        SlaState | None,
+        Query(description="Time target of the first decision, at as_of or else now"),
+    ] = None,
+    as_of: ReferenceTime = None,
     sort: Sort = "newest",
     page: Page = 1,
     size: Size = 25,
@@ -237,6 +259,8 @@ def get_claims(
         route=route,
         cover_type=cover_type,
         q=q.strip() if q else None,
+        sla=sla,
+        as_of=as_of or (datetime.now(UTC) if sla else None),
     )
     rows, total = list_claims(session, filters, page, size, sort)
     return ClaimPage(

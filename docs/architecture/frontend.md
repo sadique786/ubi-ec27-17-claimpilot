@@ -64,6 +64,7 @@ sequenceDiagram
 | `src/components/ClauseText.tsx` | A clause with its tables and bold words, without a Markdown library |
 | `src/components/AgentRunView.tsx` | One run of the agent: proposal, clauses, warnings, decision, steps. The claim page and the wording chat share it |
 | `src/components/DecisionForm.tsx` | Approve, decide something else, or reject |
+| `src/components/TimeTargets.tsx` | The time targets per queue on the Overview screen, now or at a chosen time |
 | `src/components/BarChart.tsx` | A table with a bar in each row, for claims by route and by loss type |
 | `src/components/MonthChart.tsx` | Stacked columns per month (SVG), with the same numbers as a table |
 | `src/pages/` | One file per screen |
@@ -82,7 +83,8 @@ sequenceDiagram
 - **The history loads on its own**, so a failure there does not hide the claim. Large values, such as the JSON a new claim was sent with, are folded away.
 - **The queue hands its filters to the claim** in the router's location state, so "Back to the queue" restores them. A claim opened from a bookmark goes back to the plain queue.
 - **Free text is never run as HTML.** React escapes it, and a test checks a description that contains tags.
-- **No "overdue" mark.** The synthetic claims were reported up to 1 December 2026, so every one of them would carry it. The queue shows the due date (approved with the M4 design, 2026-12-26).
+- **No "overdue" mark.** The synthetic claims were reported up to 1 December 2026, so every one of them would carry it. The queue shows the due date (approved with the M4 design, 2026-12-26), and its filter "Time target" finds the overdue ones.
+- **Time targets can be shown at an earlier time,** because today every synthetic claim is overdue. The time in use is always on the screen and in the URL (`?as_of=2026-12-01T12:00:00Z`), and each number opens the queue with the same time, so both show the same claims.
 - **Below 720 px each queue row becomes a card**, by CSS only. Cover type, loss date and report date are left out there.
 - **The new claim form checks only what the browser can check without a rule:** required fields and maximum lengths. Whether an amount, a date or a policy is acceptable is decided once, on the server. Its answer names the field, the form shows the message there and moves the focus to it. The inputs have the same names as the API's fields, so no translation table is needed.
 - **Injuries and third party have no preselected answer.** A preselected "No" could hide an injury, and an injury adds points towards the complex route.

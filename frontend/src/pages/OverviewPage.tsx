@@ -13,10 +13,11 @@ import { useApi } from "../api/useApi";
 import { BarChart } from "../components/BarChart";
 import { MonthChart } from "../components/MonthChart";
 import { RequestState } from "../components/RequestState";
+import { TimeTargets } from "../components/TimeTargets";
 import { formatCount, formatDateTime, humanize } from "../format";
 
-// Two sources, loaded separately: the live counts, and the numbers of the last pipeline
-// run. Each part says when it was measured, because their totals can differ.
+// Three sources, loaded separately: the live counts, the time targets, and the numbers of
+// the last pipeline run. Each part says when it was measured, because their totals can differ.
 export function OverviewPage() {
   const workload = useApi<Workload>("/metrics/workload");
   const metrics = useApi<QueueMetrics>("/metrics/queues");
@@ -31,6 +32,8 @@ export function OverviewPage() {
         <RequestState state={workload.state} what="live counts" onRetry={workload.retry} />
         {workload.state.kind === "ready" && <WorkNow workload={workload.state.data} />}
       </section>
+
+      <TimeTargets />
 
       <RequestState state={metrics.state} what="charts" onRetry={metrics.retry} />
       {metrics.state.kind === "ready" && <Charts metrics={metrics.state.data} />}
