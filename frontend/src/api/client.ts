@@ -114,7 +114,8 @@ export function createClaim(token: string, claim: NewClaim): Promise<ClaimDetail
   });
 }
 
-// Takes seconds to a minute. The server gives up after 90 seconds and answers 503.
+// Takes seconds, or minutes without a graphics chip. The server gives up after 180 seconds
+// and answers 503.
 export function askQuestion(token: string, question: ChatQuestion): Promise<ChatAnswer> {
   return apiFetch<ChatAnswer>("/chat", {
     token,

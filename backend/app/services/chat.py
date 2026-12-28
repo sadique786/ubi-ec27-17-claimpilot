@@ -20,7 +20,7 @@ from pipelines.embedding import EmbeddingError, embed_question
 log = logging.getLogger("backend.chat")
 
 CLAUSES = 8  # ADR-005, amendment 3
-TIME_LIMIT_S = 90  # nginx waits a little longer (frontend/nginx.conf)
+TIME_LIMIT_S = 180  # nginx waits a little longer (frontend/nginx.conf)
 
 NOT_LOADED = "Document search is not ready: the clauses have not been loaded"
 NO_MODEL = "The language model does not answer. Check that Ollama is running and has its models"

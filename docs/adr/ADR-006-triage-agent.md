@@ -56,7 +56,7 @@ read_description -> ask_model <-> run_tools
 - An order hidden in a description can at worst lead to a bad proposal. No tool pays, approves or writes.
 - The checks prove where a proposal comes from. They cannot prove that the explanation is good: that is what the evaluation on ten claims measures (AC-03, M6.5).
 - LangGraph contains the client of LangSmith, a cloud service for traces. It sends nothing unless an environment variable such as `LANGSMITH_TRACING` or `LANGCHAIN_TRACING_V2` is set, and this project never sets one.
-- The agent uses a context of 8,192 tokens, `/chat` 4,096. Ollama loads the model again when it changes between them, which costs a few seconds. While a run works, `/chat` waits for the model and may reach its own limit of 90 seconds.
+- The agent uses a context of 8,192 tokens, `/chat` 4,096. Ollama loads the model again when it changes between them, which costs a few seconds. While a run works, `/chat` waits for the model and may reach its own limit (ADR-012).
 - The backend must run as one process (system overview). If the database is away at the very end of a run, its claim stays UNDER_TRIAGE until the backend starts again.
 
 ## Amendment 1: ten minutes instead of three (28 December 2026)

@@ -1,0 +1,11 @@
+CLM-005006 simple covered collision: COMPLETED, 20.2 s
+CLM-005106 windscreen under third party only: COMPLETED, 16.1 s
+CLM-005017 loss outside the policy period: COMPLETED, 18.2 s
+CLM-005063 theft without a police report: COMPLETED, 16.1 s
+CLM-005002 unknown policy: COMPLETED, 16.1 s
+CLM-005048 two fraud indicators: COMPLETED, 14.2 s
+CLM-005347 keys left in a stolen car: COMPLETED, 16.1 s
+CLM-005061 exclusion with a third party: COMPLETED, 18.2 s
+CLM-005030 third-party collision under third party only: COMPLETED, 18.2 s
+CLM-005010 injury: COMPLETED, 18.2 s
+Now fill in /Users/sadique/claimpilot-runs/rehearsal/marks.toml, then run `report`.

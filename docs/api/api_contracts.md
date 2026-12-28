@@ -151,8 +151,8 @@ The values show the format, not a real answer.
 - `citations` comes from the database, never from the model.
 - `searched` lists up to eight clauses that the search returned, closest first, also when there is no answer.
 - **The documents do not answer the question:** 200 with `answerable` false, `answer` "Not found in the available sources." and no citations.
-- **A technical problem:** 503. The message says which one: clauses not loaded, Ollama not answering, no usable reply after a second try, or longer than 90 seconds.
-- An answer takes seconds to a minute, depending on the machine. nginx waits 100 seconds for this address.
+- **A technical problem:** 503. The message says which one: clauses not loaded, Ollama not answering, no usable reply after a second try, or longer than 180 seconds.
+- An answer takes seconds, or minutes without a graphics chip. nginx waits 200 seconds for this address, longer than the backend.
 - The question is not written to the log. The clause IDs, the result and the time are.
 
 ### Recommendations

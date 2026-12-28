@@ -20,7 +20,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-04 | SIU needs approver: 403 for others; 100% audit coverage | require_role + services/recommendations.py + services/agent_runs.py | API test; audit completeness SQL | M6 | Tested (every decision, and every start and end of a run) |
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | Timing logs ([first runs, API and browser](../evidence/ac05/README.md)); timed demo | M3, M7 | In progress |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
-| AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | Clean-clone rehearsal on real 8 GB hardware (plan in Revision 2.1) | M1 (first), M7 (final) | In progress |
+| AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | [First full runs](../evidence/ac07/README.md): 247 s on a real 8 GB machine (`c3986b2`), 76 s on the Mac (`68eb45d`). Final rehearsal on both machines still open | M1 (first), M7 (final) | In progress |
 | AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history | M1 onward | In progress |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
