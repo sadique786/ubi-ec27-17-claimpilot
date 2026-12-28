@@ -1,6 +1,6 @@
 # API contracts
 
-Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) are generated from the code. Implemented endpoints are listed here; the full planned set is in the [blueprint's API table](../architecture/system_overview.md) and arrives with M3 and M6.
+Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) are generated from the code. All endpoints are listed here.
 
 **Default deny:** every route except `/health` and `/api/v1/auth/token` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
 

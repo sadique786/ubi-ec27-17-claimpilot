@@ -7,7 +7,7 @@ B1 checks whether a local model can drive the agent's four tools and return vali
 | `macbook-air-m4-16-gb/` | Sadique's MacBook Air M4, 16 GB, native Ollama with Metal | **No**: 16 GB development measurement |
 | `github-runner-ubuntu-24-04-7-7-gb-2-cpu-no-gpu/` | GitHub-hosted private-repo runner, 7,932 MB RAM, 2 CPU, no GPU (manual `8 GB measurement` workflow) | **Yes**, CPU-only latency |
 
-How to run: [ollama_setup_macos.md](../../runbook/ollama_setup_macos.md) (Mac) and the `8 GB measurement` workflow (Actions tab, "Run workflow"). The runner's capacity and ClaimPilot's own peak are reported separately in the workflow summary.
+How to run: [ollama_setup_macos.md](../../runbook/ollama_setup_macos.md) (Mac). The 8 GB run used the `8 GB measurement` workflow as it was at commit `38b5ab3`; since then the workflow measures the full application instead (AC-07). The runner's capacity and ClaimPilot's own peak are reported separately in the workflow summary.
 
 ## Mac baseline, 25 December 2026
 

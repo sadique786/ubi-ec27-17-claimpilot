@@ -55,8 +55,8 @@ One run, after your questions are merged and every setting is frozen. It takes a
 
    ```bash
    git switch main && git pull
-   docker compose -f infra/compose.yaml up --build -d
-   docker compose -f infra/compose.yaml ps -a
+   docker compose up --build -d
+   docker compose ps -a
    ```
 
    `corpus` must show `Exited (0)`. If it does not, see the [runbook](../runbook/docker_compose.md).

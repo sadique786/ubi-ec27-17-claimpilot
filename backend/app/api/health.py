@@ -1,4 +1,8 @@
-"""GET /health: public liveness and database reachability (Ollama is added in M5)."""
+"""GET /health: public liveness and database reachability.
+
+Ollama is not checked: without it, everything except the chat and the agent still works, and
+those two say so themselves.
+"""
 
 from typing import Literal
 

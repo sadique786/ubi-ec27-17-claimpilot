@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status: under construction.** Milestone 1 (foundation and first working slice), Milestone 2 (policy wording, rules and data pipeline), Milestone 3 (backend API for claims and the dashboard) and Milestone 4 (screens for the queue, claims, overview and data quality) are done. Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
+> **Status: under construction.** Milestone 1 (foundation and first working slice), Milestone 2 (policy wording, rules and data pipeline), Milestone 3 (backend API for claims and the dashboard) and Milestone 4 (screens for the queue, claims, overview and data quality) are done. Milestone 5 (document search with citations) and Milestone 6 (triage agent and approvals) are built; each missed one of the project's own quality targets ([search](docs/evidence/ac12/README.md), [agent](docs/evidence/ac03/README.md)). Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
 
 ## 1. Overview
 ClaimPilot helps a motor insurer's claims team take in first notice of loss (FNOL) reports, triage them with deterministic rules, ask questions about the policy wording with cited answers, and get an AI triage recommendation that only a team leader can approve. All data is synthetic.
@@ -24,15 +24,15 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [x] FR-M02 – Claims joined to policies with coverage-period checks
 - [x] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
 - [x] FR-M04 – Claims queue dashboard with filters
-- [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations
-- [ ] FR-M06 – Claims triage agent: coverage check and next steps
-- [ ] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
+- [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations (built; some answers leave out facts)
+- [ ] FR-M06 – Claims triage agent: coverage check and next steps (built; some next steps are weak)
+- [x] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
 
 ## 4. Datasets
 All data is synthetic, so no source URL, licence or download date applies. The seeded generator (version 1.0.0, seed 42) writes 5,000 policies and 10,000 FNOL records with documented, injected defects: `uv run python -m pipelines generate --out data/generated` ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). A 50-policy, 100-claim sample is committed in `data/sample/bronze/`.
 
 ## 5. Prerequisites
-Docker with Docker Compose v2; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md), with its two models; only document search and the agent need it); uv for local Python development; Node.js 22.22 or newer for local frontend development.
+Docker with Docker Compose 2.20.3 or newer; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md), with its two models; only document search and the agent need it); uv for local Python development; Node.js 22.22 or newer for local frontend development.
 
 ## 6. Configuration
 Each service has its own env file and its own database role ([ADR-009](docs/adr/README.md)). `./infra/make-env.sh` creates all four from the examples with random passwords that match across files and a random JWT secret; it never overwrites an existing file. (By hand: copy each example and replace every `change-me`, using the same role password in `.env.db` and in the service's `DATABASE_URL`.) **Never commit the real files.**
@@ -48,7 +48,7 @@ Each service has its own env file and its own database role ([ADR-009](docs/adr/
 From the repository root:
 ```bash
 ./infra/make-env.sh
-docker compose -f infra/compose.yaml up --build
+docker compose up --build
 ```
 `make-env.sh` is needed once. App: http://localhost:8080 (`handler1` / `teamlead1`, passwords in `.env.migrate`). API docs: http://localhost:8000/docs.
 
@@ -104,7 +104,7 @@ Docker smoke test (builds the images, starts the stack and checks login, `GET /c
 ```bash
 ./infra/make-env.sh
 ./infra/smoke-test.sh
-docker compose -f infra/compose.yaml down -v
+docker compose down -v
 ```
 
 **CI** (`.github/workflows/ci.yml`) runs on every push, every PR into `main` and on demand. Four parallel jobs:
@@ -122,7 +122,9 @@ The workflow token is read-only, no repository secrets are used, and third-party
 
 **Queue timing** (AC-05): `infra/bench/queue_timing.py`, see the [runbook](docs/runbook/docker_compose.md#queue-timing-ac-05). Results in [docs/evidence/ac05/](docs/evidence/ac05/README.md).
 
-**Model benchmark B1** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b1.sh` on a machine with Ollama, and the manual **8 GB measurement** workflow on a real 8 GB runner. Results in [docs/evidence/b1/](docs/evidence/b1/README.md).
+**Model benchmark B1** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b1.sh` on a machine with Ollama. Results in [docs/evidence/b1/](docs/evidence/b1/README.md).
+
+**Full stack on 8 GB** (AC-07): the manual **8 GB measurement** workflow starts everything on a real 8 GB runner, with Ollama, and measures time and memory.
 
 **Embedding benchmark B2** ([ADR-005](docs/adr/ADR-005-local-models.md)): `MACHINE="..." ./infra/bench/run-b2.sh` on a machine with Ollama. Results in [docs/evidence/b2/](docs/evidence/b2/README.md).
 

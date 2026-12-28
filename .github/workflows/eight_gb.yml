@@ -1,17 +1,18 @@
-# Real 8 GB measurement (AC-07, D5): manual only, never on push.
+# Full stack on a real 8 GB machine (AC-07, D5): manual only, never on push.
 # A GitHub-hosted runner for a private repository is a real machine with about 8 GB RAM,
-# 2 CPUs and no GPU. This job starts the full compose stack, installs the pinned Ollama
-# release, runs benchmark B1 for each model while the stack is up, and records the
-# runner's capacity separately from ClaimPilot's measured peak.
-# CPU-only: latency here is CPU speed, not laptop speed.
+# 2 CPUs and no GPU. This job installs the pinned Ollama release and the two models, starts
+# the stack with `docker compose up`, checks it with the smoke test and runs the triage agent
+# on ten claims, while the monitor samples the memory every second.
+# CPU-only: latency here is CPU speed, not laptop speed. Benchmark B1 used an earlier version
+# of this file (commit 38b5ab3).
 name: 8 GB measurement
 
 on:
   workflow_dispatch:
     inputs:
-      models:
-        description: Models to benchmark (space-separated)
-        default: "qwen3:4b-instruct-2507-q4_K_M qwen3:1.7b llama3.2:3b"
+      agent_time_limit:
+        description: Seconds that one agent run may take (the application's default is 180)
+        default: "600"
         required: true
 
 permissions:
@@ -23,7 +24,7 @@ concurrency:
 
 jobs:
   measure:
-    name: Stack + Ollama + B1 on an 8 GB runner
+    name: Full stack + Ollama on an 8 GB runner
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
@@ -44,11 +45,6 @@ jobs:
       - name: Start memory monitor (records runner capacity first)
         run: ./infra/bench/system-monitor.sh start "$MEASURE_DIR"
 
-      - name: Start the ClaimPilot stack (and check it)
-        run: |
-          ./infra/make-env.sh
-          ./infra/smoke-test.sh
-
       - name: Install Ollama (official release, checksum verified)
         run: |
           curl -sSfL -o ollama.tar.zst \
@@ -57,35 +53,48 @@ jobs:
           sudo tar -C /usr/local --zstd -xf ollama.tar.zst
           ollama --version || true
 
-      - name: Start Ollama (localhost only)
+      - name: Start Ollama on the Docker bridge and pull the models
         run: |
+          # On Linux a container reaches the host at this address, not at 127.0.0.1.
+          OLLAMA_HOST="$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}'):11434"
+          export OLLAMA_HOST
+          echo "OLLAMA_HOST=$OLLAMA_HOST" >>"$GITHUB_ENV"
           nohup ollama serve >"$MEASURE_DIR/ollama.log" 2>&1 &
-          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 1; done
+          for _ in $(seq 1 30); do curl -fsS "http://$OLLAMA_HOST/api/version" && break; sleep 1; done
+          ollama pull qwen3:4b-instruct-2507-q4_K_M
+          ollama pull nomic-embed-text
 
-      - name: Benchmark B1 with the stack running
+      - name: Start the ClaimPilot stack (and check it)
         env:
-          MODELS: ${{ inputs.models }}
+          TIME_LIMIT: ${{ inputs.agent_time_limit }}
         run: |
-          MACHINE="GitHub runner ubuntu-24.04, $(awk '/MemTotal/ {printf "%.1f GB", $2/1048576}' /proc/meminfo), $(nproc) CPU, no GPU"
-          export MACHINE
-          ./infra/bench/run-b1.sh
+          ./infra/make-env.sh
+          sed -i "s/^AGENT_TIME_LIMIT_SECONDS=.*/AGENT_TIME_LIMIT_SECONDS=$TIME_LIMIT/" .env
+          ./infra/smoke-test.sh
+          echo "Clean machine to checked stack, with Ollama and both models: $(($(date +%s) - $(stat -c %Y "$MEASURE_DIR/capacity.env"))) seconds" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Triage agent on ten claims (not the evaluation of AC-03)
+        run: |
+          AGENT_EVAL_PASSWORD="$(grep '^SEED_HANDLER_PASSWORD=' .env.migrate | cut -d= -f2-)"
+          export AGENT_EVAL_PASSWORD
+          uv run python -m ai.eval.agent_evaluation run --first 5001 --out "$MEASURE_DIR/agent" \
+              --ollama-url "http://$OLLAMA_HOST" \
+              --machine "GitHub runner, 8 GB, 2 CPU, no GPU"
 
       - name: Stop monitor and summarise
         if: always()
         run: |
           ./infra/bench/system-monitor.sh stop "$MEASURE_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
-          cat docs/evidence/b1/*/report.md >>"$GITHUB_STEP_SUMMARY" 2>/dev/null || true
 
       - name: Keep results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: eight-gb-measurement
-          path: |
-            docs/evidence/b1/
-            ${{ runner.temp }}/measure/
+          path: ${{ runner.temp }}/measure/
           retention-days: 30
 
       - name: Stop the stack
         if: always()
-        run: docker compose -f infra/compose.yaml down -v
+        run: docker compose down -v

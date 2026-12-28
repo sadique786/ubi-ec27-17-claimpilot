@@ -74,7 +74,7 @@ lsof -nP -iTCP:11434 -sTCP:LISTEN
 A container can reach it (with the stack running):
 
 ```bash
-docker compose -f infra/compose.yaml exec backend python -c \
+docker compose exec backend python -c \
   "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:11434/api/version').read())"
 ```
 
@@ -129,5 +129,9 @@ The script pulls both models if they are missing, tests each on the 40 tuning qu
 ## Linux hosts (8 GB runner, other Linux machines)
 
 - **Why it differs:** on Linux, `host.docker.internal` (compose maps it to `host-gateway`) is the Docker bridge address, not the host's 127.0.0.1. A container therefore **cannot** reach an Ollama that listens on 127.0.0.1 only.
-- **M1.8 is not affected:** benchmark B1 on the 8 GB runner runs on the Linux host itself and calls 127.0.0.1 directly; no container calls Ollama.
-- **Future work (M7, to be designed and tested then):** before a container must call Ollama on Linux (the full-stack 8 GB run), Ollama will listen on the Docker bridge address of that machine, never on 0.0.0.0. The bridge address differs between machines and Docker setups; `172.17.0.1` is only the common default, **not** a guaranteed value. Find the real one with `ip -4 addr show docker0` (or `docker network inspect bridge`). This item is recorded in the implementation status.
+- **What to do:** let Ollama listen on the Docker bridge address of that machine, never on 0.0.0.0. The address differs between machines, so ask Docker for it:
+  ```bash
+  export OLLAMA_HOST="$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}'):11434"
+  ollama serve
+  ```
+  The manual `8 GB measurement` workflow does the same. Benchmark B1 runs on the host itself; give it the address as `OLLAMA_URL`.

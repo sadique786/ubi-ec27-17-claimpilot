@@ -9,13 +9,15 @@ Needs `DATABASE_URL` (`claimpilot_pipeline`) and `DATA_DIR`, for example from `.
 ```bash
 uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
 ```
-Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log, run recorded FAILED in `pipeline_runs`). On success it prints a JSON summary: run_id, params_hash, policies upserted, claims inserted / already present / ignored because their facts changed, orphan count, claims per route and failed checks.
+`--entity policies` loads only the policies and vehicles, from a folder that needs no `fnol.json`. It adds and changes no claim, and then recalculates the results of all stored claims, for example after a corrected cover type. A stored claim whose policy was unknown stays without a policy. The checks that look at claims show 0 checked records for such a run. The default, `--entity all`, loads both files. There is no option for claims alone, because every claim is checked against its policy.
+
+Exit code 0 = run PUBLISHED; 1 = FAILED (reason in the log on standard output, run recorded FAILED in `pipeline_runs`). On success the last line is a JSON summary: run_id, params_hash, policies upserted, claims inserted / already present / ignored because their facts changed, orphan count, claims per route and failed checks.
 
 ## Data flow
 
 | Step | Module | Input | Output | Rule |
 |---|---|---|---|---|
-| Parameters | `cli.py`, `files.py` | `--input`, `--run-date` | `params = {run_date, inputs: {file: sha256}}`, `params_hash`, new `run_id` | Same parameters → same hash → same partition |
+| Parameters | `cli.py`, `files.py` | `--input`, `--run-date`, `--entity` | `params = {run_date, inputs: {file: sha256}}`, `params_hash`, new `run_id` | Same parameters → same hash → same partition |
 | Run log | `publish.start_run` | | `pipeline_runs` row, status RUNNING (own transaction) | Every run is visible, including failed ones |
 | Bronze | `bronze.py` | `policies.csv`, `fnol.json` | `DATA_DIR/bronze/run_date=…/params=…/` + `manifest.json` | Bytes copied unchanged; never edited |
 | Silver | `silver.py` (pure functions) | the **Bronze copies** | `DATA_DIR/silver/run_date=…/params=…/{policies,claims,rejected}.parquet` | Typed, validated, de-duplicated, joined; sorted rows and fixed columns so checksums repeat |
