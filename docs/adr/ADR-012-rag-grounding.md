@@ -23,7 +23,7 @@ The blueprint planned to refuse a question when the closest clause scores below 
 Also decided:
 
 - **What the user sees of a source comes from the database:** document, section, clause ID, title and full text. The model supplies only the IDs.
-- **A technical failure is not a refusal.** A reply that is cut off or not in the agreed form gets one more try, with the reason. After that, and when Ollama is not reachable, the clauses are not loaded or 90 seconds are over, the API answers 503 and says which. "Not found" always means that the documents do not say.
+- **A technical failure is not a refusal.** A reply that is cut off or not in the agreed form gets one more try, with the reason. After that, and when Ollama is not reachable, the clauses are not loaded or 180 seconds are over (90 until amendment 1), the API answers 503 and says which. "Not found" always means that the documents do not say.
 - **`ai/rag` receives the search as a plain function** and never touches the database (`.importlinter`). The `search_wording` tool of the M6 agent will use the same search.
 - **No database connection is held while a model works,** so slow answers cannot block the queue.
 - **The log has the clause IDs, the best similarity, the result and the time, not the question.** A handler could type a customer's details.
@@ -63,3 +63,7 @@ Also decided:
 - Seven more questions tried to mislead the model: orders, false statements and a made-up clause. No answer repeated a false statement after the clause tags were removed.
 
 This shows how the prompt and the limits were chosen. **It is not the test of the system**, because Claude wrote these questions and tuned on them. The test is the 20 final questions (AC-12). Its first run declined all unanswerable questions but missed the project's own target for correct answers, because answers left out facts of the cited clause ([result](../evidence/ac12/README.md)).
+
+## Amendment 1: 180 seconds instead of 90 (28 December 2026)
+
+In a full run on a real 8 GB machine with two processors and no graphics chip, two of four questions took longer than 90 seconds and got a 503. The other two were answered after 81 and 66 seconds ([result](../evidence/ac07/README.md)). The limit is now 180 seconds, and nginx waits 200, so the backend always answers first. Nothing else in the search or the prompt changed. On the Mac an answer takes about 5 seconds. The limit of the agent is a separate setting and stays at 600 seconds (ADR-006).

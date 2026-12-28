@@ -92,7 +92,8 @@ describe("wording chat", () => {
     backend.chatGate = new Promise((resolve) => (release = resolve));
     const user = await openChat();
     await ask(user, "Is theft covered?");
-    expect(await screen.findByText(/^Searching the documents/)).toBeTruthy();
+    const waiting = "Searching the documents… This can take up to 3 minutes.";
+    expect(await screen.findByText(waiting)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ask" }).matches(":disabled")).toBe(true);
     release();
     await screen.findByText(sampleChatAnswer().answer);
@@ -102,7 +103,7 @@ describe("wording chat", () => {
   });
 
   it("shows why there is no answer, and tries the same question again", async () => {
-    const slow = "The answer took longer than 90 seconds. Try again";
+    const slow = "The answer took longer than 180 seconds. Try again";
     backend.chatReplies = [{ status: 503, message: slow }];
     const user = await openChat();
     await ask(user, "Is theft covered?");

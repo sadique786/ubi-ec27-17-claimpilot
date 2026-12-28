@@ -188,6 +188,14 @@ def test_a_model_that_is_too_slow(ask, models, monkeypatch) -> None:
     assert time.monotonic() - started < 0.9
 
 
+def test_the_backend_gives_up_after_three_minutes_and_before_nginx() -> None:
+    assert chat.TIME_LIMIT_S == 180
+    assert chat.TOO_SLOW == "The answer took longer than 180 seconds. Try again"
+    nginx = (Path(__file__).resolve().parents[2] / "frontend" / "nginx.conf").read_text()
+    chat_block = nginx.split("location = /api/v1/chat {")[1].split("}")[0]
+    assert "proxy_read_timeout 200s;" in chat_block
+
+
 def test_no_database_connection_is_held_while_the_model_writes(ask, models, chat_app) -> None:
     in_use = []
     models.during_the_answer = lambda: in_use.append(chat_app.state.engine.pool.checkedout())

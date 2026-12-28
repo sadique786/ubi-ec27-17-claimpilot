@@ -96,7 +96,7 @@ sequenceDiagram
 - **A failed pipeline run is shown, never hidden.** A failed warning check means "published and flagged"; a failed blocking check means that the run published nothing. Example claims are links only after a published run, because a stopped run may name claims that are not in the database.
 - **A handler's browser never asks for the run history.** This is only convenience: the API refuses the request anyway.
 - **The wording chat shows the source next to the answer.** Each cited clause opens to its full text, which comes from the database and not from the model, so a handler can check the answer. "Not found in the available sources." is an answer; a technical failure is an error with "Try again". A fixed line says that answers do not decide a claim.
-- **One question at a time, and each stands alone.** The model needs up to 90 seconds, so "Ask" and the examples wait for the running answer. The newest answer is on top, under the question box.
+- **One question at a time, and each stands alone.** The model needs up to 180 seconds, so "Ask" and the examples wait for the running answer. The newest answer is on top, under the question box.
 - **The agent's panel stands next to the rule results,** so a team leader can compare both. Warnings come first. Every step opens to what was asked and what came back.
 - **The page asks for a running agent every two seconds** and stops when the run has ended. It then loads the claim again, because the status has changed.
 - **No decision is preselected.** Approving is always a choice. Which offer or route is allowed is decided by the server, and its answer names the limit.

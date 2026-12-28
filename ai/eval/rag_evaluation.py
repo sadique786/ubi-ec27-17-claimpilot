@@ -41,8 +41,8 @@ WARM_UP = "Is theft covered?"
 def _post(url: str, data: bytes, headers: dict[str, str]) -> tuple[int, dict]:
     request = urllib.request.Request(url, data, headers)  # noqa: S310 - http(s), checked in ask
     try:
-        # nginx waits 100 seconds for an answer, so it always speaks first.
-        with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
+        # nginx waits 200 seconds for an answer, so it always speaks first.
+        with urllib.request.urlopen(request, timeout=220) as response:  # noqa: S310
             return response.status, json.load(response)
     except urllib.error.HTTPError as error:
         return error.code, json.load(error)

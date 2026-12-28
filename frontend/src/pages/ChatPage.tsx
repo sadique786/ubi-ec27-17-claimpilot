@@ -195,7 +195,7 @@ function ReplyView({
   if (reply.kind === "waiting") {
     return (
       <div role="status">
-        <p>Searching the documents… This can take up to 90 seconds.</p>
+        <p>Searching the documents… This can take up to 3 minutes.</p>
       </div>
     );
   }
