@@ -2,9 +2,55 @@
 
 The assignment asks for a clean clone that runs with `docker compose up` on a laptop with 8 GB of memory, in less than 30 minutes.
 
-**These are earlier runs, on the commits named here, and not evidence for the final version.** The final run from a clean clone is still to come on both machines. A later version has only had the [manual browser rehearsal](#manual-browser-rehearsal-on-the-mac) below, which does not count for AC-07.
+## Rehearsal on commit `5b5d272`
 
-All runs on 28 December 2026, with Ollama, document search and agent:
+Both machines ran the same version on 28 December 2026, with Ollama, document search and agent. Full commit ID: `5b5d272718232a3d68503118c151b65ea3cc5f4f`. A later version needs new runs.
+
+| | 8 GB machine | MacBook Air M4, 16 GB |
+|---|---:|---:|
+| Processor | 2 cores, no graphics chip | Apple M4 |
+| Clean clone to checked application (limit 30 minutes) | **214 s** | **85 s** |
+| Ollama and both models | installed in that time | already there |
+| Agent runs that ended with a proposal | 10 of 10 | 2 of 2 |
+| Time of an agent run | 89 to 131 s | 15 and 18 s |
+| Questions answered (limit 180 s) | 4 of 4, the last three in 24 to 46 s | 2 of 2, 9 s each |
+| Memory | at least 2,252 MB available | not measured in this run |
+
+"Checked" means that `infra/smoke-test.sh` passed: login, 10,000 claims, a new claim, a question, a second pipeline run.
+
+### 8 GB machine
+
+The manual `8 GB measurement` workflow on a GitHub runner for private repositories (7,932 MB, Linux): [run 52340103747](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52340103747), [lines from its log](github-runner-8gb-5b5d272.txt).
+
+- **The memory is enough.** Nothing crashed. The containers of database, backend and frontend had peaks of 141, 174 and 8 MB.
+- **Swap: our own rule of 0 pages was missed again.** 24,508 pages (96 MB) were swapped out during the whole job, set-up included.
+- **The shorter times are not an improvement of the application.** The agent and the models did not change after run 2 below, but the same claims took less than half the time: GitHub gave us a faster machine with the same description. No question came near the limit of 180 seconds, so this run does not show whether that limit is enough on a slower machine.
+- It is a server, not a laptop: a desktop and a browser would need some of the free memory.
+
+### Mac, clean clone
+
+Run by Sadique with a fresh clone, its own containers and an empty database. The smoke test passed. Database, backend and frontend were healthy; migration, pipeline and corpus ended with 0. Docker may have reused images and build steps from earlier installations, so 85 seconds is not the time for a Mac that has never built the project.
+
+Sadique then worked through the application in the browser. The report with nine screenshots, four later screenshots and the terminal output are kept outside the repository. Claude compared them with the backend's log, which has no server error. Times are UTC.
+
+| Checked | Result | Seen in |
+|---|---|---|
+| New claim CLM-API-000002 by `handler1`, 17:17 | Saved. Not covered, because the loss is outside the policy period (PW-1.3) | Screenshot, log |
+| Question "Is theft covered?", 17:20 | Answered in 8.8 s with PW-B.3 and PW-X.6 | Screenshot, log |
+| Agent run on CLM-005006, 17:21 | Simulated offer of £1,048 (£1,448 minus £400) with three clauses; three repairers suggested | Screenshot, log |
+| Approval of that proposal by `teamlead1`, 17:25 | The claim is decided with the offer of £1,048, and the history has the entry | Screenshot, log |
+| Agent run on CLM-005106, 17:24 | Not covered (PW-1.2, PW-D.4); proposed to confirm the complex route | Screenshot, log |
+| Rejection of that proposal by `teamlead1`, 17:25 | The claim is new again, and the history has the entry | Screenshot, log |
+| Time targets, 17:26 | 10,002 claims: 9,999 overdue, 2 due later, 1 decided late | Screenshot |
+| Photo details on CLM-005006 by `teamlead1`, 17:57 | Saved, and shown in the list and the history. The checksum is the same as the one Claude calculated from the photo file | Screenshot, log |
+| `handler1` opens the Approvals page, 18:08 | Refused with 403. The request ID on the screen is the one in the log | Screenshot, log |
+| Queue filters | 965 requests, the slowest 107 ms. Time-target filter: 10 requests, the slowest 53 ms | [AC-05](../ac05/README.md) |
+
+**Limits of this rehearsal:** in the phone layout only the Approvals page was seen, with the refusal. The pictures of the queue and a claim are from a wider window. Both have [pictures at 375 pixels](../m4/README.md) from Milestone 4, an earlier version. The memory on the Mac was not measured.
+
+## Earlier runs
+
+**These runs tested the commits named here, not `5b5d272`.** All on 28 December 2026, with Ollama, document search and agent:
 
 | | 8 GB machine, run 1 | 8 GB machine, run 2 | MacBook Air M4, 16 GB |
 |---|---:|---:|---:|
@@ -19,25 +65,22 @@ All runs on 28 December 2026, with Ollama, document search and agent:
 
 Full commit IDs: `af8d15de65414cc92b8ab691205e7673eba21d06`, `c3986b218391b1008f6e7683d0ea7016462ad6cf`, `68eb45d6b0327ead05f22ef6b8a350cbe25e11e7`.
 
-"Checked" means that `infra/smoke-test.sh` passed: login, 10,000 claims, a new claim, a second pipeline run.
+### Earlier runs on the 8 GB machine
 
-## 8 GB machine
-
-A GitHub runner for private repositories (7,931 MB, Linux), measured by the manual `8 GB measurement` workflow: [run 1](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52275333541), [run 2](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52287145086) ([lines from its log](github-runner-8gb.txt)). The points about memory are from run 2.
+The same workflow, on a runner with 7,931 MB: [run 1](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52275333541), [run 2](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52287145086) ([lines from its log](github-runner-8gb.txt)). The points about memory are from run 2.
 
 - **The memory is enough:** 2,240 MB were still available at the lowest point. Nothing crashed. The containers of database, backend and frontend had peaks of 169, 170 and 8 MB; almost all the rest is Ollama.
 - **Swap: our own rule of 0 pages was missed.** 21,589 pages (84 MB) were swapped out during the whole job, set-up included.
-- **It is slow without a graphics chip.** In run 2, two questions needed more than 90 seconds and got an error message. The limit was then raised to 180 seconds ([ADR-012](../../adr/ADR-012-rag-grounding.md)). **Whether that is enough on 8 GB is not measured yet.**
+- **It is slow without a graphics chip.** In run 2, two questions needed more than 90 seconds and got an error message. The limit was then raised to 180 seconds ([ADR-012](../../adr/ADR-012-rag-grounding.md)). Both runs were made before that change.
 - The agent runs of run 1 all took longer than the old limit of three minutes. The limit was raised to ten minutes for these measurements, and then in the application ([ADR-006](../../adr/ADR-006-triage-agent.md)).
-- It is a server, not a laptop: a desktop and a browser would need some of the free memory.
 
-## Mac
+### Earlier run on the Mac
 
 Run by Sadique with a fresh clone, its own containers and an empty database: [agent times](macbook-agent.txt), [memory every few seconds](macbook-memory.txt). Docker's base images were probably there from earlier builds. Docker Desktop itself needs some memory on top.
 
 The agent runs on both machines only measure time. They are not part of the evaluation for AC-03, and nobody marked them.
 
-## Manual browser rehearsal on the Mac
+### Manual browser rehearsal on the Mac
 
 **Not evidence for AC-07.** Sadique updated an existing installation and database to commit `889ad58` (full ID `889ad58f833f46ea8948dc9bf54a719ce1d685e7`) on 28 December 2026, so there is no clean clone, no start time and no memory figure. MacBook Air M4, 16 GB, Ollama 0.40.25. The report with ten screenshots is kept outside the repository. Times are UTC, as on the screens.
 
@@ -52,5 +95,3 @@ The agent runs on both machines only measure time. They are not part of the eval
 - **Reported, without output in the report:** the commit, the state of the containers, and the connection to Ollama.
 - **Session:** `handler1` was signed out during the work, between 15:52 and 15:57. The sign-in time was not recorded. The times fit the [fixed limit of 30 minutes](../../api/api_contracts.md#tokens), which is intended.
 - **Not checked in this rehearsal:** wording chat, a new claim, a refused handler (403), a rejected or changed proposal, queue timing, small screens.
-
-**Still to do:** the final run from a clean clone, with the final version, on both machines.
