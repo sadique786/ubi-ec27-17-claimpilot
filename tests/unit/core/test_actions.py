@@ -41,7 +41,7 @@ NOT_COVERED = {"coverage": Coverage.NOT_COVERED, "clause_ids": ["PW-1.3"], "offe
         ),
         # the caller's words mention an exclusion that the record does not have
         ({"description_differs": True}, ["REQUEST_INFO"]),
-        ({**NOT_COVERED, "description_differs": True}, ["REQUEST_INFO"]),
+        ({**NOT_COVERED, "description_differs": True}, ["CONFIRM_ROUTE"]),  # it changes nothing
         # two indicators come before everything else
         ({"indicator_count": 2}, ["REFER_SIU"]),
         ({**NOT_COVERED, "indicator_count": 3, "description_differs": True}, ["REFER_SIU"]),

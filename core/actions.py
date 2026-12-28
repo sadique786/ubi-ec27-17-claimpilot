@@ -46,10 +46,10 @@ def allowed_actions(
         return (Action.REFER_SIU,)
     if coverage is Coverage.REFER and FACT_MISSING_CLAUSES.intersection(clause_ids):
         return (Action.REQUEST_INFO,)  # CM-3.3
-    if description_differs:
-        return (Action.REQUEST_INFO,)
     if coverage is Coverage.NOT_COVERED:
         return (Action.CONFIRM_ROUTE,)  # CM-3.2: a person reads the clauses and explains them
+    if description_differs:
+        return (Action.REQUEST_INFO,)
     if (
         coverage is Coverage.COVERED
         and route is Route.FAST_TRACK
