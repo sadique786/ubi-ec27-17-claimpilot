@@ -6,12 +6,12 @@
 #   ./infra/smoke-test.sh
 #
 # Used by CI (docker job) and runnable on a laptop. It leaves the stack running;
-# stop it with:  docker compose -f infra/compose.yaml down -v
+# stop it with:  docker compose down -v
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-COMPOSE=(docker compose -f infra/compose.yaml)
+COMPOSE=(docker compose)
 APP=http://127.0.0.1:8080
 
 fail() {

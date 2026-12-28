@@ -1,7 +1,9 @@
 # ClaimPilot local stack (blueprint rev 2.1, ADR-001, ADR-009).
 #
 #   ./infra/make-env.sh                                # once: creates the four env files
-#   docker compose -f infra/compose.yaml up --build    # from the repository root
+#   docker compose up --build                          # from the repository root
+#
+# The docker-compose.yml in the root includes this file.
 #
 # Start-up order: db (healthy) -> migrate (exits 0) -> pipeline and corpus (one-shot) and
 # backend (healthy) -> frontend. Each service reads ONLY its own env file, so the owner and
@@ -72,7 +74,7 @@ services:
     # One-shot job: embeds the policy wording and the claims manual for document search.
     # Separate from the pipeline job, so claims load even when Ollama is not running. Then
     # this job exits 1 and says why; start Ollama and run it again:
-    #   docker compose -f infra/compose.yaml run --rm --no-deps corpus
+    #   docker compose run --rm --no-deps corpus
     # Runs the image that the pipeline service builds (see backend for the reason).
     image: claimpilot-pipeline:local
     pull_policy: never
@@ -114,6 +116,9 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+        # nginx looks up the backend's address only when it starts, so it must start again
+        # when a rebuild gives the backend a new container.
+        restart: true
     restart: unless-stopped
 
 volumes:

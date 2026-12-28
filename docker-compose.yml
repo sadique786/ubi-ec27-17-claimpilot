@@ -1,0 +1,6 @@
+# Starts the whole application from the repository root: docker compose up
+# The services are defined in infra/compose.yaml. Needs Docker Compose 2.20.3 or newer.
+# The name keeps the volumes, and so the data, the same for both files.
+name: claimpilot
+include:
+  - infra/compose.yaml

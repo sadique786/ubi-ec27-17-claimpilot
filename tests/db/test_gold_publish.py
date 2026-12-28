@@ -184,3 +184,39 @@ def test_rules_also_run_on_claims_that_came_through_the_api(test_db, config, fir
         )
     cli.run(SAMPLE, RUN_DATE, config)
     assert _rows(test_db, "SELECT 1 FROM triage_scores WHERE claim_id = 'CLM-API-1'")
+
+
+def test_a_run_for_policies_recalculates_the_results_and_changes_no_claim(
+    test_db, config, first_run, tmp_path
+) -> None:
+    def claims() -> list[dict]:
+        return _rows(test_db, "SELECT * FROM claims ORDER BY claim_id")
+
+    # A policy that covers damage to the own car is corrected to third party only.
+    target = _rows(
+        test_db,
+        "SELECT claim_id, g.policy_no FROM claims_triage_view g JOIN claims USING (claim_id)"
+        " WHERE cover_type = 'COMP' AND coverage_result = 'COVERED' AND g.loss_type = 'collision'"
+        " AND NOT third_party AND NOT injuries ORDER BY claim_id LIMIT 1",
+    )[0]
+    lines = (SAMPLE / "policies.csv").read_text().splitlines(keepends=True)
+    changed = [
+        line.replace(",COMP,", ",TPO,") if line.startswith(target["policy_no"] + ",") else line
+        for line in lines
+    ]
+    assert changed != lines
+    (tmp_path / "policies.csv").write_text("".join(changed))  # and no fnol.json
+    before = claims()
+
+    summary = cli.run(tmp_path, RUN_DATE, config, entity="policies")
+    assert summary["policies_upserted"] == first_run["policies_upserted"]
+    assert summary["claims_inserted"] == summary["claims_in_silver"] == 0
+    assert summary["claims_in_gold"] == len(before)
+    assert claims() == before
+    view = "SELECT cover_type, coverage_result FROM claims_triage_view WHERE claim_id = %s"
+    after = _rows(test_db, view, (target["claim_id"],))[0]
+    assert after == {"cover_type": "TPO", "coverage_result": "NOT_COVERED"}
+
+    again = cli.run(tmp_path, RUN_DATE, config, entity="policies")
+    assert _gold_hash(test_db, again["run_id"]) == _gold_hash(test_db, summary["run_id"])
+    assert claims() == before

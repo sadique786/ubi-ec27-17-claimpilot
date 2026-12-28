@@ -3,7 +3,7 @@
 
     export QUEUE_TIMING_PASSWORD=...     # handler1; SEED_HANDLER_PASSWORD in .env.migrate
     python3 infra/bench/queue_timing.py send
-    docker compose -f infra/compose.yaml logs --no-log-prefix backend \\
+    docker compose logs --no-log-prefix backend \\
         | python3 infra/bench/queue_timing.py report --claims 10000 --machine "MacBook Air M4"
 
 `send` calls GET /claims with every subset of the filters, in every sort order, and names

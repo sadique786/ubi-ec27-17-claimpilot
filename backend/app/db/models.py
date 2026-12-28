@@ -2,7 +2,7 @@
 
 These classes only describe existing tables so queries can be written in Python.
 They never create or alter anything (ER-B): Base.metadata.create_all is never called.
-tests/api/test_models_match_schema.py fails if a mapping drifts from the migrated schema.
+tests/api/test_seed_and_models.py fails if a mapping drifts from the migrated schema.
 Only tables the backend uses so far are mapped.
 """
 

@@ -6,7 +6,7 @@
 #
 # - Refuses to run if any of the four files already exists (nothing is overwritten).
 #   To start again, delete them AND the database volume:
-#     docker compose -f infra/compose.yaml down -v
+#     docker compose down -v
 #   (the db container sets role passwords only on its first start with an empty volume).
 # - Files are created readable by you only (mode 600).
 # - Prints no secret. The demo login passwords are in .env.migrate (SEED_*_PASSWORD).
@@ -73,4 +73,4 @@ render .env.migrate.example .env.migrate \
 
 echo "Created ${TARGETS[*]} (mode 600, git-ignored)."
 echo "Demo logins: handler1 and teamlead1; their passwords are in .env.migrate."
-echo "Next: docker compose -f infra/compose.yaml up --build"
+echo "Next: docker compose up --build"

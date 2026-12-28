@@ -2,15 +2,18 @@
 
     uv run python -m pipelines generate --out data/generated
     uv run python -m pipelines run --input data/sample/bronze --run-date 2026-12-05
+    uv run python -m pipelines run --entity policies --input … --run-date …
     uv run python -m pipelines ingest-corpus
 
 Exit code 0 on success, 1 on failure (the reason is logged; a failed `run` is also recorded
-as FAILED in pipeline_runs).
+as FAILED in pipeline_runs). The log and the JSON result go to standard output; the result is
+the last line.
 """
 
 import argparse
 import json
 import logging
+import sys
 import uuid
 from datetime import date
 from pathlib import Path
@@ -38,6 +41,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--input", type=Path, required=True, help="folder with policies.csv, fnol.json"
     )
     run.add_argument("--run-date", type=_run_date, required=True, help="partition date, YYYY-MM-DD")
+    run.add_argument(
+        "--entity",
+        choices=tuple(bronze.ENTITY_FILES),
+        default="all",
+        help="policies: load policies.csv only, then recalculate the results of the stored claims",
+    )
     gen = sub.add_parser("generate", help="write synthetic policies.csv, fnol.json, truth.json")
     gen.add_argument("--seed", type=int, default=42)
     gen.add_argument("--policies", type=int, default=5000)
@@ -49,10 +58,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def build_silver(bronze_dir: Path, silver_dir: Path) -> tuple[dict, int]:
-    """Read the Bronze copies (never the original input) and write the Silver files."""
+def build_silver(bronze_dir: Path, silver_dir: Path, with_claims: bool) -> tuple[dict, int]:
+    """Read the Bronze copies (never the original input) and write the Silver files.
+
+    Without claims, the claims file has no rows; every later step works as usual."""
     raw_policies = pd.read_csv(bronze_dir / bronze.POLICIES_FILE, dtype=str, keep_default_na=False)
-    raw_claims = json.loads((bronze_dir / bronze.FNOL_FILE).read_text())
+    raw_claims = json.loads((bronze_dir / bronze.FNOL_FILE).read_text()) if with_claims else []
 
     policies, rejected = silver.build_policies(raw_policies)
     claims, rejected_claims = silver.build_claims(raw_claims, policies)
@@ -92,8 +103,8 @@ def silver_checks(silver_dir: Path, run_date: str) -> list[quality.CheckResult]:
     return checks
 
 
-def run(input_dir: Path, run_date: str, config: PipelineConfig) -> dict:
-    inputs = bronze.input_checksums(input_dir)
+def run(input_dir: Path, run_date: str, config: PipelineConfig, entity: str = "all") -> dict:
+    inputs = bronze.input_checksums(input_dir, bronze.ENTITY_FILES[entity])
     params = {"run_date": run_date, "inputs": inputs}
     p_hash = params_hash(params)
     run_id = str(uuid.uuid4())
@@ -106,8 +117,10 @@ def run(input_dir: Path, run_date: str, config: PipelineConfig) -> dict:
         log.info("run %s started (params_hash %s)", run_id, p_hash[:12])
         checks: list[quality.CheckResult] = []
         try:
-            bronze_sums = bronze.ingest(input_dir, bronze_dir, run_id)
-            silver_sums, rows_bronze = build_silver(bronze_dir, silver_dir)
+            bronze_sums = bronze.ingest(input_dir, bronze_dir, run_id, inputs)
+            silver_sums, rows_bronze = build_silver(
+                bronze_dir, silver_dir, with_claims=bronze.FNOL_FILE in inputs
+            )
             checksums = {"bronze": bronze_sums, "silver": silver_sums}
             checks = silver_checks(silver_dir, run_date)
             counts = publish.publish(conn, run_id, silver_dir, rows_bronze, checksums, checks)
@@ -125,7 +138,11 @@ def run(input_dir: Path, run_date: str, config: PipelineConfig) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+        stream=sys.stdout,  # Python's default is standard error
+    )
     args = parse_args(argv)
     try:
         if args.command == "generate":
@@ -133,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "ingest-corpus":
             summary = ingest.ingest(args.corpus, IngestConfig.from_env())
         else:
-            summary = run(args.input, args.run_date, PipelineConfig.from_env())
+            summary = run(args.input, args.run_date, PipelineConfig.from_env(), args.entity)
     except Exception as error:  # top level: report and exit non-zero
         log.error("pipeline failed: %s", error)
         return 1

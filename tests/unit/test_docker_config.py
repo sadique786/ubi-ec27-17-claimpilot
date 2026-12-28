@@ -22,22 +22,10 @@ ENV_FILES = {
 }
 
 
-@pytest.fixture(scope="module")
-def compose(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    if shutil.which("docker") is None:
-        pytest.skip("docker CLI not installed")
-    # A scratch copy of the layout compose expects, with the dummy example env files,
-    # so the test never reads (or needs) a developer's real secrets.
-    work = tmp_path_factory.mktemp("compose")
-    (work / "infra").mkdir()
-    shutil.copy(ROOT / "infra" / "compose.yaml", work / "infra" / "compose.yaml")
-    for target, example in ENV_FILES.items():
-        shutil.copy(ROOT / example, work / target)
-    for folder in ("frontend", "infra/postgres/init"):
-        (work / folder).mkdir(parents=True, exist_ok=True)
+def _resolve(work: Path, compose_file: str) -> dict:
+    """What `docker compose config` makes of a file."""
     result = subprocess.run(  # noqa: S603 - fixed arguments, no user input
-        ["docker", "compose", "-f", str(work / "infra" / "compose.yaml"), "config"]  # noqa: S607
-        + ["--format", "json"],
+        ["docker", "compose", "-f", str(work / compose_file), "config", "--format", "json"],  # noqa: S607
         capture_output=True,
         text=True,
         check=False,
@@ -48,8 +36,35 @@ def compose(tmp_path_factory: pytest.TempPathFactory) -> dict:
     return json.loads(result.stdout)
 
 
+@pytest.fixture(scope="module")
+def layout(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    if shutil.which("docker") is None:
+        pytest.skip("docker CLI not installed")
+    # A scratch copy of the layout compose expects, with the dummy example env files,
+    # so the test never reads (or needs) a developer's real secrets.
+    work = tmp_path_factory.mktemp("compose")
+    (work / "infra").mkdir()
+    for name in ("docker-compose.yml", "infra/compose.yaml"):
+        shutil.copy(ROOT / name, work / name)
+    for target, example in ENV_FILES.items():
+        shutil.copy(ROOT / example, work / target)
+    for folder in ("frontend", "infra/postgres/init"):
+        (work / folder).mkdir(parents=True, exist_ok=True)
+    return work
+
+
+@pytest.fixture(scope="module")
+def compose(layout: Path) -> dict:
+    return _resolve(layout, "infra/compose.yaml")
+
+
 def _env(compose: dict, service: str) -> dict:
     return compose["services"][service].get("environment") or {}
+
+
+def test_the_file_in_the_root_starts_the_same_stack(layout: Path, compose: dict) -> None:
+    # The name is part of it: another name would mean new, empty volumes.
+    assert _resolve(layout, "docker-compose.yml") == compose
 
 
 def test_expected_services(compose: dict) -> None:
@@ -90,6 +105,8 @@ def test_start_order(compose: dict) -> None:
         condition = services[service]["depends_on"]["migrate"]["condition"]
         assert condition == "service_completed_successfully", service
     assert services["frontend"]["depends_on"]["backend"]["condition"] == "service_healthy"
+    # nginx keeps the backend's old address if it does not start again with it (502).
+    assert services["frontend"]["depends_on"]["backend"]["restart"] is True
     # Without Ollama the corpus job fails, so nothing may wait for it.
     assert not [name for name, s in services.items() if "corpus" in (s.get("depends_on") or {})]
 

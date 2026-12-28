@@ -4,14 +4,14 @@
 
 ```bash
 ./infra/make-env.sh
-docker compose -f infra/compose.yaml up --build
+docker compose up --build
 ```
 
-`make-env.sh` is needed only once: it creates the four env files with random secrets.
+The `docker-compose.yml` in the main folder includes `infra/compose.yaml`, where the services are defined. It needs Docker Compose 2.20.3 or newer. `make-env.sh` is needed only once: it creates the four env files with random secrets.
 
 Open http://localhost:8080 and sign in as `handler1` or `teamlead1`; their passwords are the `SEED_*_PASSWORD` values in `.env.migrate`. API docs: http://localhost:8000/docs.
 
-Ollama is needed for document search only. It runs natively on the host ([Ollama setup](ollama_setup_macos.md)) and the containers reach it at `host.docker.internal:11434`. Start it before `up`, with both models pulled ([step 3](ollama_setup_macos.md#3-pull-the-models)). If you forget, everything else still works; see `corpus` below.
+Ollama is needed for document search and the triage agent. It runs natively on the host ([Ollama setup](ollama_setup_macos.md)) and the containers reach it at `host.docker.internal:11434`. Start it before `up`, with both models pulled ([step 3](ollama_setup_macos.md#3-pull-the-models)). If you forget, everything else still works; see `corpus` below.
 
 ## What starts, in order
 
@@ -37,7 +37,7 @@ With the stack running and 10,000 claims in the queue:
 ```bash
 export QUEUE_TIMING_PASSWORD="$(grep '^SEED_HANDLER_PASSWORD=' .env.migrate | cut -d= -f2-)"
 python3 infra/bench/queue_timing.py send
-docker compose -f infra/compose.yaml logs --no-log-prefix backend \
+docker compose logs --no-log-prefix backend \
     | python3 infra/bench/queue_timing.py report --claims 10000 --machine "MacBook Air M4, 16 GB"
 ```
 
@@ -51,23 +51,24 @@ With the stack and Ollama running, open http://localhost:8080/chat and sign in. 
 
 | Command | What it does |
 |---|---|
-| `docker compose -f infra/compose.yaml ps` | Status and health |
-| `docker compose -f infra/compose.yaml logs -f backend` | Follow one service |
-| `docker compose -f infra/compose.yaml run --rm pipeline` | Run the pipeline again (idempotent) |
-| `docker compose -f infra/compose.yaml run --rm --no-deps corpus` | With the stack running: load the clauses again, for example after starting Ollama. After a change in `corpus/`, first run `docker compose -f infra/compose.yaml build pipeline`, because the files are inside that image |
-| `docker compose -f infra/compose.yaml down` | Stop, keep the data |
-| `docker compose -f infra/compose.yaml down -v` | Stop and **delete** the database and pipeline volumes |
+| `docker compose ps` | Status and health |
+| `docker compose logs -f backend` | Follow one service |
+| `docker compose up -d --build` | After `git pull`: rebuild and restart what changed. The data stays |
+| `docker compose run --rm pipeline` | Run the pipeline again (idempotent) |
+| `docker compose run --rm --no-deps corpus` | With the stack running: load the clauses again, for example after starting Ollama. After a change in `corpus/`, first run `docker compose build pipeline`, because the files are inside that image |
+| `docker compose down` | Stop, keep the data |
+| `docker compose down -v` | Stop and **delete** the database and pipeline volumes |
 
 The generated input, Bronze copies and Silver Parquet live in the `pipeline-data` volume. To look at the output:
 ```bash
-docker compose -f infra/compose.yaml run --rm --entrypoint sh pipeline -c "find /data -name '*.parquet'"
+docker compose run --rm --entrypoint sh pipeline -c "find /data -name '*.parquet'"
 ```
 
 ## Changing passwords
 
 The db container applies role passwords only when its volume is empty. Either start again (`down -v`, delete the four env files, run `make-env.sh`), or keep the data: edit the passwords in `.env.db` and in the matching service file, then re-run the idempotent init script:
 ```bash
-docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01-roles.sh
+docker compose exec db bash /docker-entrypoint-initdb.d/01-roles.sh
 ```
 
 ## Troubleshooting
@@ -76,13 +77,10 @@ docker compose -f infra/compose.yaml exec db bash /docker-entrypoint-initdb.d/01
 |---|---|
 | `env file ... not found` | Run `./infra/make-env.sh` first |
 | migrate fails with `password authentication failed` | The env files were regenerated but the old `pgdata` volume kept the old passwords: `down -v` and start again |
-| corpus exits 1 with `no answer from Ollama` | Ollama is not running: open it, then `docker compose -f infra/compose.yaml run --rm --no-deps corpus` |
+| corpus exits 1 with `no answer from Ollama` | Ollama is not running: open it, then `docker compose run --rm --no-deps corpus` |
 | corpus exits 1 with `Ollama answered 404` | The embedding model is missing: `ollama pull nomic-embed-text`, then run corpus again |
+| The first question or agent run fails after a restart | The model was still loading into memory, which can take longer than the time limit on a slow disk. Try again; before a demo, ask one question first |
 | A question gets 503 | The message says why. "The clauses have not been loaded": run the corpus job again. "The language model does not answer": open Ollama and pull `qwen3:4b-instruct-2507-q4_K_M` |
 | backend exits with `UnsafeDatabaseRole` | `.env` points at the owner or a superuser; it must use `claimpilot_app` |
 | The queue shows more than 10,000 claims, or the pipeline log reports `claims_changed_and_ignored` | The volume still holds the older sample claims. The pipeline never changes stored claims, so start clean once: `down -v`, then `up --build` |
 | Port 8000 or 8080 already in use | Stop the other program, or change the left-hand port in `infra/compose.yaml` |
-
-## Verification status
-
-See [implementation status](../progress/implementation_status.md): the compose file and container commands are checked in Claude's workspace, which has no Docker daemon. The first real `up --build` runs in CI (M1.7, docker job) and on Sadique's Mac.
