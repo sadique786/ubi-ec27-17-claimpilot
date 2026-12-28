@@ -229,6 +229,29 @@ export interface AuditPage {
   size: number;
 }
 
+export type MediaType = "image/jpeg" | "image/png" | "image/webp";
+
+export const MEDIA_TYPES: MediaType[] = ["image/jpeg", "image/png", "image/webp"];
+
+// Body of POST /api/v1/claims/{claim_id}/photos. There is no field for the photo itself.
+export interface NewPhoto {
+  file_name: string;
+  media_type: MediaType;
+  size_bytes: number;
+  sha256: string; // lower-case hexadecimal
+  caption: string | null;
+}
+
+export interface Photo extends NewPhoto {
+  id: number;
+  added_by: string;
+  added_at: string;
+}
+
+export interface ClaimPhotos {
+  items: Photo[]; // oldest first
+}
+
 // One count of GET /api/v1/metrics/workload. `queue` is where the claims are now: the
 // approved decision, or the suggested route while there is none.
 export interface WorkloadItem {

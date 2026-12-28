@@ -102,3 +102,11 @@ export function formatShare(share: string): string {
 export function formatCount(count: number): string {
   return count.toLocaleString("en-GB");
 }
+
+// 2345678 -> "2.2 MB", 900 -> "1 KB"
+export function formatSize(bytes: number): string {
+  const kilobytes = bytes / 1024;
+  return kilobytes < 1024
+    ? `${Math.ceil(kilobytes)} KB`
+    : `${(kilobytes / 1024).toFixed(1)} MB`;
+}

@@ -12,6 +12,7 @@ import {
   sampleHistory,
   sampleMetrics,
   sampleNewClaim,
+  samplePhotos,
   samplePolicy,
   sampleProposal,
   sampleQuality,
@@ -29,6 +30,7 @@ import {
   DISPOSITIONS,
   DOCUMENTS,
   LOSS_TYPES,
+  MEDIA_TYPES,
   ROUTES,
   SLA_STATES,
   SORT_ORDERS,
@@ -85,6 +87,18 @@ describe("types.ts agrees with openapi.json", () => {
     expect(valuesOf(fields?.loss_type)).toEqual(LOSS_TYPES);
   });
 
+  it("accepts the same kinds of photo, and has no field for the photo itself", () => {
+    const fields = openApi.components.schemas.NewPhoto.properties;
+    expect(valuesOf(fields?.media_type)).toEqual(MEDIA_TYPES);
+    expect(fieldsOf("NewPhoto")).toEqual([
+      "caption",
+      "file_name",
+      "media_type",
+      "sha256",
+      "size_bytes",
+    ]);
+  });
+
   it("offers every filter of the wording chat", () => {
     const fields = openApi.components.schemas.ChatQuestion.properties;
     expect(Object.keys(fields ?? {}).sort()).toEqual(["cover_type", "document", "question"]);
@@ -117,6 +131,8 @@ describe("types.ts agrees with openapi.json", () => {
     ["Workflow", sampleDetail().workflow],
     ["AuditItem", sampleHistory()[0]],
     ["PolicyDetail", samplePolicy()],
+    ["ClaimPhotos", samplePhotos()],
+    ["PhotoOut", samplePhotos().items[0]],
     ["NewClaim", sampleNewClaim],
     ["QueueMetrics", sampleMetrics()],
     ["RouteMetrics", sampleMetrics().by_route[0]],

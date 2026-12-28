@@ -23,6 +23,7 @@ from backend.app.api import (
     claims,
     dashboard,
     health,
+    photos,
     policies,
     recommendations,
 )
@@ -66,6 +67,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     api.include_router(auth.public_router)
     api.include_router(auth.protected_router)
     api.include_router(claims.router)
+    api.include_router(photos.router)
     api.include_router(agent_runs.router)
     api.include_router(policies.router)
     api.include_router(dashboard.router)

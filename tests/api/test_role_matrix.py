@@ -10,6 +10,7 @@ from ai.rag.answer import NOT_FOUND, Answer
 from backend.app.api import chat
 from backend.app.services.agent_runs import AgentWorker
 from tests.api.conftest import PASSWORDS, login
+from tests.api.test_claim_photos import PHOTO, remove_photos  # noqa: F401 - autouse fixture
 from tests.api.test_new_claim import VALID, remove_online_claims  # noqa: F401 - autouse fixture
 
 pytestmark = pytest.mark.db
@@ -26,6 +27,8 @@ ACCESS = {  # no login, handler, team leader
     ("POST", "/api/v1/claims/fnol"): (401, 201, 201),
     ("GET", "/api/v1/claims/{claim_id}"): BOTH_ROLES,
     ("GET", "/api/v1/claims/{claim_id}/audit"): BOTH_ROLES,
+    ("GET", "/api/v1/claims/{claim_id}/photos"): BOTH_ROLES,
+    ("POST", "/api/v1/claims/{claim_id}/photos"): (401, 201, 201),
     ("POST", "/api/v1/claims/{claim_id}/triage"): (401, 202, 202),
     ("GET", "/api/v1/agent-runs/{run_id}"): BOTH_ROLES,
     ("GET", "/api/v1/policies/{policy_no}"): BOTH_ROLES,
@@ -45,6 +48,7 @@ BODIES = {
         "data": {"username": "handler1", "password": PASSWORDS["handler1"]},
     },
     "/api/v1/claims/fnol": {"json": {**VALID, "confirm_duplicate": True}},
+    "/api/v1/claims/{claim_id}/photos": {"json": PHOTO},
     "/api/v1/chat": {"json": {"question": "Is theft covered?"}},
     "/api/v1/recommendations/{recommendation_id}/approve": {"json": {}},
     "/api/v1/recommendations/{recommendation_id}/reject": {"json": {"reason": "Wrong clause"}},

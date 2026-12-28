@@ -8,7 +8,7 @@ React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thi
 |---|---|---|
 | `/login` | Sign-in form | Public; a signed-in user goes to the page they wanted, or to `/claims` |
 | `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
-| `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, agent (start, steps, proposal, a team leader's decision), workflow, history | Signed in; the API enforces it again |
+| `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, agent (start, steps, proposal, a team leader's decision), workflow, photo details, history | Signed in; the API enforces it again |
 | `/claims/new` | New claim form (first notice of loss) | Signed in, both roles; the API enforces it again |
 | `/approvals` | Proposals that wait for a decision; each row opens the claim | In the menu for team leaders only; the API enforces it (403) |
 | `/chat` | Wording chat: a question about the policy wording or the claims manual, answers with their source clauses. Also the agent's work on one claim, read-only (`?claim=CLM-000001`) | Signed in, both roles; the API enforces it again |
@@ -65,6 +65,7 @@ sequenceDiagram
 | `src/components/AgentRunView.tsx` | One run of the agent: proposal, clauses, warnings, decision, steps. The claim page and the wording chat share it |
 | `src/components/DecisionForm.tsx` | Approve, decide something else, or reject |
 | `src/components/TimeTargets.tsx` | The time targets per queue on the Overview screen, now or at a chosen time |
+| `src/components/PhotosPanel.tsx` | The details of a claim's photos and the form to add one |
 | `src/components/BarChart.tsx` | A table with a bar in each row, for claims by route and by loss type |
 | `src/components/MonthChart.tsx` | Stacked columns per month (SVG), with the same numbers as a table |
 | `src/pages/` | One file per screen |
@@ -85,6 +86,7 @@ sequenceDiagram
 - **Free text is never run as HTML.** React escapes it, and a test checks a description that contains tags.
 - **No "overdue" mark.** The synthetic claims were reported up to 1 December 2026, so every one of them would carry it. The queue shows the due date (approved with the M4 design, 2026-12-26), and its filter "Time target" finds the overdue ones.
 - **Time targets can be shown at an earlier time,** because today every synthetic claim is overdue. The time in use is always on the screen and in the URL (`?as_of=2026-12-01T12:00:00Z`), and each number opens the queue with the same time, so both show the same claims.
+- **A photo never leaves the browser.** The photos panel reads the chosen file only to calculate its SHA-256 checksum, and sends name, type, size, checksum and caption. The panel says so. Browsers offer the checksum only on localhost or with HTTPS; elsewhere the panel explains that.
 - **Below 720 px each queue row becomes a card**, by CSS only. Cover type, loss date and report date are left out there.
 - **The new claim form checks only what the browser can check without a rule:** required fields and maximum lengths. Whether an amount, a date or a policy is acceptable is decided once, on the server. Its answer names the field, the form shows the message there and moves the focus to it. The inputs have the same names as the API's fields, so no translation table is needed.
 - **Injuries and third party have no preselected answer.** A preselected "No" could hide an injury, and an injury adds points towards the complex route.
