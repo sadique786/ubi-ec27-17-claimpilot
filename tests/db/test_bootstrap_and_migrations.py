@@ -10,6 +10,7 @@ TABLES = {
     "chunks",  # 0004
     *("agent_runs", "agent_steps", "recommendations"),  # 0005
     "claim_photos",  # 0006
+    "repairers",  # 0007
 }
 
 
@@ -127,4 +128,4 @@ def test_downgrade_then_upgrade_round_trip(test_db, conn_as) -> None:
     up = test_db.alembic("upgrade", "head")
     assert up.returncode == 0, up.stderr
     current = test_db.alembic("current")
-    assert "0006 (head)" in current.stdout
+    assert "0007 (head)" in current.stdout

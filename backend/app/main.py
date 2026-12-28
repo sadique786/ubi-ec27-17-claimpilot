@@ -26,6 +26,7 @@ from backend.app.api import (
     photos,
     policies,
     recommendations,
+    repairers,
 )
 from backend.app.db.session import create_db_engine, verify_runtime_role
 from backend.app.logs import configure_logging
@@ -68,6 +69,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     api.include_router(auth.protected_router)
     api.include_router(claims.router)
     api.include_router(photos.router)
+    api.include_router(repairers.router)
     api.include_router(agent_runs.router)
     api.include_router(policies.router)
     api.include_router(dashboard.router)

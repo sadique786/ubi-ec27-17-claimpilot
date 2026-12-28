@@ -932,6 +932,95 @@
         }
       }
     },
+    "/api/v1/claims/{claim_id}/repairers": {
+      "get": {
+        "tags": [
+          "repairers"
+        ],
+        "summary": "Suggest Repairers",
+        "description": "Calculated on every call from the stored rule results. Nothing is saved or booked.",
+        "operationId": "suggest_repairers_api_v1_claims__claim_id__repairers_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,40}$",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairerSuggestion"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/claims/{claim_id}/triage": {
       "post": {
         "tags": [
@@ -4015,6 +4104,34 @@
         ],
         "title": "Rejection"
       },
+      "RepairerSuggestion": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedRepairer"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "none_because": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "None Because"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "none_because"
+        ],
+        "title": "RepairerSuggestion"
+      },
       "RouteMetrics": {
         "properties": {
           "preliminary_route": {
@@ -4191,6 +4308,32 @@
           "items"
         ],
         "title": "SlaMetrics"
+      },
+      "SuggestedRepairer": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "reasons"
+        ],
+        "title": "SuggestedRepairer"
       },
       "Token": {
         "properties": {
