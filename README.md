@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status:** all must-have and good-to-have features are built. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). All automatic tests and a manual browser rehearsal on a Mac passed on commit `889ad58`. The final run from a clean clone on both test machines is still open ([details](#9-deployment)).
+> **Status:** all must-have and good-to-have features are built. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). Commit `5b5d272` started from a clean clone on both test machines, in 85 and 214 seconds ([details](#9-deployment)).
 
 ## 1. Overview
 A motor insurer has to check every accident report: find the policy, check the cover, look for warning signs and choose a queue. ClaimPilot does this with fixed rules, answers questions about the policy wording with its sources, and lets an AI agent propose the next action. Only a team leader can approve it. All data is synthetic.
@@ -15,7 +15,7 @@ A motor insurer has to check every accident report: find the policy, check the c
 |---|---|
 | Every claim gets a cover result and one route | 10,000 of 10,000 |
 | The rules agree with a person who reads the wording | [30 of 30](docs/evidence/ac01/README.md) |
-| Queue filters answer in under 2 seconds | [127 ms at most](docs/evidence/ac05/README.md) |
+| Queue filters answer in under 2 seconds | [107 ms at most on the Mac, 127 ms in a cloud workspace](docs/evidence/ac05/README.md) |
 | The chat declines questions that the documents do not answer | [4 of 4](docs/evidence/ac12/README.md) |
 | The agent cites a valid policy clause | [10 of 10, in three runs](docs/evidence/ac03/README.md) |
 | No decision without a team leader | Enforced by the server and the database, tested in CI |
@@ -166,22 +166,21 @@ The workflow token is read-only, no repository secrets are used, and third-party
 ## 9. Deployment
 Local only, with Docker Compose (section 7). There is no cloud deployment, because the project should work without a paid service.
 
-**What has been checked, and on which version** (28 December 2026):
-
-| Check | Commit | Result |
-|---|---|---|
-| Automatic: CI | `889ad58` | [Passed](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52315631484): 858 Python and 197 frontend tests, images built, smoke test |
-| By hand: browser rehearsal on the MacBook Air M4 | `889ad58` | [Passed](docs/evidence/ac07/README.md#manual-browser-rehearsal-on-the-mac): one claim from the queue to an approved simulated offer. Existing database, no start time or memory measured |
-| Full run on the 8 GB machine, final version | open | Not run yet |
-| Clean clone on the Mac, final version | open | Not run yet |
-
-**Earlier runs, not evidence for the final version.** From a clean clone, 28 December 2026 ([evidence](docs/evidence/ac07/README.md)):
+**Rehearsal on commit `5b5d272`, from a clean clone**, 28 December 2026 ([evidence](docs/evidence/ac07/README.md)):
 
 | | 8 GB machine, 2 processors, no graphics chip | MacBook Air M4, 16 GB |
 |---|---:|---:|
-| Commit | `c3986b2` | `68eb45d` |
-| Clean clone to checked application (limit 30 minutes) | 247 s | 76 s |
-| Agent runs with a proposal | 10 of 10, 238 to 329 s | 10 of 10, 14 to 20 s |
+| Clean clone to checked application (limit 30 minutes) | 214 s, including Ollama and the models | 85 s; Ollama, the models and probably parts of the Docker build were already there |
+| Agent runs with a proposal | 10 of 10, 89 to 131 s | 2 of 2, 15 and 18 s |
+| Chat questions answered | 4 of 4, 24 to 46 s | 1 of 1 in the browser, 9 s |
+| Slowest of 965 queue requests (limit 2 s) | not measured | 107 ms |
+| Lowest free memory | 2,252 MB | not measured |
+
+- **Automatic checks** on the same commit [passed](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52339933612): 859 Python and 198 frontend tests, images built, smoke test.
+- **By hand on the Mac:** a new claim, a chat question, two agent runs, one approval, one rejection, saved photo details, the time targets on the Overview, and a handler who is refused on the Approvals page. Only that page was seen in the phone layout.
+- **Own target missed:** the 8 GB machine moved 96 MB to disk; the target was zero.
+
+**Earlier runs, on older versions:** `c3986b2` on the 8 GB machine (247 s; agent runs 238 to 329 s; 2 of 4 questions within the limit of that version, 90 s) and `68eb45d` on the Mac (76 s; agent runs 14 to 20 s). GitHub's 8 GB machine was more than twice as fast in the newer run, so the shorter times there are not an improvement of the application. Whether the present limit of 180 seconds for a question is enough on a slow machine is not measured.
 
 After the start, check: `docker compose ps -a` (migrate, pipeline and corpus exited with 0), 10,000 claims in the queue, one answer in the wording chat, one agent run, and one decision as `teamlead1`.
 
@@ -240,7 +239,7 @@ More: [approvals](docs/screenshots/approvals.png), [data quality](docs/screensho
 ## 13. Known limitations
 - **Chat answers can leave out facts** of the cited clause: 12 of 16 were complete, the project's own target was 14. The full clause is shown under each answer.
 - **The agent's next steps can be weak:** 6, 5 and 6 of 10 proposed actions were acceptable, the own target was 8 ([evidence](docs/evidence/ac03/README.md)). Cover, route and amount come from the rules, and a team leader decides.
-- **Slow without a graphics chip:** one minute or more for a question, about five minutes for an agent run.
+- **Slow without a graphics chip:** on the 8 GB machine a question took from 24 seconds to more than 90, and an agent run from 1.5 to 5.5 minutes, depending on how fast the machine was that day.
 - **One backend process, one agent run at a time.** A question during a run waits for the model and can end with an error after 180 seconds.
 - **Synthetic data.** Routes and shares say nothing about real claims. All claims are past their time target today; the Overview screen can show an earlier time.
 - **Photos:** only details are saved, and the server cannot check them. Adding works only on localhost or with HTTPS.
