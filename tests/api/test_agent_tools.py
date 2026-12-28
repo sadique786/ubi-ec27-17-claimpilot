@@ -93,6 +93,26 @@ def test_a_claim_without_a_known_policy(case_of) -> None:
         toolbox.tools["get_policy"]("POL-S-0001")
 
 
+def test_a_request_for_information_names_what_is_missing(case_of) -> None:
+    toolbox = case_of(NO_POLICY).open_toolbox(None)
+    assert toolbox.missing == "the correct policy number"
+    assert case_of(SIMPLE).open_toolbox(None).missing is None
+    rules = toolbox.tools["score_indicators"](NO_POLICY)
+    assert rules["possible_actions"] == {
+        "REQUEST_INFO": "ask for the correct policy number, because no policy has the one "
+        "that was given"
+    }
+
+
+def test_what_the_record_answers_need_not_be_asked(case_of, prepared_db) -> None:
+    with prepared_db.connect("admin") as admin:
+        rows = admin.execute("SELECT claim_id, police_report_no, injuries FROM claims").fetchall()
+    assert {bool(number) for _, number, _ in rows} == {injured for *_, injured in rows}
+    for claim_id, number, injured in rows:
+        settled = case_of(claim_id).open_toolbox(None).settled
+        assert ("police report" in settled, "injur" in settled) == (bool(number), not injured)
+
+
 def test_a_simple_claim_may_get_the_offer_that_code_worked_out(case_of) -> None:
     toolbox = case_of(SIMPLE).open_toolbox(None)
     assert toolbox.actions == ("SETTLEMENT_OFFER", "REQUEST_INFO")
@@ -155,10 +175,13 @@ def test_a_clause_id_finds_exactly_that_clause_without_a_model(search, ollama) -
 
 
 @pytest.mark.parametrize("query", ["evidence for a theft", "PW-Z.9"])
-def test_words_and_unknown_ids_find_the_closest_clauses(search, ollama, query) -> None:
-    found = search(query)["clauses"]
-    assert len(found) == agent_tools.CLAUSES
-    assert found[0]["clause_id"] == next(iter(CLAUSES))
+def test_words_and_unknown_ids_find_the_closest_clauses(case_of, search, ollama, query) -> None:
+    used = sorted(case_of("CLM-S-0001").rule_clause_ids)
+    found = [clause["clause_id"] for clause in search(query)["clauses"]]
+    assert used
+    assert found[: len(used)] == used  # the clauses of the rules come with every such search
+    assert next(iter(CLAUSES)) in found
+    assert len(found) == len(set(found)) <= len(used) + agent_tools.CLAUSES
     assert ollama.questions == [f"search_query: {query}"]
 
 

@@ -92,7 +92,8 @@ the car:
 - hire_or_reward: the car was carrying passengers or goods for payment, such as taxi or delivery \
 work
 - racing: a race, speed testing or driving on a track
-- wear_or_breakdown: the cause was wear, rust or a mechanical or electrical fault
+- wear_or_breakdown: the text says that something wore out, rusted or stopped working by itself, \
+before any accident
 - left_keys: the keys were left in or on the car
 - ordinary_accident: anything else, such as an accident, a theft, weather, or something another \
 person did. This is the usual answer.

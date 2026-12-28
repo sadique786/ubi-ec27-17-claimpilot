@@ -7,7 +7,7 @@ through, and the team leader reads it first.
 import json
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from ai.agent.prompt import TOOL_ARGUMENTS
@@ -26,6 +26,9 @@ class Toolbox:
     tools: Mapping[str, Callable[[str], dict]]  # each takes its one argument, and only reads
     actions: tuple[str, ...]
     warning: str | None = None
+    # Next steps with these words are left out: the record already answers them. With the reason.
+    settled: Mapping[str, str] = field(default_factory=dict)
+    missing: str | None = None  # the fact that the next steps have to ask for
 
 
 @dataclass(frozen=True)
@@ -81,9 +84,9 @@ def read_reply(content: str, done_reason: str | None) -> tuple[dict | None, str]
         reply = storable(json.loads(content[content.find("{") : content.rfind("}") + 1]))
     except ValueError:
         return None, "The reply is not a JSON object"
-    for field in ("coverage_statement", "reason"):
-        if not _is_text(reply.get(field)):
-            return None, f"{field} must be a text of 1 to {MAX_TEXT} characters"
+    for name in ("coverage_statement", "reason"):
+        if not _is_text(reply.get(name)):
+            return None, f"{name} must be a text of 1 to {MAX_TEXT} characters"
     steps = reply.get("next_steps")
     if not (isinstance(steps, list) and 1 <= len(steps) <= MAX_NEXT_STEPS):
         return None, f"next_steps must be a list of 1 to {MAX_NEXT_STEPS} texts"
@@ -131,6 +134,13 @@ def check(
     if reply.get("action") not in toolbox.actions:
         return None, "action must be one of " + ", ".join(toolbox.actions)
 
+    # Left out here, not sent back: a run has only one or two calls left at this point.
+    steps = [s for s in reply["next_steps"] if not any(w in s.lower() for w in toolbox.settled)]
+    if toolbox.missing and not any(toolbox.missing in step.lower() for step in steps):
+        steps.insert(0, f"Ask for {toolbox.missing}.")
+    if not steps:
+        return None, f"next_steps ask only for what is known: {'; '.join(toolbox.settled.values())}"
+
     warnings = [toolbox.warning] if toolbox.warning else []
     if reply["coverage_result"] != case.coverage_result:
         warnings.append(
@@ -157,7 +167,7 @@ def check(
                 for clause_id, c in evidence.clauses.items()
                 if clause_id in named
             ),
-            next_steps=tuple(step.strip() for step in reply["next_steps"]),
+            next_steps=tuple(step.strip() for step in steps),
             warnings=tuple(warnings),
         ),
         "",

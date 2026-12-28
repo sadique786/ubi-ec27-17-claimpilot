@@ -70,6 +70,8 @@ class Agent:
         self.has_policy = True
         self.description = CLAIM["description"]
         self.mentioned: list[str | None] = []
+        self.settled: dict[str, str] = {}
+        self.missing: str | None = None
         self.tools = {
             "get_claim": lambda claim_id: {**CLAIM, "description": self.description},
             "get_policy": lambda policy_no: {"policy_no": policy_no},
@@ -98,7 +100,12 @@ class Agent:
     def open_toolbox(self, mentioned: str | None) -> Toolbox:
         self.mentioned.append(mentioned)
         if mentioned is None:
-            return Toolbox(self.tools, ("SETTLEMENT_OFFER", "REQUEST_INFO"))
+            return Toolbox(
+                self.tools,
+                ("SETTLEMENT_OFFER", "REQUEST_INFO"),
+                settled=self.settled,
+                missing=self.missing,
+            )
         return Toolbox(self.tools, ("REQUEST_INFO",), f"The description mentions {mentioned}.")
 
     def run(self, *replies: dict, seconds: float = 10) -> Result:
@@ -248,6 +255,38 @@ def test_a_reply_that_was_cut_off_is_refused(agent) -> None:
     result = agent.run(found(), *[proposes()] * MAX_CALLS)
     assert result.status == "STEP_LIMIT"
     assert set(agent.errors) == {"The reply was too long and was cut off"}
+
+
+def test_a_next_step_that_the_record_already_answers_is_left_out(agent) -> None:
+    agent.settled = {"police report": "The claim has the police report PR-1"}
+    asks, useful = "Ask for the Police Report number.", "Ask for photographs."
+    result = agent.run(
+        found(), calls(*ALL), proposes(next_steps=[asks]), proposes(next_steps=[asks, useful])
+    )
+    assert agent.errors == [
+        "next_steps ask only for what is known: The claim has the police report PR-1"
+    ]
+    assert result.proposal.next_steps == (useful,)
+    assert agent.steps[-1].output["next_steps"] == [asks, useful]  # the trace keeps the reply
+
+
+@pytest.mark.parametrize(
+    ("steps", "expected"),
+    [
+        (["Ask for the correct policy number."], ["Ask for the correct policy number."]),
+        (["Ask for photographs."], ["Ask for the correct policy number.", "Ask for photographs."]),
+        # one step asks for the missing fact and for a known one
+        (
+            ["Ask for the correct policy number and the police report number."],
+            ["Ask for the correct policy number."],
+        ),
+    ],
+)
+def test_the_missing_fact_is_always_asked_for(agent, steps, expected) -> None:
+    agent.settled = {"police report": "The claim has the police report PR-1"}
+    agent.missing = "the correct policy number"
+    result = agent.run(found(), calls(*ALL), proposes(next_steps=steps))
+    assert result.proposal.next_steps == tuple(expected)
 
 
 # --- warnings for the team leader ---------------------------------------------------

@@ -44,6 +44,13 @@ _MEANING = {
 }
 
 
+# What a request for information has to ask for, by the clause of the rules, and why.
+_MISSING = {
+    "PW-N.2": ("the police report number", ", which is missing"),
+    "PW-N.4": ("the correct policy number", ", because no policy has the one that was given"),
+}
+
+
 @dataclass(frozen=True)
 class ClaimFile:
     """Claim, policy and rule results, read once: a pipeline run in between changes nothing."""
@@ -64,7 +71,9 @@ def open_case(engine: Engine, settings: Settings, file: ClaimFile, deadline: flo
     """The case that the agent works on. `deadline` is a time.monotonic() value."""
 
     def search_wording(query: str) -> dict:
-        return _search_wording(_read_only(engine), settings, deadline, query)
+        return _search_wording(
+            _read_only(engine), settings, deadline, query, file.rules.coverage_clause_ids
+        )
 
     def open_toolbox(mentioned: str | None) -> Toolbox:
         return _toolbox(file, mentioned, search_wording)
@@ -99,7 +108,11 @@ def _read(session: Session, claim_id: str) -> ClaimFile:
 
 def _toolbox(file: ClaimFile, mentioned: str | None, search_wording) -> Toolbox:
     claim, rules = file.claim, file.rules
-    differs = mentioned is not None and mentioned != claim.circumstance
+    # An exclusion only takes cover away, so on a claim that is not covered it changes nothing.
+    differs = (
+        mentioned not in (None, claim.circumstance)
+        and rules.coverage_result != Coverage.NOT_COVERED
+    )
     warning = None
     if differs:
         warning = (
@@ -177,7 +190,24 @@ def _toolbox(file: ClaimFile, mentioned: str | None, search_wording) -> Toolbox:
         },
         actions=tuple(actions),
         warning=warning,
+        settled=_settled(claim),
+        missing=missing[0] if (missing := _missing(file)) else None,
     )
+
+
+def _missing(file: ClaimFile) -> tuple[str, str] | None:
+    found = (_MISSING.get(clause_id) for clause_id in file.rules.coverage_clause_ids)
+    return next(filter(None, found), None)
+
+
+def _settled(claim: Claim) -> dict[str, str]:
+    """What the handler need not ask for, because the record answers it: words, and why."""
+    settled = {}
+    if claim.police_report_no:
+        settled["police report"] = f"The claim has the police report {claim.police_report_no}"
+    if not claim.injuries:
+        settled["injur"] = "Nobody was injured"
+    return settled
 
 
 def _only_this(claim: Claim, claim_id: str) -> None:
@@ -186,6 +216,8 @@ def _only_this(claim: Claim, claim_id: str) -> None:
 
 
 def _meaning(action: Action, file: ClaimFile) -> str:
+    if action is Action.REQUEST_INFO and (missing := _missing(file)):
+        return "ask for " + "".join(missing)
     detail = {
         Action.CONFIRM_ROUTE: f" ({file.rules.preliminary_route})",
         Action.SETTLEMENT_OFFER: f" (£{file.offer:,.2f})" if file.offer else "",
@@ -197,8 +229,14 @@ def _words(circumstance: str) -> str:
     return circumstance.replace("_", " ")
 
 
-def _search_wording(engine: Engine, settings: Settings, deadline: float, query: str) -> dict:
-    """Clauses by ID if the query names any that exist, else the closest ones by meaning."""
+def _search_wording(
+    engine: Engine, settings: Settings, deadline: float, query: str, rule_clauses: list[str]
+) -> dict:
+    """Clauses by ID if the query names any that exist, else the closest ones by meaning.
+
+    A search by meaning also returns the clauses that the rules used. The model often asks in
+    its own words, and without their text it explained the result with another clause.
+    """
     if len(query) > MAX_QUERY:
         raise ToolError(f"The query is longer than {MAX_QUERY} characters")
     rows = []
@@ -213,7 +251,10 @@ def _search_wording(engine: Engine, settings: Settings, deadline: float, query: 
             settings.ollama_base_url, settings.embed_model, query, timeout=remaining
         )
         with Session(engine) as session:
-            rows = closest_clauses(session, vector, settings.embed_model, CLAUSES)
+            used = clauses_by_id(session, rule_clauses)
+            closest = closest_clauses(session, vector, settings.embed_model, CLAUSES)
+        known = {row.clause_id for row in used}
+        rows = [*used, *(row for row in closest if row.clause_id not in known)]
     if not rows:
         raise ToolError("The clauses have not been loaded")
     return {

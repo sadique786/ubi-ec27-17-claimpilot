@@ -19,20 +19,20 @@ read_description -> ask_model <-> run_tools
                     check_reply -> end
 ```
 
-1. **Read the description first.*** The first call sees only the caller's words and sorts them into one of the six circumstances of the policy wording or "ordinary accident". If this differs from the record, the agent may only propose a request for information, and the team leader gets a warning. It never changes the cover result.
-2. **Four look-ups:** `get_claim`, `get_policy`, `score_indicators` and `search_wording`. They are plain functions that the backend builds for one claim (`backend/app/agent_tools.py`). They answer only about this claim, and PostgreSQL opens their transactions read-only. `search_wording` finds clauses by ID or by meaning.* The driver's age is left out (ADR-011).
+1. **Read the description first.*** The first call sees only the caller's words and sorts them into one of the six circumstances of the policy wording or "ordinary accident". If this differs from the record, the agent may only propose a request for information, and the team leader gets a warning. On a claim that is not covered anyway it changes nothing, because an exclusion only takes cover away. It never changes the cover result.
+2. **Four look-ups:** `get_claim`, `get_policy`, `score_indicators` and `search_wording`. They are plain functions that the backend builds for one claim (`backend/app/agent_tools.py`). They answer only about this claim, and PostgreSQL opens their transactions read-only. `search_wording` finds clauses by ID or by meaning.* A search by meaning also returns the clauses that the rules used, so that the explanation can rest on them. The driver's age is left out (ADR-011).
 3. **Code limits the actions*** (`core/actions.py`). The first row that fits counts:
 
 | Claim | The agent may propose |
 |---|---|
 | Two or more fraud indicators | REFER_SIU (CM-5.3) |
 | Referred because a fact is missing or contradicts another one (PW-N.2, PW-N.4, PW-N.5) | REQUEST_INFO (CM-3.3) |
-| The description mentions an exclusion that the record does not have | REQUEST_INFO |
 | Not covered | CONFIRM_ROUTE (CM-3.2) |
+| The description mentions an exclusion that the record does not have | REQUEST_INFO |
 | Covered, fast track, no indicator, no third party, possible offer above zero | SETTLEMENT_OFFER or REQUEST_INFO (CM-4.1, CM-6.2) |
 | Every other claim | CONFIRM_ROUTE or REQUEST_INFO |
 
-4. **The reply is JSON text, checked by code*** (`ai/agent/checks.py`). Refused, and sent back with the reason: a missing look-up, no policy clause, a clause that this run did not find, an action that is not allowed, a broken form. Shown to the team leader as a warning: a cover result that differs from the rules, no clause that the rules used, a number that no look-up contains.
+4. **The reply is JSON text, checked by code*** (`ai/agent/checks.py`). Refused, and sent back with the reason: a missing look-up, no policy clause, a clause that this run did not find, an action that is not allowed, a broken form. Shown to the team leader as a warning: a cover result that differs from the rules, no clause that the rules used, a number that no look-up contains. Left out of the next steps: a request for a police report that the claim already has, and questions about an injury when nobody was injured. Added if the model forgets it: a request for the policy number or police report number that the rules found missing. The trace keeps the whole reply.
 5. **Limits:** eight calls to the model, the first one included, and a deadline that the backend sets: three minutes*, a setting (`AGENT_TIME_LIMIT_SECONDS`). A look-up that fails returns its error to the model.
 6. **The agent writes nothing.** It reports every step to the backend and ends with a result: COMPLETED with a proposal, or FAILED, TIMED_OUT or STEP_LIMIT with a reason. Saving is the backend's work, and every decision is a team leader's (ADR-008). The proposed route and amount come from the rules, not from the model.
 7. **A run works in the background** (`backend/app/services/agent_runs.py`): one thread in the backend, one run after the other, because the local model answers one request at a time. Every step is saved as it happens. A restart ends an interrupted run as FAILED and frees its claim.
