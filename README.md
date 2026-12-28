@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status:** all must-have and good-to-have features are built. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). Commit `5b5d272` started from a clean clone on both test machines, in 85 and 214 seconds ([details](#9-deployment)).
+> **Status:** all must-have and good-to-have features are built. The two optional stretch features are deferred. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). Commit `5b5d272` started from a clean clone on both test machines, in 85 and 214 seconds ([details](#9-deployment)).
 
 ## 1. Overview
 A motor insurer has to check every accident report: find the policy, check the cover, look for warning signs and choose a queue. ClaimPilot does this with fixed rules, answers questions about the policy wording with its sources, and lets an AI agent propose the next action. Only a team leader can approve it. All data is synthetic.
@@ -47,8 +47,10 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [x] FR-G01 – Claim photo placeholder: name, type, size, checksum and caption of a photo are saved; the photo itself is not uploaded
 - [x] FR-G02 – SLA tracking per queue: overdue, due soon and decided in time. The synthetic claims end on 1 December 2026, so all of them are overdue today; the Overview screen can also show an earlier time
 - [x] FR-G03 – Repairer suggestion: up to three of 24 invented repairers with the reasons, only for covered damage to the insured car. Advice only
-- [ ] FR-S01 – Fraud model (stretch): not built
-- [ ] FR-S02 – Customer status page (stretch): not built
+- [ ] FR-S01 – Fraud model (stretch): **deferred, future work**
+- [ ] FR-S02 – Customer status page (stretch): **deferred, future work**
+
+**Why there is no customer status page.** This is a deliberate decision about security and scope, not an unfinished mandatory requirement: the assignment lists the page as an optional stretch feature. A page that customers open without an employee login needs protection that goes beyond this prototype. The [six reasons](docs/progress/implementation_status.md#stretch-features-deferred) are in the implementation status.
 
 ## 4. Datasets
 All data is synthetic, so no source URL or licence of others applies.

@@ -4,7 +4,7 @@ The assignment asks for a clean clone that runs with `docker compose up` on a la
 
 ## Rehearsal on commit `5b5d272`
 
-Both machines ran the same version on 28 December 2026, with Ollama, document search and agent. Full commit ID: `5b5d272718232a3d68503118c151b65ea3cc5f4f`. A later version needs new runs.
+Both machines ran the same version on 28 December 2026, with Ollama, document search and agent. Full commit ID: `5b5d272718232a3d68503118c151b65ea3cc5f4f`. The application code has not changed since this commit; later commits changed only documents. A change to the application would need new runs.
 
 | | 8 GB machine | MacBook Air M4, 16 GB |
 |---|---:|---:|

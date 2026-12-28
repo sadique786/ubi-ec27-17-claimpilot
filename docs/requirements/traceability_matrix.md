@@ -2,7 +2,7 @@
 
 > Source: approved blueprint revision 2.1 (approved by Sadique Ul Hussain on 5 Dec 2026). This file is the in-repo copy; when design and code disagree, fix one of them in the same change.
 
-Status values: **Planned → In progress → Implemented → Tested → Verified**. A status moves only when evidence exists (a test run, a CI log, an evidence file). Milestone-level progress lives in [implementation_status.md](../progress/implementation_status.md).
+Status values: **Planned → In progress → Implemented → Tested → Verified**. A status moves only when evidence exists (a test run, a CI log, an evidence file). **Deferred** means: an optional feature, left out of this submission by decision. Milestone-level progress lives in [implementation_status.md](../progress/implementation_status.md).
 
 | ID | What must be true | Owning component | How we verify it | Milestone | Status |
 |---|---|---|---|---|---|
@@ -21,27 +21,28 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | [Timing logs](../evidence/ac05/README.md): 107 ms at most on the Mac with Docker (`5b5d272`). The time-target filter: 53 ms at most | M3, M7 | Tested at `5b5d272` |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | [Full runs at `5b5d272`](../evidence/ac07/README.md): 214 s on a real 8 GB machine (a server, not a laptop), 85 s on the Mac | M1 (first), M7 (final) | Tested at `5b5d272` |
-| AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history; green on `5b5d272` (run 52339933612), final commit still open | M1 onward | In progress |
-| AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7) | M3 onward | In progress |
+| AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history; green on `5b5d272` (run 52339933612) and `dd09a90` (run 52356940561), final commit still open | M1 onward | In progress |
+| AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7): 98%, run 52356940561 on `dd09a90` | M3 onward | Tested |
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
 | AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3, M6.1 (approval endpoints) | Tested |
 | AC-12 | 15+ questions, 3+ unanswerable, all declined | ai/eval | [RAG evaluation report](../evidence/ac12/README.md), run 1: 20 questions, 4 unanswerable, 4 of 4 declined. The project's own target for correct answers is a separate line in the report: 12 of 16, target 14, failed | M5 | Tested |
 | AC-13 | Each agent run stores a viewable trace | LangGraph event stream saved by services/agent_runs.py → agent_runs/agent_steps, GET /agent-runs/{run_id} + AgentRunView on the claim and chat screens | tests/api/test_agent_runs.py, frontend/src/pages/Agent.test.tsx; demo | M6 | Tested |
-| AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI | M1 onward | Implemented |
+| AC-14 | No secrets in Git history | .gitignore, gitleaks | Full-history scan in CI: 60 commits, no leaks, run 52356940561 on `dd09a90` | M1 onward | Tested |
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Tested |
 | NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | Tested |
 | NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | Tested |
 | NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; [screenshots](../evidence/m4/README.md) at both widths, [chat](../evidence/m5/README.md) included. The approval screen is added in M6 | M4 | Tested |
 | NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
 | ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal; claim sent through the API, then a batch run | M2 | Tested |
-| ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI | M1 onward | In progress |
+| ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI: run 52356940561 on `dd09a90` | M1 onward | Tested |
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + services/agent_runs.py | Import contract; read-only transactions; tests/api/test_agent_tools.py: a whole run changes nothing | M6 | Tested (the services save the proposal; the agent only returns it) |
-| ER-D | No circular imports | import-linter contracts | CI step | M1 onward | In progress |
+| ER-D | No circular imports | import-linter contracts | CI step: 3 contracts kept, run 52356940561 on `dd09a90` | M1 onward | Tested |
 | ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Tested |
 | ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3, M6.1 (approval endpoints) | Tested |
 | ER-G | Untrusted context, citation verification | ai/rag | `test_rag_answer.py`: orders in a question or clause, made-up clause, invalid citation, invented number, unusable reply | M5 | Tested |
-| ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports (ADR-013) | M5 to M7 | In progress |
+| ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports (ADR-013): [rules](../evidence/ac01/README.md), [document search](../evidence/ac12/README.md), [agent](../evidence/ac03/README.md) | M5 to M7 | Tested |
 | FR-G02 | SLA tracking per queue | db/queries/sla.py, `GET /metrics/sla`, filter `sla` of the queue, TimeTargets.tsx | `test_sla.py`, `test_sla_full_data_set.py`, frontend tests | After M6 | Tested |
 | FR-G01 | Claim photo placeholder, metadata only | Migration `0006`, api/photos.py, services/photos.py, PhotosPanel.tsx | `test_claim_photos.py`, `test_db_privileges.py`, `PhotosPanel.test.tsx` | After M6 | Tested |
 | FR-G03 | Repairer suggestion | Migration `0007`, core/repairers.py, api/repairers.py, RepairersPanel.tsx | `core/test_repairers.py`, `api/test_repairers.py`, `test_db_privileges.py`, `RepairersPanel.test.tsx` | After M6 | Tested |
-| FR-S01, S02 | Fraud model; customer status page | Conditional, status page first | Only after all mandatory ACs and the first drafts of runbook and deck | Stretch | Planned |
+| FR-S01 | Fraud model | None | Not applicable | Stretch (optional) | **Deferred**, future work |
+| FR-S02 | Customer status page | None. The application has no public page for customers | Not applicable. Deliberate [security and scope decision](../progress/implementation_status.md#stretch-features-deferred), not an unfinished mandatory requirement | Stretch (optional) | **Deferred**, future work |

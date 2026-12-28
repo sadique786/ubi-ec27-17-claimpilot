@@ -15,8 +15,8 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M4 Frontend | 26 Dec (planned 17 to 19 Dec) | Verified: exit criteria met, see the M4 review below |
 | M5 RAG + evaluation | 26 to 28 Dec (planned 20 to 22 Dec) | Built. AC-12 tested, 4 of 4 unanswerable questions declined. **Our own target for complete answers failed** (12 of 16, 14 needed), see the M5 review below |
 | M6 Agent + approval | 26 to 28 Dec (planned 23 to 26 Dec) | Built, exit criteria met. AC-03, AC-04 and AC-13 tested. **Our own target for acceptable actions failed** (6 of 10, 8 needed), see the M6 review below |
-| M7 Acceptance evidence | from 28 Dec (planned 27 to 28 Dec) | In progress: the full run from a clean clone passed on both machines at `5b5d272`. AC-05 and AC-07 are tested at that commit. Both runs are repeated when the application changes ([result](../evidence/ac07/README.md)) |
-| M8 Docs + deck | 29 to 30 Dec | Planned |
+| M7 Acceptance evidence | from 28 Dec (planned 27 to 28 Dec) | In progress: the full run from a clean clone passed on both machines at `5b5d272`. AC-05 and AC-07 are tested at that commit. The application code has not changed since then, so both runs still count ([result](../evidence/ac07/README.md)) |
+| M8 Docs + deck | from 28 Dec (planned 29 to 30 Dec) | In progress: README complete, runbook and presentation are drafts under review |
 
 ## M1 modules
 
@@ -212,6 +212,24 @@ They started after the first full rehearsal, in the order SLA, photo metadata, r
 | FR-G01 claim photo placeholder: panel on the claim page and `GET`, `POST /claims/{claim_id}/photos` save name, type, size, checksum and caption of a photo, never the photo. Migration `0006` (`claim_photos`), no new package | Tested (local) | 2026-12-28, Claude's workspace: 835 Python tests passed, 28 of them new (422 unit and acceptance, 413 API and database); 192 frontend tests passed, 12 of them new; ruff, 3/3 import contracts, `tsc`, ESLint and the frontend build clean. New tests: wrong type, size, checksum and file name, the eleventh photo, the same photo twice, four requests at the same moment (fails without the row lock), an entry after the decision, no access for the pipeline role, no change or deletion by the app role, and no photo content in the request. Smoke test in Docker passed. In the browser at 1280 and 375 px the requests held only the details, and the checksum equals the one of `sha256sum`. That check also found long names and checksums running out of the page on a phone, which is fixed. Known limit: the server cannot check that type, size and checksum are true, because it never sees the file |
 | FR-G03 repairer suggestion: panel on the claim page and `GET /claims/{claim_id}/repairers` with up to three of 24 invented repairers and the reasons. Rules in `core/repairers.py`, migration `0007` (`repairers`), no new package, no model | Tested (local) | 2026-12-28, Claude's workspace: 858 Python tests passed, 23 of them new (436 unit and acceptance, 422 API and database); 197 frontend tests passed, 5 of them new; ruff, 3/3 import contracts, `tsc`, ESLint and the frontend build clean. New tests: every case without a suggestion, the fixed order, reasons that are true for the repairer, a referral to investigations, three suitable repairers for every kind of work and make, read-only access for the app role and none for the pipeline role. Smoke test in Docker passed. On the 10,000 generated claims, 4,910 get a suggestion; a random 1,000 asked through the API had three repairers or a reason each, with a median of 5 ms. Checked in the browser at 1280 and 375 px. Known limits: no distance, because claims have no address, and fixed sample start times |
 
+## Stretch features: deferred
+
+| Feature | Status | In short |
+|---|---|---|
+| FR-S01 fraud model | **Deferred, future work** | Agreed earlier. The five fraud indicators are fixed rules. A model trained only on synthetic claims would say nothing about real fraud |
+| FR-S02 customer status page | **Deferred, future work** | Decided by Sadique on 28 December 2026 for reasons of security and scope |
+
+**FR-S02 is a deliberate security and scope decision, not an unfinished mandatory requirement.** The assignment lists the page as an optional stretch feature. The reasons:
+
+1. **Public access.** A page without an employee login creates privacy and security risks.
+2. **Identification.** To identify a customer safely, the page needs access references that nobody can guess.
+3. **Attacks by trying.** It needs protection against brute force, a limit on requests, and answers that do not reveal which claims exist.
+4. **Data shown.** It needs a strict list of the fields a customer may see, and protection against leaks of internal data.
+5. **Operation.** Caching, logging, the lifetime of access references and the handling of abuse need more design.
+6. **Effort.** Proper threat modelling and security validation would make the project more complex than the prototype is meant to be.
+
+A prototype of the page was built, tested and security-reviewed on a separate branch (pull request 56). It identified a customer by claim number, policy number and registration, had no access references that nobody can guess, and no formal threat model. It was closed without merging and is not part of the submission. The application has no public page or address for customers.
+
 ## Decisions made during M1 to M6
 
 | Date | Decision | Approved by |
@@ -244,6 +262,7 @@ They started after the first full rehearsal, in the order SLA, photo metadata, r
 | 2026-12-28 | Photo placeholder: only details are saved; JPEG, PNG or WebP up to 10 MB, at most ten per claim, each photo once per claim; both roles can add an entry, also after the decision; nobody can change or delete one; photos do not influence the rules, the route or the agent. | Sadique Ul Hussain |
 | 2026-12-28 | Repairer suggestion: only for damage to the insured car that the rules cover; none for theft, injury, a referral to investigations, or an estimate above the value of the car without a third party; specialists for the make first, then the earliest start, then the lowest number; the 24 rows are part of the migration instead of a seed script; advice only. | Sadique Ul Hussain |
 | 2026-12-28 | Sessions keep the fixed limit of 30 minutes after sign-in, without renewal on activity: no requirement asks for more, and a renewable token would stay useful to a thief for longer. | Sadique Ul Hussain |
+| 2026-12-28 | The customer status page (FR-S02) is not part of the submission and is deferred to future work, for reasons of security and scope ([reasons](#stretch-features-deferred)). The fraud model (FR-S01) stays deferred. No new features. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 
@@ -255,7 +274,7 @@ They started after the first full rehearsal, in the order SLA, photo metadata, r
 - The agent's next steps can be weak: too general, or without the fraud indicators by name ([evidence](../evidence/ac03/README.md)). FR-M06 stays partial.
 - While the agent works on a claim, a question in the chat waits for the same local model and can end with 503 after 180 seconds. The start of a run is not affected: runs wait in a queue.
 - The agent needs a backend with one process ([system overview](../architecture/system_overview.md)).
-- Without a graphics chip, answers are slow: one to more than one and a half minutes for a question and about five minutes for an agent run on two processors ([evidence](../evidence/ac07/README.md)).
+- Without a graphics chip, answers are slow. On two processors a question took from 24 seconds to more than 90, and an agent run from 1.5 to 5.5 minutes, depending on the machine ([evidence](../evidence/ac07/README.md)).
 - 8 GB runner: the monitor's swap count includes the workflow's setup steps; `system.csv` shows when it happened.
 - `llama3.2:3b` loses its tool list after the first tool result (Ollama template). The M6 agent would be affected in the same way.
 - Q2 reviewer GitHub usernames and Q4 name spelling are still open (neither blocks M1).
