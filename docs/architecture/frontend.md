@@ -7,6 +7,7 @@ React 19 + Vite + TypeScript, beginner level (ADR-002). The browser app is a thi
 | Route | Screen | Access |
 |---|---|---|
 | `/login` | Sign-in form | Public; a signed-in user goes to the page they wanted, or to `/claims` |
+| `/status` | Customer status page: three facts in, one sentence out | Public, outside the staff screens; linked from the sign-in page |
 | `/claims` | Claims queue: live counts per queue, filters, search, sorting, paging | Signed in (`RequireAuth`); the API enforces it again |
 | `/claims/:claimId` | Claim detail: reported facts, policy context, rule results, agent (start, steps, proposal, a team leader's decision), workflow, repairer suggestion, photo details, history | Signed in; the API enforces it again |
 | `/claims/new` | New claim form (first notice of loss) | Signed in, both roles; the API enforces it again |
@@ -107,6 +108,7 @@ sequenceDiagram
 - **The page asks for a running agent every two seconds** and stops when the run has ended. It then loads the claim again, because the status has changed.
 - **No decision is preselected.** Approving is always a choice. Which offer or route is allowed is decided by the server, and its answer names the limit.
 - **Decisions are made only on the claim page,** next to the facts. The approvals list and the wording chat link to it.
+- **The customer page says little on purpose** ([ADR-014](../adr/ADR-014-public-claim-status.md)). It never tells which entry was wrong, and every decision has the same sentence. It has its own messages, because the server's are written for staff. No token is sent, also when someone is signed in.
 - **One error shape.** Every failed request becomes an `ApiError` with the server's safe message; network failures and non-JSON error pages get a fixed generic message.
 - No state, data-fetching or UI libraries (ADR-002): `useState`, `useEffect`, one context and plain CSS.
 

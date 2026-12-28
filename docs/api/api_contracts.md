@@ -2,7 +2,7 @@
 
 Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) are generated from the code. All endpoints are listed here.
 
-**Default deny:** every route except `/health` and `/api/v1/auth/token` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
+**Default deny:** every route except `/health`, `/api/v1/auth/token` and `/api/v1/customer/claim-status` requires `Authorization: Bearer <jwt>`. The auth dependency is attached at router level, and `tests/api/test_security_and_errors.py` checks every operation in the OpenAPI document returns 401 without a token.
 
 **Access per role:** `tests/api/test_role_matrix.py` lists what every endpoint answers without a login, to a handler and to a team leader. It fails if an endpoint is missing from the list.
 
@@ -14,6 +14,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 |---|---|---|
 | GET `/health` | public | Liveness and database reachability: `{"status": "ok", "database": "ok"}`, 503 when the database is unreachable |
 | POST `/api/v1/auth/token` | public | OAuth2 password flow (form fields `username`, `password`) → `{"access_token", "token_type": "bearer", "expires_in": 1800}` |
+| POST `/api/v1/customer/claim-status` | public | For customers: the status of one claim, if three facts match |
 | GET `/api/v1/auth/me` | any role | `{"id", "username", "role"}`, role is `handler` or `team_leader` |
 | GET `/api/v1/claims` | any role | Paginated queue with filters, search and sorting |
 | POST `/api/v1/claims/fnol` | any role | Capture one claim and score it at once |
@@ -170,6 +171,30 @@ Two endpoints count claims, and they answer different questions:
   - A claim counts under the route of the rules, also after a decision has moved it. So its target never changes, and there is no row for SIU, which has no target in the manual.
 - **`/data-quality/latest`:** `run` (`run_id`, `status`, `started_at`, `ended_at`) and `checks` (`check_name`, `layer`, `severity`, `passed`, `checked_count`, `failed_count`, and the first 20 failing records in `sample_ids`). A failed run is shown too, because hiding it would hide the reason it failed. It has no checks if it failed before they ran.
 - **`/pipeline/runs`:** `{items, total, page, size}`; each run also has its parameters, row counts per layer and file checksums. A handler gets 403.
+
+### POST /api/v1/customer/claim-status
+
+For the customer status page (FR-S02). The only claim data without a login; the reasons are in [ADR-014](../adr/ADR-014-public-claim-status.md).
+
+```json
+{"claim_id": "CLM-000001", "policy_no": "POL-003179", "registration": "GW38 DTX"}
+```
+
+```json
+{"claim_id": "CLM-000001", "loss_type": "collision", "reported_on": "2024-11-21", "status": "RECEIVED", "updated_on": "2024-11-21"}
+```
+
+| `status` | Claim inside ClaimPilot |
+|---|---|
+| `RECEIVED` | `NEW`, and nobody has worked on it |
+| `IN_ASSESSMENT` | `UNDER_TRIAGE`, `AWAITING_APPROVAL`, or `NEW` again after a failed run or a rejected proposal |
+| `INFO_NEEDED` | `INFO_REQUESTED` |
+| `ASSESSED` | `DISPOSITIONED`, the same for every decision |
+
+- Capital letters, and spaces in the registration, do not matter. Dates are UTC days.
+- **404:** the three facts do not belong together. The answer never says which one is wrong.
+- **422:** an entry is empty, longer than 40 characters, or an unknown field was sent.
+- **429:** too many attempts. This comes from nginx (port 8080) as a short HTML page, not in the error schema below. On port 8000 there is no limit.
 
 ### POST /api/v1/chat
 

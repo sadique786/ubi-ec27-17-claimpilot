@@ -48,7 +48,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [x] FR-G02 – SLA tracking per queue: overdue, due soon and decided in time. The synthetic claims end on 1 December 2026, so all of them are overdue today; the Overview screen can also show an earlier time
 - [x] FR-G03 – Repairer suggestion: up to three of 24 invented repairers with the reasons, only for covered damage to the insured car. Advice only
 - [ ] FR-S01 – Fraud model (stretch): not built
-- [ ] FR-S02 – Customer status page (stretch): not built
+- [x] FR-S02 – Customer status page (stretch): `/status` shows one of four simple states without a login, if claim number, policy number and registration match
 
 ## 4. Datasets
 All data is synthetic, so no source URL or licence of others applies.

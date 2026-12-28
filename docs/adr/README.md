@@ -19,3 +19,4 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | [ADR-011](ADR-011-no-protected-attributes.md) | No protected attributes in scoring | Accepted | M2.4 |
 | [ADR-012](ADR-012-rag-grounding.md) | RAG grounding: clause chunks, a low similarity limit, citation and number checks after the model; 180 seconds (amendment 1) | Accepted | M5.3 |
 | [ADR-013](ADR-013-separate-evaluations.md) | Three separate evaluations: rules, RAG, agent | Accepted | M5.5 |
+| [ADR-014](ADR-014-public-claim-status.md) | One public endpoint for the status of a claim: three matching facts, five fields, a limit on attempts; no customer accounts | Accepted | After M6 |

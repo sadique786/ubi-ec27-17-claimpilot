@@ -508,6 +508,23 @@ export interface Approval {
   reason?: string;
 }
 
+// POST /api/v1/customer/claim-status, the only claim data without a login
+export interface ClaimLookup {
+  claim_id: string;
+  policy_no: string;
+  registration: string;
+}
+
+export type CustomerStatus = "RECEIVED" | "IN_ASSESSMENT" | "INFO_NEEDED" | "ASSESSED";
+
+export interface CustomerClaim {
+  claim_id: string;
+  loss_type: LossType;
+  reported_on: string;
+  status: CustomerStatus;
+  updated_on: string;
+}
+
 export interface ErrorDetail {
   field: string; // e.g. "body.loss_date"
   problem: string;

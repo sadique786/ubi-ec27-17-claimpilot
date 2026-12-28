@@ -21,6 +21,7 @@ from backend.app.api import (
     auth,
     chat,
     claims,
+    customer,
     dashboard,
     health,
     photos,
@@ -34,7 +35,12 @@ from backend.app.services.agent_runs import AgentWorker, fail_interrupted_runs
 from backend.app.settings import Settings
 
 API_PREFIX = "/api/v1"
-PUBLIC_PATHS = {"/health", f"{API_PREFIX}/auth/token"}  # everything else needs a token
+# Everything else needs a token.
+PUBLIC_PATHS = {
+    "/health",
+    f"{API_PREFIX}/auth/token",
+    f"{API_PREFIX}/customer/claim-status",  # ADR-014
+}
 
 
 @asynccontextmanager
@@ -67,6 +73,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     api = APIRouter(prefix=API_PREFIX, responses=errors.error_responses(500, 503))
     api.include_router(auth.public_router)
     api.include_router(auth.protected_router)
+    api.include_router(customer.public_router)
     api.include_router(claims.router)
     api.include_router(photos.router)
     api.include_router(repairers.router)

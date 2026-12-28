@@ -5,9 +5,11 @@ import type {
   ChatAnswer,
   ChatQuestion,
   ClaimDetail,
+  ClaimLookup,
   ClaimPhotos,
   ClaimStatus,
   CoverType,
+  CustomerClaim,
   Disposition,
   ErrorBody,
   ErrorDetail,
@@ -107,6 +109,14 @@ export function requestToken(username: string, password: string): Promise<Token>
 
 export function fetchMe(token: string): Promise<Me> {
   return apiFetch<Me>("/auth/me", { token });
+}
+
+// For customers: no token, because nobody is signed in.
+export function fetchClaimStatus(lookup: ClaimLookup): Promise<CustomerClaim> {
+  return apiFetch<CustomerClaim>("/customer/claim-status", {
+    method: "POST",
+    body: JSON.stringify(lookup),
+  });
 }
 
 export function createClaim(token: string, claim: NewClaim): Promise<ClaimDetail> {

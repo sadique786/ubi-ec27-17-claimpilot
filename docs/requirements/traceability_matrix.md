@@ -44,4 +44,5 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | FR-G02 | SLA tracking per queue | db/queries/sla.py, `GET /metrics/sla`, filter `sla` of the queue, TimeTargets.tsx | `test_sla.py`, `test_sla_full_data_set.py`, frontend tests | After M6 | Tested |
 | FR-G01 | Claim photo placeholder, metadata only | Migration `0006`, api/photos.py, services/photos.py, PhotosPanel.tsx | `test_claim_photos.py`, `test_db_privileges.py`, `PhotosPanel.test.tsx` | After M6 | Tested |
 | FR-G03 | Repairer suggestion | Migration `0007`, core/repairers.py, api/repairers.py, RepairersPanel.tsx | `core/test_repairers.py`, `api/test_repairers.py`, `test_db_privileges.py`, `RepairersPanel.test.tsx` | After M6 | Tested |
-| FR-S01, S02 | Fraud model; customer status page | Conditional, status page first | Only after all mandatory ACs and the first drafts of runbook and deck | Stretch | Planned |
+| FR-S02 | Customer status page | api/customer.py, StatusPage.tsx, limit on attempts in nginx.conf (ADR-014) | `test_customer_status.py`, `test_role_matrix.py`, `StatusPage.test.tsx`, smoke test | Stretch, after M7 | Tested |
+| FR-S01 | Fraud model | Not built (decided 28 December 2026) | None | Stretch | Planned |

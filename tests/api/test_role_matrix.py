@@ -23,6 +23,7 @@ ACCESS = {  # no login, handler, team leader
     ("GET", "/health"): PUBLIC,
     ("POST", "/api/v1/auth/token"): PUBLIC,
     ("GET", "/api/v1/auth/me"): BOTH_ROLES,
+    ("POST", "/api/v1/customer/claim-status"): PUBLIC,
     ("GET", "/api/v1/claims"): BOTH_ROLES,
     ("POST", "/api/v1/claims/fnol"): (401, 201, 201),
     ("GET", "/api/v1/claims/{claim_id}"): BOTH_ROLES,
@@ -47,6 +48,9 @@ CALLERS = (None, "handler1", "teamlead1")
 BODIES = {
     "/api/v1/auth/token": {
         "data": {"username": "handler1", "password": PASSWORDS["handler1"]},
+    },
+    "/api/v1/customer/claim-status": {
+        "json": {"claim_id": "CLM-S-0001", "policy_no": "POL-S-0001", "registration": "AB11 CBC"},
     },
     "/api/v1/claims/fnol": {"json": {**VALID, "confirm_duplicate": True}},
     "/api/v1/claims/{claim_id}/photos": {"json": PHOTO},

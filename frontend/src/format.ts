@@ -1,5 +1,13 @@
 // Small display helpers. They only change how values look, never the values themselves.
-import type { Action, CoverageResult, CoverType, Role, Route, SlaState } from "./api/types";
+import type {
+  Action,
+  CoverageResult,
+  CoverType,
+  CustomerStatus,
+  Role,
+  Route,
+  SlaState,
+} from "./api/types";
 
 // "AWAITING_APPROVAL" -> "Awaiting approval", "third_party_injury" -> "Third party injury",
 // "SIU_REFERRAL" -> "SIU referral" (an abbreviation: special investigations unit)
@@ -30,6 +38,16 @@ export const COVERAGE_LABELS: Record<CoverageResult, string> = {
   COVERED: "Covered",
   NOT_COVERED: "Not covered",
   REFER: "Refer: a person must decide",
+};
+
+// What a customer reads. The last one is the same for every decision, so the page never says
+// that a claim was referred to special investigations.
+export const CUSTOMER_STATUS_TEXT: Record<CustomerStatus, string> = {
+  RECEIVED: "We have received your claim.",
+  IN_ASSESSMENT: "We are assessing your claim.",
+  INFO_NEEDED: "We need more information. A claims handler will contact you.",
+  ASSESSED:
+    "The first assessment of your claim is complete. A claims handler will contact you about the next step.",
 };
 
 export const ACTION_LABELS: Record<Action, string> = {

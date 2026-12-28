@@ -4,10 +4,11 @@
 // data. The compiler already forces the test data to have exactly the fields of the types.
 import { describe, expect, it } from "vitest";
 import openApiText from "../../../docs/api/openapi.json?raw";
-import { COVERAGE_LABELS } from "../format";
+import { COVERAGE_LABELS, CUSTOMER_STATUS_TEXT } from "../format";
 import {
   sampleChatAnswer,
   sampleClaims,
+  sampleCustomerClaim,
   sampleDetail,
   sampleHistory,
   sampleMetrics,
@@ -117,7 +118,17 @@ describe("types.ts agrees with openapi.json", () => {
     expect(Object.keys(COVERAGE_LABELS).sort()).toEqual([...(values ?? [])].sort());
   });
 
+  it("has a sentence for every status that a customer can see", () => {
+    const values = valuesOf(openApi.components.schemas.CustomerClaim.properties?.status);
+    expect(Object.keys(CUSTOMER_STATUS_TEXT).sort()).toEqual([...(values ?? [])].sort());
+  });
+
+  it("asks a customer for the same three facts", () => {
+    expect(fieldsOf("ClaimLookup")).toEqual(["claim_id", "policy_no", "registration"]);
+  });
+
   it.each([
+    ["CustomerClaim", sampleCustomerClaim()],
     ["ClaimQueueItem", sampleClaims()[0]],
     ["Workload", sampleWorkload()],
     ["WorkloadItem", sampleWorkload().items[0]],

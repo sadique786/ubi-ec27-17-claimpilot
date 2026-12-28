@@ -28,7 +28,7 @@ Ollama is needed for document search and the triage agent. It runs natively on t
 
 ## Smoke test
 
-`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, accepts a failed corpus job only if its log names Ollama as the reason (CI has no Ollama), then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, the generic 401 for a wrong password, a question about the documents (an answer, or 503 without Ollama), an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
+`./infra/smoke-test.sh` builds and starts the stack, waits for migrate and pipeline to exit 0, accepts a failed corpus job only if its log names Ollama as the reason (CI has no Ollama), then checks through nginx: 401 without a token, the SPA fallback on `/claims`, login as `handler1`, 10,000 claims, one new claim captured and found in the queue, its status without a login, the limit on attempts of the customer page, the generic 401 for a wrong password, a question about the documents (an answer, or 503 without Ollama), an idempotent pipeline re-run and the backend's role. CI runs it on every push. It leaves the stack running.
 
 ## Queue timing (AC-05)
 

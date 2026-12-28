@@ -36,6 +36,10 @@ label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; 
   padding: 1.5rem; border-radius: 10px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
+/* Customer status page: the look of the login page, with the answer below the form */
+.status-page section { margin-top: 1rem; }
+.status-page section h2 { font-size: 1.2rem; }
+
 /* Frame around every signed-in screen */
 .topbar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;

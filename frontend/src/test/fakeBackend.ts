@@ -9,6 +9,7 @@ import type {
   ClaimPhotos,
   ClaimQueueItem,
   ClaimStatus,
+  CustomerClaim,
   ErrorDetail,
   LossType,
   NewClaim,
@@ -441,6 +442,16 @@ export function sampleWaiting(): WaitingItem {
   };
 }
 
+export function sampleCustomerClaim(): CustomerClaim {
+  return {
+    claim_id: "CLM-S-0001",
+    loss_type: "theft",
+    reported_on: "2026-06-04",
+    status: "IN_ASSESSMENT",
+    updated_on: "2026-06-10",
+  };
+}
+
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -486,6 +497,8 @@ export interface FakeBackend {
   waiting: WaitingItem[];
   // The next start or decision fails like this, one entry each. Then they succeed.
   agentProblems: { status: number; message: string; details?: ErrorDetail[] }[];
+  // Answers to the next customers. A number is an error page of nginx or the backend.
+  customerReplies: (CustomerClaim | number | "offline")[];
 }
 
 export function installFakeBackend(): FakeBackend {
@@ -511,6 +524,7 @@ export function installFakeBackend(): FakeBackend {
     run: sampleRun(),
     waiting: [sampleWaiting()],
     agentProblems: [],
+    customerReplies: [],
   };
   const claims = sampleClaims();
 
@@ -535,6 +549,13 @@ export function installFakeBackend(): FakeBackend {
         return json(200, { access_token: TOKEN, token_type: "bearer", expires_in: 1800 });
       }
       return json(401, errorBody("UNAUTHENTICATED", "Incorrect username or password"));
+    }
+
+    if (url.pathname === "/api/v1/customer/claim-status") {
+      const reply = state.customerReplies.shift() ?? sampleCustomerClaim();
+      if (reply === "offline") throw new TypeError("Failed to fetch");
+      if (typeof reply === "number") return new Response("<html></html>", { status: reply });
+      return json(200, reply);
     }
 
     if (headers.get("Authorization") !== `Bearer ${TOKEN}`) {

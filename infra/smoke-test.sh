@@ -85,6 +85,20 @@ found="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims?q=$clai
     | json_field total)"
 [[ "$found" == "1" ]] || fail "expected $claim once in the queue, got $found"
 
+step "Customer status page: one claim without a login, one 404, then the limit on attempts"
+detail="$(curl -fsS -H "Authorization: Bearer $token" "$APP/api/v1/claims/$claim")"
+customer() {
+    curl -s -w '%{http_code}' -H "Content-Type: application/json" \
+        -d "{\"claim_id\": \"$claim\", \"policy_no\": \"POL-000007\", \"registration\": \"$1\"}" \
+        "$APP/api/v1/customer/claim-status"
+}
+answer="$(customer "$(json_field registration <<<"$detail")")"
+[[ "$answer" == *RECEIVED*200 ]] || fail "the customer status answered $answer"
+answer="$(customer "WRONG")"
+[[ "$answer" == *404 ]] || fail "a wrong registration should be 404, got $answer"
+for _ in $(seq 1 15); do answer="$(customer "WRONG")"; done
+[[ "$answer" == *429 ]] || fail "the limit on attempts should answer 429, got $answer"
+
 step "A question about the documents: an answer, or 503 without Ollama"
 code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
     -H "Content-Type: application/json" -d '{"question": "Is theft covered?"}' \

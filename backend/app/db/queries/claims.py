@@ -10,7 +10,15 @@ from datetime import datetime
 from sqlalchemy import Row, Select, func, or_, select
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import AgentRun, AuditEntry, Claim, TriagedClaim, TriageScore, User
+from backend.app.db.models import (
+    AgentRun,
+    AuditEntry,
+    Claim,
+    TriagedClaim,
+    TriageScore,
+    User,
+    Vehicle,
+)
 from backend.app.db.queries.sla import sla_state
 
 SORT_ORDERS = {
@@ -108,6 +116,22 @@ def get_claim(session: Session, claim_id: str) -> Row | None:
         .outerjoin(User, User.id == Claim.updated_by)
         .where(Claim.claim_id == claim_id)
     ).one_or_none()
+
+
+def get_claim_for_customer(
+    session: Session, claim_id: str, policy_no: str, registration: str
+) -> Claim | None:
+    """The claim if all three facts belong together. One query, so that a wrong entry never
+    shows which of them was wrong. Spaces in the registration do not matter."""
+    return session.scalars(
+        select(Claim)
+        .join(Vehicle, Vehicle.policy_no == Claim.policy_no)
+        .where(
+            Claim.claim_id == claim_id,
+            Claim.policy_no == policy_no,
+            func.replace(Vehicle.registration, " ", "") == registration.replace(" ", ""),
+        )
+    ).first()
 
 
 def claim_exists(session: Session, claim_id: str) -> bool:

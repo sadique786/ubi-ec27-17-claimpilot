@@ -163,6 +163,78 @@
         ]
       }
     },
+    "/api/v1/customer/claim-status": {
+      "post": {
+        "tags": [
+          "customer"
+        ],
+        "summary": "Read Claim Status",
+        "description": "The status of one claim. All three facts must match; if not, the 404 is always the same.",
+        "operationId": "read_claim_status_api_v1_customer_claim_status_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimLookup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerClaim"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/claims": {
       "get": {
         "tags": [
@@ -2867,6 +2939,40 @@
         "title": "ClaimFacts",
         "description": "The claim as reported. Never changes after intake."
       },
+      "ClaimLookup": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Claim Id"
+          },
+          "policy_no": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Policy No"
+          },
+          "registration": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Registration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim_id",
+          "policy_no",
+          "registration"
+        ],
+        "title": "ClaimLookup",
+        "description": "Three facts that only someone involved in the claim should have together."
+      },
       "ClaimPage": {
         "properties": {
           "items": {
@@ -3045,6 +3151,56 @@
           "sla_due_at"
         ],
         "title": "ClaimQueueItem"
+      },
+      "CustomerClaim": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "loss_type": {
+            "type": "string",
+            "enum": [
+              "collision",
+              "theft",
+              "fire",
+              "windscreen",
+              "vandalism",
+              "flood",
+              "third_party_injury"
+            ],
+            "title": "Loss Type"
+          },
+          "reported_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Reported On"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "IN_ASSESSMENT",
+              "INFO_NEEDED",
+              "ASSESSED"
+            ],
+            "title": "Status"
+          },
+          "updated_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Updated On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "loss_type",
+          "reported_on",
+          "status",
+          "updated_on"
+        ],
+        "title": "CustomerClaim"
       },
       "ErrorBody": {
         "properties": {
