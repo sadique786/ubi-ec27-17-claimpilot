@@ -117,7 +117,7 @@ The defaults are `--seed 42 --policies 5000 --claims 10000 --as-of 2026-12-01`. 
 | Reported more than 30 days after the loss | 3% | 300 |
 | Estimate above vehicle value | 2% | 200 |
 | Exclusion circumstance | 3% | 300 |
-| Theft without police report | 30% of thefts | 298 (seed 42) |
+| Theft without police report | 30% of thefts | 299 (seed 42) |
 | 5 claims on one policy; the 4th and 5th count | 1% of policies | 100 claims |
 
 A small data set gets at least one claim per condition. Registrations use UK year codes 30 to 49, which are not issued before 2030.

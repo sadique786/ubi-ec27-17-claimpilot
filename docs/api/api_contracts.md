@@ -254,7 +254,7 @@ Proposals of the agent, and a team leader's decision on them ([ADR-008](../adr/A
 
 ## Tokens
 
-JWT HS256 signed with `JWT_SECRET` (≥ 32 characters; the backend refuses to start otherwise). Claims: `sub` (user id), `role`, `iat`, `exp` (30 minutes). Only HS256 is accepted, so unsigned (`alg: none`) tokens fail. A token stops working as soon as its user is deactivated, because the user is re-read on every request.
+JWT HS256 signed with `JWT_SECRET` (≥ 32 characters; the backend refuses to start otherwise). Claims: `sub` (user id), `role`, `iat`, `exp` (30 minutes after sign-in, `JWT_EXPIRE_MINUTES`). Requests do not extend a token and there is no endpoint to renew one, so an active user signs in again after 30 minutes. Only HS256 is accepted, so unsigned (`alg: none`) tokens fail. A token stops working as soon as its user is deactivated, because the user is re-read on every request.
 
 ## Errors
 
