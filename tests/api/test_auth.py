@@ -1,5 +1,6 @@
 """Login, token checks and /auth/me (AC 1 and 2 of M1.4; ER-F)."""
 
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -70,6 +71,20 @@ def test_expired_token_is_401(client, settings) -> None:
     old = datetime.now(UTC) - timedelta(hours=1)
     secret = settings.jwt_secret.get_secret_value()
     assert _me(client, create_access_token(1, "handler", secret, 30, now=old)).status_code == 401
+
+
+def test_an_active_user_is_signed_out_when_the_token_expires(client, settings) -> None:
+    # Intended: a session ends 30 minutes after sign-in, and requests do not extend it.
+    # This one has at most three seconds left, and the user keeps working.
+    signed_in = datetime.now(UTC) - timedelta(minutes=30) + timedelta(seconds=3)
+    token = create_access_token(1, "handler", settings.jwt_secret.get_secret_value(), 30, signed_in)
+    answers = []
+    give_up = time.monotonic() + 10
+    while 401 not in answers and time.monotonic() < give_up:
+        answers.append(_me(client, token).status_code)
+        time.sleep(0.2)
+    assert len(answers) > 2, "the session should still work at first"
+    assert answers == [200] * (len(answers) - 1) + [401]
 
 
 def test_token_for_a_user_that_does_not_exist_is_401(client, settings) -> None:

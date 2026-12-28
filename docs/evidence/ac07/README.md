@@ -2,7 +2,7 @@
 
 The assignment asks for a clean clone that runs with `docker compose up` on a laptop with 8 GB of memory, in less than 30 minutes.
 
-**These are first runs, on the commits named here. The final rehearsal is still to come:** no later version, including the one with the longer limit for questions, has been tested on these two machines.
+**These are earlier runs, on the commits named here, and not evidence for the final version.** The final run from a clean clone is still to come on both machines. A later version has only had the [manual browser rehearsal](#manual-browser-rehearsal-on-the-mac) below, which does not count for AC-07.
 
 All runs on 28 December 2026, with Ollama, document search and agent:
 
@@ -37,4 +37,20 @@ Run by Sadique with a fresh clone, its own containers and an empty database: [ag
 
 The agent runs on both machines only measure time. They are not part of the evaluation for AC-03, and nobody marked them.
 
-**Still to do:** the final rehearsal, with the final version, on both machines.
+## Manual browser rehearsal on the Mac
+
+**Not evidence for AC-07.** Sadique updated an existing installation and database to commit `889ad58` (full ID `889ad58f833f46ea8948dc9bf54a719ce1d685e7`) on 28 December 2026, so there is no clean clone, no start time and no memory figure. MacBook Air M4, 16 GB, Ollama 0.40.25. The report with ten screenshots is kept outside the repository. Times are UTC, as on the screens.
+
+| Seen on the screenshots | Result |
+|---|---|
+| Time targets as on 1 December 2026, 12:00 | 9,927 claims, 9,775 overdue, 23 due within 24 hours, 129 due later. The link opened exactly 23 claims |
+| Claim CLM-009858 | Covered (PW-C.1), excess £150, fast track, three repairers suggested |
+| Photo details | Saved at 15:52 and shown in the history, with checksum |
+| Agent run 31, started by `handler1` at 15:57 | Proposed a simulated offer of £418 (£568 minus £150) with three clauses. The seven steps shown add up to 12.5 s |
+| Decision by `teamlead1` at 16:10 | Approved. The claim is decided, and the history has the entry |
+
+- **Reported, without output in the report:** the commit, the state of the containers, and the connection to Ollama.
+- **Session:** `handler1` was signed out during the work, between 15:52 and 15:57. The sign-in time was not recorded. The times fit the [fixed limit of 30 minutes](../../api/api_contracts.md#tokens), which is intended.
+- **Not checked in this rehearsal:** wording chat, a new claim, a refused handler (403), a rejected or changed proposal, queue timing, small screens.
+
+**Still to do:** the final run from a clean clone, with the final version, on both machines.

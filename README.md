@@ -4,13 +4,30 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status: under construction.** Milestone 1 (foundation and first working slice), Milestone 2 (policy wording, rules and data pipeline), Milestone 3 (backend API for claims and the dashboard) and Milestone 4 (screens for the queue, claims, overview and data quality) are done. Milestone 5 (document search with citations) and Milestone 6 (triage agent and approvals) are built; each missed one of the project's own quality targets ([search](docs/evidence/ac12/README.md), [agent](docs/evidence/ac03/README.md)). Sections marked *Planned* describe the approved design, not working software. Live progress: [docs/progress/implementation_status.md](docs/progress/implementation_status.md).
+> **Status:** all must-have and good-to-have features are built. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). All automatic tests and a manual browser rehearsal on a Mac passed on commit `889ad58`. The final run from a clean clone on both test machines is still open ([details](#9-deployment)).
 
 ## 1. Overview
-ClaimPilot helps a motor insurer's claims team take in first notice of loss (FNOL) reports, triage them with deterministic rules, ask questions about the policy wording with cited answers, and get an AI triage recommendation that only a team leader can approve. All data is synthetic.
+A motor insurer has to check every accident report: find the policy, check the cover, look for warning signs and choose a queue. ClaimPilot does this with fixed rules, answers questions about the policy wording with its sources, and lets an AI agent propose the next action. Only a team leader can approve it. All data is synthetic.
+
+**Users:** a *claims handler* works through the queue, records claims, asks questions and starts the agent. A *team leader* also approves, changes or rejects proposals.
+
+| Goal | Measured |
+|---|---|
+| Every claim gets a cover result and one route | 10,000 of 10,000 |
+| The rules agree with a person who reads the wording | [30 of 30](docs/evidence/ac01/README.md) |
+| Queue filters answer in under 2 seconds | [127 ms at most](docs/evidence/ac05/README.md) |
+| The chat declines questions that the documents do not answer | [4 of 4](docs/evidence/ac12/README.md) |
+| The agent cites a valid policy clause | [10 of 10, in three runs](docs/evidence/ac03/README.md) |
+| No decision without a team leader | Enforced by the server and the database, tested in CI |
+
+**Assumptions:** one loss, one estimate and one vehicle per claim; the rules see only the recorded fields; policy wording, claims manual and repairers are invented.
+
+**Out of scope:** real payments, real customer data, storing photos, contact with customers or repairers. After a decision the prototype stops: it records the decision, and nobody is paid or contacted.
 
 ## 2. Architecture
-Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [docs/architecture/system_overview.md](docs/architecture/system_overview.md).
+![Architecture: a React application, a FastAPI backend with rules, search and agent, PostgreSQL with pgvector, a data pipeline and local models in Ollama](docs/architecture.png)
+
+Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [docs/architecture/system_overview.md](docs/architecture/system_overview.md), all decisions in [docs/adr/](docs/adr/README.md).
 
 | Tier | Technology | Folder |
 |---|---|---|
@@ -24,15 +41,26 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [x] FR-M02 – Claims joined to policies with coverage-period checks
 - [x] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
 - [x] FR-M04 – Claims queue dashboard with filters
-- [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations (built; some answers leave out facts)
-- [ ] FR-M06 – Claims triage agent: coverage check and next steps (built; some next steps are weak)
+- [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations (built, AC-12 met; own target for complete answers missed)
+- [ ] FR-M06 – Claims triage agent: coverage check and next steps (built, AC-03 and AC-13 met; own target for next actions missed)
 - [x] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
 - [x] FR-G01 – Claim photo placeholder: name, type, size, checksum and caption of a photo are saved; the photo itself is not uploaded
 - [x] FR-G02 – SLA tracking per queue: overdue, due soon and decided in time. The synthetic claims end on 1 December 2026, so all of them are overdue today; the Overview screen can also show an earlier time
 - [x] FR-G03 – Repairer suggestion: up to three of 24 invented repairers with the reasons, only for covered damage to the insured car. Advice only
+- [ ] FR-S01 – Fraud model (stretch): not built
+- [ ] FR-S02 – Customer status page (stretch): not built
 
 ## 4. Datasets
-All data is synthetic, so no source URL, licence or download date applies. The seeded generator (version 1.0.0, seed 42) writes 5,000 policies and 10,000 FNOL records with documented, injected defects: `uv run python -m pipelines generate --out data/generated` ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). A 50-policy, 100-claim sample is committed in `data/sample/bronze/`.
+All data is synthetic, so no source URL or licence of others applies.
+
+| Dataset | Source | Licence | Created | Volume |
+|---|---|---|---|---|
+| Policies and vehicles (`policies.csv`) | Own generator 1.0.0, seed 42 | Own work | At every start, same bytes | 5,000 |
+| First notices of loss (`fnol.json`) | Own generator 1.0.0, seed 42 | Own work | At every start, same bytes | 10,000 |
+| Motor policy wording, claims handling manual (`corpus/`) | Written for this project | Own work | 25 December 2026 | 78 clauses |
+| Repairers | Invented, added by database migration 0007 | Own work | 28 December 2026 | 24 |
+
+`uv run python -m pipelines generate --out data/generated` writes the two files with documented, injected defects ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). In Docker the pipeline does this and loads the policies, vehicles and claims. The two demo users come from `backend/seed/seed_users.py`, the repairers from migration 0007. A sample with 50 policies and 100 claims is in `data/sample/bronze/`.
 
 ## 5. Prerequisites
 Docker with Docker Compose 2.20.3 or newer; Ollama 0.40.25 installed natively ([setup on macOS](docs/runbook/ollama_setup_macos.md), with its two models; only document search and the agent need it); uv for local Python development; Node.js 22.22 or newer for local frontend development.
@@ -136,7 +164,26 @@ The workflow token is read-only, no repository secrets are used, and third-party
 **Agent evaluation** (AC-03, AC-13, [ADR-013](docs/adr/ADR-013-separate-evaluations.md)): `ai/eval/agent_evaluation.py` runs the agent on ten fixed claims in the running application, and a person marks its proposals. The commands are at the top of the file.
 
 ## 9. Deployment
-*Planned.* Local Docker deployment, verified on a clean clone (AC-07).
+Local only, with Docker Compose (section 7). There is no cloud deployment, because the project should work without a paid service.
+
+**What has been checked, and on which version** (28 December 2026):
+
+| Check | Commit | Result |
+|---|---|---|
+| Automatic: CI | `889ad58` | [Passed](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52315631484): 858 Python and 197 frontend tests, images built, smoke test |
+| By hand: browser rehearsal on the MacBook Air M4 | `889ad58` | [Passed](docs/evidence/ac07/README.md#manual-browser-rehearsal-on-the-mac): one claim from the queue to an approved simulated offer. Existing database, no start time or memory measured |
+| Full run on the 8 GB machine, final version | open | Not run yet |
+| Clean clone on the Mac, final version | open | Not run yet |
+
+**Earlier runs, not evidence for the final version.** From a clean clone, 28 December 2026 ([evidence](docs/evidence/ac07/README.md)):
+
+| | 8 GB machine, 2 processors, no graphics chip | MacBook Air M4, 16 GB |
+|---|---:|---:|
+| Commit | `c3986b2` | `68eb45d` |
+| Clean clone to checked application (limit 30 minutes) | 247 s | 76 s |
+| Agent runs with a proposal | 10 of 10, 238 to 329 s | 10 of 10, 14 to 20 s |
+
+After the start, check: `docker compose ps -a` (migrate, pipeline and corpus exited with 0), 10,000 claims in the queue, one answer in the wording chat, one agent run, and one decision as `teamlead1`.
 
 ## 10. RAG evaluation results
 **First run, 27 December 2026.** 20 questions written by the candidate, on a MacBook Air M4 (16 GB) with local models.
@@ -151,17 +198,54 @@ The workflow token is read-only, no repository secrets are used, and third-party
 | Answers correct, marked by the candidate | **12 of 16** | 14 |
 | Answers with only valid citations | 16 of 16 | 16 |
 
+Example: "Is windscreen damage covered under third party only?" is answered with clause PW-D.4 as its source.
+
 The four wrong answers cite the right clause but leave out required facts. Median time 5.3 s. Details in [docs/evidence/ac12/](docs/evidence/ac12/README.md).
 
 ## 11. Screenshots
-Every screen at 1280 and 375 px is in [docs/evidence/m4/](docs/evidence/m4/README.md). The wording chat with real answers is in [docs/evidence/m5/](docs/evidence/m5/README.md). The approval screen follows in Milestone 6.
+From commit `98bc733` with the full data set. Every screen at 1280 and 375 px, from an earlier version, is in [docs/evidence/m4/](docs/evidence/m4/README.md).
 
-![Overview: live work per queue and status, and three charts of the last pipeline run](docs/evidence/m4/overview-1280.png)
+**Claims queue with filters**
+![Claims queue filtered to complex claims](docs/screenshots/queue.png)
+
+**The agent's proposal and the team leader's decision**
+![Claim page with facts, policy, rule results, the agent's proposal, its clauses and steps, and the decision form](docs/screenshots/claim-with-proposal.png)
+
+**After the approval**
+![A referral approved by a team leader, with person, time and reason](docs/screenshots/claim-approved.png)
+
+**Wording chat: an answer with its source, and a declined question**
+![Wording chat](docs/screenshots/wording-chat.png)
+
+**Overview with time targets, as on 1 December 2026**
+![Overview](docs/screenshots/overview.png)
+
+More: [approvals](docs/screenshots/approvals.png), [data quality](docs/screenshots/data-quality.png), [claim page on a phone](docs/screenshots/claim-phone.png).
 
 ## 12. Acknowledgements and AI assistance
-Claude (Anthropic) is used as an architecture mentor, pair programmer and reviewer. Every design decision was reviewed and approved by the candidate, and is recorded in [docs/adr/](docs/adr/README.md). The policy wording and claims manual in `corpus/` were drafted with Claude, then reviewed and edited by the candidate. The candidate wrote the 30 coverage labels and made every decision, with a little AI help to understand the clauses ([details](docs/evidence/ac01/README.md)). Claude wrote the 40 tuning questions for document search. Details will be expanded before submission.
+**How AI was used.** Claude (Anthropic) was the main programmer in this project.
+
+| Area | Claude | Sadique Ul Hussain |
+|---|---|---|
+| Design | Proposed options and wrote the ADRs | Reviewed and approved every design |
+| Code and tests | Wrote most of it. Most commits name Claude as author or co-author | Reviewed the changes and merged every pull request |
+| Business rules | Wrote them from the policy wording | Approved the design, wrote the 30 labels that test them, with a little AI help to understand the clauses ([details](docs/evidence/ac01/README.md)) |
+| Policy wording, claims manual | First draft | Reviewed and edited |
+| Chat evaluation | Wrote 40 tuning questions and the script | Wrote the 20 final questions, ran them, marked the answers |
+| Agent evaluation | Wrote the script and chose the claims by fixed rules | Ran all three runs and set all marks, in the third with help of an AI tool |
+| Documentation | First drafts, screenshots, diagrams | Reviewed and edited |
+
+**Open-source software and models:** React, React Router and Vite (MIT), TypeScript (Apache 2.0), FastAPI, Pydantic, SQLAlchemy, Alembic, PyJWT and LangGraph (MIT), pandas and Uvicorn (BSD-3-Clause), pyarrow and bcrypt (Apache 2.0), psycopg (LGPL-3.0), PostgreSQL and pgvector (PostgreSQL License), nginx (BSD-2-Clause), Ollama (MIT), Qwen3 4B Instruct and nomic-embed-text (Apache 2.0).
 
 ## 13. Known limitations
-- Answers from document search can leave out facts of the cited clause (section 10). The full clause is shown under each answer.
+- **Chat answers can leave out facts** of the cited clause: 12 of 16 were complete, the project's own target was 14. The full clause is shown under each answer.
+- **The agent's next steps can be weak:** 6, 5 and 6 of 10 proposed actions were acceptable, the own target was 8 ([evidence](docs/evidence/ac03/README.md)). Cover, route and amount come from the rules, and a team leader decides.
+- **Slow without a graphics chip:** one minute or more for a question, about five minutes for an agent run.
+- **One backend process, one agent run at a time.** A question during a run waits for the model and can end with an error after 180 seconds.
+- **Synthetic data.** Routes and shares say nothing about real claims. All claims are past their time target today; the Overview screen can show an earlier time.
+- **Photos:** only details are saved, and the server cannot check them. Adding works only on localhost or with HTTPS.
+- **A session ends 30 minutes after sign-in, also during work.** There is no warning, and text that was not saved is lost. Extending it on activity would let a stolen token live longer.
+- **For one computer:** no HTTPS, no limit on login attempts, and a page reload signs out.
+- "Today" is the UTC date, so in India a loss of the same morning is refused until 05:30.
 
-To be filled from measured results; see [implementation status](docs/progress/implementation_status.md).
+More detail: [implementation status](docs/progress/implementation_status.md).

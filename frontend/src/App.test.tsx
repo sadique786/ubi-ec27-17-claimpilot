@@ -244,6 +244,19 @@ describe("claims queue", () => {
     expect(await screen.findByText("Page 1 of 1 (13 claims)")).toBeTruthy();
   });
 
+  it("gives the next user their own menu after a session that ended by itself", async () => {
+    const user = await signInAndWaitForQueue();
+    expect(screen.queryByRole("link", { name: "Approvals" })).toBeNull();
+    backend.failClaimsWith = 401;
+    await user.selectOptions(screen.getByLabelText("Status"), "NEW");
+    await screen.findByText("Your session has ended. Please sign in again.");
+    backend.failClaimsWith = null;
+    backend.role = "team_leader";
+    await signIn();
+    expect(await screen.findByRole("link", { name: "Approvals" })).toBeTruthy();
+    expect(screen.getByText("handler1 (Team leader)")).toBeTruthy();
+  });
+
   it("shows the server's safe message with the request ID, and retries", async () => {
     backend.failClaimsWith = 500;
     renderApp("/login");

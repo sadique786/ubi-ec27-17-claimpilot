@@ -75,6 +75,7 @@ sequenceDiagram
 ## Design choices
 
 - **Token in memory, not localStorage.** Script injected into the page (XSS) cannot read it from storage, and it disappears when the tab closes. The cost: a page reload signs the user out. Tokens last 30 minutes, so this is acceptable for an internal claims tool.
+- **A session ends 30 minutes after sign-in, also during work.** There is no warning, and text that was not saved is lost. Extending it on activity would let a stolen token live longer, because a single token cannot be cancelled; that is left for later.
 - **Same-origin API calls.** The app calls `/api/v1`; the Vite dev server (and nginx in Docker, M1.6) forwards `/api` to the backend, so no CORS is needed. `VITE_API_BASE_URL` can point the bundle at another origin; it is build-time and public, never a secret.
 - **Money is formatted from the string** (`"4137.50"` → £4,137.50). `Intl.NumberFormat` accepts a decimal string and keeps every digit; JavaScript numbers are binary floats.
 - **Filters and page live in the URL** (`/claims?status=NEW&page=2`). Values read from the URL are checked against the lists in `types.ts`; unknown ones are ignored.
