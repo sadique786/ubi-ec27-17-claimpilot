@@ -203,7 +203,7 @@ Proposals of the agent, and a team leader's decision on them ([ADR-008](../adr/A
 - **409:** the agent is already working on this claim, a proposal waits for a decision, the claim is decided, or the rules have not run on it yet.
 - The claim is `UNDER_TRIAGE` during the run and `AWAITING_APPROVAL` after a proposal. After a run without one it is open again: `NEW`, or `INFO_REQUESTED` if the last decision asked for information. `workflow.latest_run_id` in `GET /claims/{claim_id}` names the newest run.
 - The history of the claim gets `AGENT_RUN_STARTED`, then `AGENT_RUN_COMPLETED` or `AGENT_RUN_FAILED`. The last two have no person: the system wrote them.
-- One run may take three minutes (`AGENT_TIME_LIMIT_SECONDS` in `.env`, 30 to 900). Waiting for other runs does not count. While a run works, `/chat` can wait for the model and may end with 503.
+- One run may take ten minutes (`AGENT_TIME_LIMIT_SECONDS` in `.env`, 30 to 900). Waiting for other runs does not count. While a run works, `/chat` can wait for the model and may end with 503.
 
 ## Tokens
 

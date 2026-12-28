@@ -9,11 +9,6 @@ name: 8 GB measurement
 
 on:
   workflow_dispatch:
-    inputs:
-      agent_time_limit:
-        description: Seconds that one agent run may take (the application's default is 180)
-        default: "600"
-        required: true
 
 permissions:
   contents: read
@@ -65,11 +60,8 @@ jobs:
           ollama pull nomic-embed-text
 
       - name: Start the ClaimPilot stack (and check it)
-        env:
-          TIME_LIMIT: ${{ inputs.agent_time_limit }}
         run: |
           ./infra/make-env.sh
-          sed -i "s/^AGENT_TIME_LIMIT_SECONDS=.*/AGENT_TIME_LIMIT_SECONDS=$TIME_LIMIT/" .env
           ./infra/smoke-test.sh
           echo "Clean machine to checked stack, with Ollama and both models: $(($(date +%s) - $(stat -c %Y "$MEASURE_DIR/capacity.env"))) seconds" \
               | tee -a "$GITHUB_STEP_SUMMARY"
@@ -81,6 +73,18 @@ jobs:
           uv run python -m ai.eval.agent_evaluation run --first 5001 --out "$MEASURE_DIR/agent" \
               --ollama-url "http://$OLLAMA_HOST" \
               --machine "GitHub runner, 8 GB, 2 CPU, no GPU"
+
+      - name: Three questions about the documents
+        run: |
+          password="$(grep '^SEED_HANDLER_PASSWORD=' .env.migrate | cut -d= -f2-)"
+          token="$(curl -fsS --data-urlencode username=handler1 --data-urlencode "password=$password" \
+              http://127.0.0.1:8080/api/v1/auth/token | jq -r .access_token)"
+          for topic in theft fire vandalism; do
+              curl -s -o /dev/null -w "Question about $topic: status %{http_code}, %{time_total} s\n" \
+                  -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+                  -d "{\"question\": \"Is $topic covered?\"}" http://127.0.0.1:8080/api/v1/chat \
+                  | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Stop monitor and summarise
         if: always()
