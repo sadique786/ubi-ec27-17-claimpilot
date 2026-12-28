@@ -29,6 +29,7 @@ ACCESS = {  # no login, handler, team leader
     ("GET", "/api/v1/claims/{claim_id}/audit"): BOTH_ROLES,
     ("GET", "/api/v1/claims/{claim_id}/photos"): BOTH_ROLES,
     ("POST", "/api/v1/claims/{claim_id}/photos"): (401, 201, 201),
+    ("GET", "/api/v1/claims/{claim_id}/repairers"): BOTH_ROLES,
     ("POST", "/api/v1/claims/{claim_id}/triage"): (401, 202, 202),
     ("GET", "/api/v1/agent-runs/{run_id}"): BOTH_ROLES,
     ("GET", "/api/v1/policies/{policy_no}"): BOTH_ROLES,

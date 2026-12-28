@@ -252,6 +252,17 @@ export interface ClaimPhotos {
   items: Photo[]; // oldest first
 }
 
+export interface SuggestedRepairer {
+  id: number;
+  name: string;
+  reasons: string[];
+}
+
+export interface RepairerSuggestion {
+  items: SuggestedRepairer[]; // best first, at most 3
+  none_because: string | null; // set exactly when there is no suggestion
+}
+
 // One count of GET /api/v1/metrics/workload. `queue` is where the claims are now: the
 // approved decision, or the suggested route while there is none.
 export interface WorkloadItem {

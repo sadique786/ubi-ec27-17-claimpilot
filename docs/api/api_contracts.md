@@ -27,6 +27,7 @@ Base path `/api/v1` (except `/health`). Interactive docs at `/docs` (Swagger) ar
 | GET `/api/v1/pipeline/runs` | team leader | Run history, newest first, paginated |
 | POST `/api/v1/chat` | any role | One question about the policy wording or the claims manual, answered with its sources |
 | GET, POST `/api/v1/claims/{claim_id}/photos` | any role | The details of a claim's photos; add one. The photo itself is never sent |
+| GET `/api/v1/claims/{claim_id}/repairers` | any role | Up to three repairers for the damage to the insured car, advice only |
 | POST `/api/v1/claims/{claim_id}/triage` | any role | Start the triage agent on one claim |
 | GET `/api/v1/agent-runs/{run_id}` | any role | One run of the agent: every step, the proposal and the decision |
 | GET `/api/v1/recommendations` | team leader | Proposals that wait for a decision, oldest first, paginated |
@@ -107,6 +108,21 @@ GET answers 200 and POST 201, both with all photos of the claim, oldest first: `
 - **409:** the claim already has a photo with this checksum, or ten photos. Requests for one claim take turns, so two at the same moment cannot pass the limit.
 - An entry can be added in every status of the claim, also after the decision. It cannot be changed or deleted, and it does not change the rules, the route or the agent. The claim's history gets an entry `PHOTO_DETAILS_ADDED`.
 - **Known limit:** the server never sees the file, so it cannot check that type, size and checksum are true. A real upload would check the content on the server.
+
+### GET /api/v1/claims/{claim_id}/repairers
+
+A suggestion (FR-G03) from 24 invented repairers. The rules are in `core/repairers.py`.
+
+```json
+{"items": [{"id": 7, "name": "Sample Bodyshop 07",
+            "reasons": ["Repairs bodywork", "Specialist for BMW", "Can start in 7 days"]}],
+ "none_because": null}
+```
+
+- **Who is suggested:** repairers that do the kind of work (bodywork, glass, fire and flood) on this make. Specialists for the make come first, then the earliest start, then the lowest `id`. At most three.
+- **No suggestion:** `items` is empty and `none_because` gives the reason. This is the answer for a claim that was referred to the special investigations unit, a theft, an injury, damage to the insured car that is not covered or not clear yet, and an estimate above the value of the car. The last one does not count with a third party, because the one estimate can include their loss.
+- It is calculated on every call. Nothing is saved, booked or sent, and the agent does not use it.
+- **Known limits:** claims have no address, so distance cannot count. The start times are fixed sample values.
 
 ### POST /api/v1/claims/fnol
 

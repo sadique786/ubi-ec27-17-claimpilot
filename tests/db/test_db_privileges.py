@@ -89,6 +89,9 @@ APP_FORBIDDEN = {
     "delete runs": "DELETE FROM agent_runs",
     "change photo details": "UPDATE claim_photos SET caption = 'x'",
     "delete photo details": "DELETE FROM claim_photos",
+    "add a repairer": "INSERT INTO repairers VALUES (99, 'x', 'GLASS', '{}', 1)",
+    "change repairers": "UPDATE repairers SET start_in_days = 0",
+    "delete repairers": "DELETE FROM repairers",
 }
 
 
@@ -101,6 +104,7 @@ APP_READS = (
     *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),
     *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),
     *("chunks", "agent_runs", "agent_steps", "recommendations", "claim_photos"),
+    "repairers",
 )
 
 
@@ -166,6 +170,7 @@ PIPELINE_FORBIDDEN = {
     "read runs": "SELECT * FROM agent_runs",
     "read steps": "SELECT * FROM agent_steps",
     "read photo details": "SELECT * FROM claim_photos",
+    "read repairers": "SELECT * FROM repairers",
     "add photo details": "INSERT INTO claim_photos (claim_id) VALUES ('x')",
     "set the deciding recommendation": "UPDATE claims SET decided_recommendation_id = 1",
 }

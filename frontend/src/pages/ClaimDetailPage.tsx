@@ -19,6 +19,7 @@ import { DecisionForm } from "../components/DecisionForm";
 import { Fact } from "../components/Fact";
 import { Pager } from "../components/Pager";
 import { PhotosPanel } from "../components/PhotosPanel";
+import { RepairersPanel } from "../components/RepairersPanel";
 import { RequestState } from "../components/RequestState";
 import {
   COVER_LABELS,
@@ -89,6 +90,8 @@ export function ClaimDetailPage() {
             <AgentPanel detail={state.data} onChange={refresh} />
             <WorkflowPanel workflow={state.data.workflow} />
           </div>
+          {/* A referral to investigations ends the suggestion, so it follows the version. */}
+          <RepairersPanel key={state.data.workflow.version} claimId={claimId} />
           <PhotosPanel claimId={claimId} onAdded={() => setPhotosAdded((count) => count + 1)} />
           {/* A new version of the claim or a photo has a new entry: the history starts again. */}
           <History key={`${state.data.workflow.version}-${photosAdded}`} claimId={claimId} />

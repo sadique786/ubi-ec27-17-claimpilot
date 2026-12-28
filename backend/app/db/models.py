@@ -241,6 +241,18 @@ class ClaimPhoto(Base):
     added_at: Mapped[datetime]
 
 
+class Repairer(Base):
+    """Invented reference data from migration 0007. The app role can read only."""
+
+    __tablename__ = "repairers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    work: Mapped[str]
+    makes: Mapped[list[str]] = mapped_column(ARRAY(Text))  # empty: all makes
+    start_in_days: Mapped[int]
+
+
 class AuditEntry(Base):
     """Append-only history. The app role can insert and read, never change."""
 

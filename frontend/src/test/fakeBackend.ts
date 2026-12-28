@@ -18,6 +18,7 @@ import type {
   QualityReport,
   QueueMetrics,
   Recommendation,
+  RepairerSuggestion,
   Role,
   SlaMetrics,
   WaitingItem,
@@ -315,6 +316,24 @@ export function sampleHistory(): AuditItem[] {
   ];
 }
 
+export function sampleRepairers(): RepairerSuggestion {
+  return {
+    items: [
+      {
+        id: 7,
+        name: "Sample Bodyshop 07",
+        reasons: ["Repairs bodywork", "Specialist for BMW", "Can start in 7 days"],
+      },
+      {
+        id: 1,
+        name: "Sample Bodyshop 01",
+        reasons: ["Repairs bodywork", "Works on all makes", "Can start in 4 days"],
+      },
+    ],
+    none_because: null,
+  };
+}
+
 export function samplePhotos(): ClaimPhotos {
   return {
     items: [
@@ -446,6 +465,7 @@ export interface FakeBackend {
   detail: ClaimDetail;
   history: AuditItem[];
   photos: ClaimPhotos;
+  repairers: RepairerSuggestion;
   // The next POSTs of a photo fail like this, one entry each. Then they succeed.
   photoProblems: { status: number; message: string }[];
   // The next POSTs of a new claim fail like this, one entry each. Then they succeed.
@@ -477,6 +497,7 @@ export function installFakeBackend(): FakeBackend {
     detail: sampleDetail(),
     history: [],
     photos: { items: [] },
+    repairers: { items: [], none_because: "The car was stolen." },
     photoProblems: [],
     fnolProblems: [],
     chatReplies: [],
@@ -581,6 +602,10 @@ export function installFakeBackend(): FakeBackend {
 
     if (url.pathname === "/api/v1/claims/CLM-S-0001") {
       return json(200, state.detail);
+    }
+
+    if (/^\/api\/v1\/claims\/[^/]+\/repairers$/.test(url.pathname)) {
+      return json(200, state.repairers);
     }
 
     if (/^\/api\/v1\/claims\/[^/]+\/photos$/.test(url.pathname)) {
