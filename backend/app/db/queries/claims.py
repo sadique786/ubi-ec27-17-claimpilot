@@ -5,11 +5,13 @@ claims, so a decision shows at once without touching Gold.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import Row, Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.db.models import AgentRun, AuditEntry, Claim, TriagedClaim, TriageScore, User
+from backend.app.db.queries.sla import sla_state
 
 SORT_ORDERS = {
     "newest": TriagedClaim.reported_at.desc(),
@@ -26,6 +28,8 @@ class ClaimFilters:
     route: str | None = None
     cover_type: str | None = None
     q: str | None = None
+    sla: str | None = None  # needs as_of
+    as_of: datetime | None = None  # leaves out claims reported later
 
 
 def _queue(columns: tuple, filters: ClaimFilters) -> Select:
@@ -42,6 +46,10 @@ def _queue(columns: tuple, filters: ClaimFilters) -> Select:
         TriagedClaim, Claim, TriagedClaim.claim_id == Claim.claim_id
     )
     statement = statement.where(*(column == value for column, value in exact if value is not None))
+    if filters.as_of:
+        statement = statement.where(TriagedClaim.reported_at <= filters.as_of)
+        if filters.sla:
+            statement = statement.where(sla_state(filters.as_of) == filters.sla)
     if filters.q:
         # autoescape: % and _ typed by the user are ordinary characters, not wildcards.
         registration = func.replace(TriagedClaim.vehicle_registration, " ", "")

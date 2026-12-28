@@ -15,7 +15,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | M4 Frontend | 26 Dec (planned 17 to 19 Dec) | Verified: exit criteria met, see the M4 review below |
 | M5 RAG + evaluation | 26 to 28 Dec (planned 20 to 22 Dec) | Built. AC-12 tested, 4 of 4 unanswerable questions declined. **Our own target for complete answers failed** (12 of 16, 14 needed), see the M5 review below |
 | M6 Agent + approval | 26 to 28 Dec (planned 23 to 26 Dec) | Built, exit criteria met. AC-03, AC-04 and AC-13 tested. **Our own target for acceptable actions failed** (6 of 10, 8 needed), see the M6 review below |
-| M7 Acceptance evidence | from 28 Dec (planned 27 to 28 Dec) | In progress: first full rehearsal with Docker and Ollama |
+| M7 Acceptance evidence | from 28 Dec (planned 27 to 28 Dec) | In progress: first full runs with Docker and Ollama done on both machines, the final rehearsal is open |
 | M8 Docs + deck | 29 to 30 Dec | Planned |
 
 ## M1 modules
@@ -199,6 +199,14 @@ M6 exit criteria: tests of the agent with a scripted model, one real run from st
 | Small gaps to the wording of the assignment: `docker-compose.yml` in the main folder, `--entity` for the pipeline, pipeline log on standard output, unused setting `LLM_PROVIDER` removed, outdated comments and documents corrected. nginx starts again with the backend. The 8 GB workflow runs the full stack | Tested (local) | 2026-12-28, Claude's workspace: all 790 Python tests passed, run in three parts (422 unit and acceptance, 251 API, 117 database); 4 of them are new. Ruff clean, 3/3 import contracts kept. No frontend file changed. **First run in real containers here, with a real Ollama** (4 processor cores, 16 GB, no GPU): a fresh clone started with `docker compose up` in 47 seconds with the images already built (building them took another 29 seconds), and every one-shot job ended with 0. The smoke test passed twice; with an empty database it took 79 seconds, and the question was answered. **Rebuild:** with the old file, the API failed after the backend was rebuilt (twice of two); with the new one it answered (twice of two). **Load:** three agent runs in 67 to 105 seconds, and a question asked during the third was answered after 26 seconds. The containers and Ollama used 5.1 GB at most, 4.8 GB of it Ollama. The first question after a cold start timed out after 90 seconds, because the model was still loading. A policies-only run on the full data changed no claim. Merged in PR #48 |
 | First full run on the Mac and on a real 8 GB machine; time limits raised to 10 minutes for the agent (ADR-006, amendment 1) and 180 seconds for the chat (ADR-012, amendment 1); memory monitor repaired | Tested (local). **Final rehearsal open** | 2026-12-28: the 8 GB machine (`c3986b2`) and the Mac (`68eb45d`) start from a clean clone and pass the smoke test, in 247 and 76 seconds, and ten of ten agent runs ended with a proposal on each ([result](../evidence/ac07/README.md)). On the 8 GB machine the old limits were too short. **The version with the 180-second limit has not been run on either machine.** Its checks, in Claude's workspace: 791 Python tests passed, one of them new (422 unit and acceptance, 369 API and database), backend coverage 98%, 166 frontend tests, ruff, 3/3 import contracts, `tsc`, ESLint and the frontend build clean, smoke test in Docker passed. With a stand-in for Ollama that never answers, a question through nginx ended with the backend's own 503 and message after 180.1 seconds |
 
+## Good-to-have features
+
+They started after the first full rehearsal, in the order SLA, photo metadata, repairer suggestion.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| FR-G02 SLA tracking per queue: time targets on the Overview screen, now or at a chosen earlier time, and as a filter of the queue. No migration, no new package | Tested (local) | 2026-12-28, Claude's workspace: 807 Python tests passed, 16 of them new (422 unit and acceptance, 385 API and database), backend coverage 98%; 180 frontend tests passed, 14 of them new; ruff, 3/3 import contracts, `tsc`, ESLint and the frontend build clean. A small fix in `vite.config.ts`: after a change to `openapi.json`, a repeated local `npm test` refused to read it. New tests: exactly due and one second late, decided in time and late, rejected, only the first decision, future time, and the numbers of the table equal the claims that the filter finds. On the full data set at 1 December 2026, 12:00 UTC, the query gives the numbers worked out before it was written: 9,927 claims, 9,775 overdue, 23 due within 24 hours. In Docker with 10,000 claims the smoke test passed, the table took about 23 ms and the filtered queue at most 90 ms. Checked in a real browser at 375 and 1280 px |
+
 ## Decisions made during M1 to M6
 
 | Date | Decision | Approved by |
@@ -227,6 +235,7 @@ M6 exit criteria: tests of the agent with a scripted model, one real run from st
 | 2026-12-27 | Order of work: the final document search evaluation runs before any Milestone 6 change is merged; optional features start only after Milestone 6 and a first full rehearsal with Docker and Ollama. Additions to Milestone 6: an index on `claims.disposition`; the panel with the agent's steps on the claim page and on the chat page; an audit row when a run starts, succeeds and fails; the time limit of a run is a setting. | Sadique Ul Hussain |
 | 2026-12-27 | A `docker-compose.yml` in the main folder includes `infra/compose.yaml`, so that the plain `docker compose up` of the assignment works (adds to the decision of 2026-12-05); `--entity all` or `policies` for the pipeline, but not `claims`, because a claim always needs its policy; pipeline log on standard output. | Sadique Ul Hussain |
 | 2026-12-28 | No more tuning of the agent after run 3; the full rehearsal starts. | Sadique Ul Hussain |
+| 2026-12-28 | SLA tracking: the clock stops at the first proposal that a team leader approves or overrides, a request for information included; a claim counts under the route of the rules, so SIU has no row; the present time is the default and an earlier time can be chosen. | Sadique Ul Hussain |
 
 ## Known gaps and open items
 

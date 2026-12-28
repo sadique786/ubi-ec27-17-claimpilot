@@ -1,5 +1,5 @@
 // Small display helpers. They only change how values look, never the values themselves.
-import type { Action, CoverageResult, CoverType, Role, Route } from "./api/types";
+import type { Action, CoverageResult, CoverType, Role, Route, SlaState } from "./api/types";
 
 // "AWAITING_APPROVAL" -> "Awaiting approval", "third_party_injury" -> "Third party injury",
 // "SIU_REFERRAL" -> "SIU referral" (an abbreviation: special investigations unit)
@@ -16,6 +16,14 @@ export const COVER_LABELS: Record<CoverType, string> = {
   TPO: "Third party",
   TPFT: "Third party, fire, theft",
   COMP: "Comprehensive",
+};
+
+export const SLA_LABELS: Record<SlaState, string> = {
+  OVERDUE: "Overdue",
+  DUE_SOON: "Due within 24 hours",
+  DUE_LATER: "Due later",
+  DECIDED_IN_TIME: "Decided in time",
+  DECIDED_LATE: "Decided late",
 };
 
 export const COVERAGE_LABELS: Record<CoverageResult, string> = {

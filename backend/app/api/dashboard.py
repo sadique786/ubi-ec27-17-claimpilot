@@ -1,13 +1,13 @@
 """Dashboard numbers. Each response says what it measures and when.
 
-/metrics/queues comes from the last published pipeline run; /metrics/workload is counted
-live. A claim captured online is in the workload at once, and in the batch metrics after
-the next run.
+/metrics/queues comes from the last published pipeline run; /metrics/workload and
+/metrics/sla are counted live. A claim captured online is in the live counts at once, and
+in the batch metrics after the next run.
 """
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -19,12 +19,16 @@ from backend.app.api.claims import (
     FromRow,
     LossType,
     Page,
+    ReferenceTime,
     Route,
     Size,
+    SlaState,
 )
 from backend.app.api.deps import SessionDep, get_current_user, require_role
 from backend.app.db.queries import dashboard
+from backend.app.db.queries.sla import sla_counts
 from backend.app.errors import error_responses
+from core.triage import TARGET_DAYS
 
 router = APIRouter(
     tags=["dashboard"],
@@ -72,6 +76,22 @@ class Workload(BaseModel):
     as_of: datetime
     total_claims: int
     items: list[WorkloadItem]
+
+
+class QueueSla(BaseModel):
+    queue: Route  # where the claims wait for their first decision: the route of the rules
+    target_days: int
+    overdue: int
+    due_soon: int  # within the next 24 hours
+    due_later: int
+    decided_in_time: int
+    decided_late: int
+
+
+class SlaMetrics(BaseModel):
+    as_of: datetime
+    total_claims: int  # reported until as_of; each is counted once in items
+    items: list[QueueSla]
 
 
 class RunSummary(FromRow):
@@ -137,6 +157,25 @@ def read_workload(session: SessionDep) -> Workload:
         as_of=datetime.now(UTC),
         total_claims=sum(row.claim_count for row in rows),
         items=[WorkloadItem.model_validate(row) for row in rows],
+    )
+
+
+@router.get("/metrics/sla", response_model=SlaMetrics, responses=error_responses(422))
+def read_sla(session: SessionDep, as_of: ReferenceTime = None) -> SlaMetrics:
+    """Time targets of the first decision per queue, now or at an earlier time."""
+    as_of = as_of or datetime.now(UTC)
+    counts = {(row.queue, row.state): row.claim_count for row in sla_counts(session, as_of)}
+    return SlaMetrics(
+        as_of=as_of,
+        total_claims=sum(counts.values()),
+        items=[
+            QueueSla(
+                queue=route,
+                target_days=days,
+                **{state.lower(): counts.get((route, state), 0) for state in get_args(SlaState)},
+            )
+            for route, days in TARGET_DAYS.items()
+        ],
     )
 
 

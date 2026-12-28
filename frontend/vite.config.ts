@@ -13,6 +13,9 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       proxy: { "/api": backendUrl },
+      // contract.test.ts reads openapi.json. Without this, Vitest refuses the file after a
+      // change to it, as long as the test itself comes from its cache.
+      fs: { allow: [".", "../docs/api"] },
     },
     test: {
       environment: "jsdom",

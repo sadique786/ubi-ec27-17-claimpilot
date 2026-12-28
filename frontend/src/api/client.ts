@@ -15,6 +15,7 @@ import type {
   NewClaim,
   Recommendation,
   Route,
+  SlaState,
   SortOrder,
   Token,
 } from "./types";
@@ -157,6 +158,12 @@ export function readPage(text: string | null): number {
   return Math.min(MAX_PAGE, Math.max(1, page));
 }
 
+// Reads a reference time from a URL: a UTC time such as 2026-12-01T12:00:00Z, or null.
+export function readAsOf(text: string | null): string | null {
+  const valid = text !== null && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(text);
+  return valid && !Number.isNaN(Date.parse(text)) ? text : null;
+}
+
 // What the queue can be narrowed by. null (or "" for the search text) means "not used".
 export interface ClaimFilters {
   queue: Disposition | null;
@@ -164,6 +171,8 @@ export interface ClaimFilters {
   status: ClaimStatus | null;
   lossType: LossType | null;
   coverType: CoverType | null;
+  sla: SlaState | null;
+  asOf: string | null; // the claims as they were at this time
   search: string;
   sort: SortOrder;
   page: number;
@@ -177,6 +186,8 @@ export function claimsPath(filters: ClaimFilters): string {
   if (filters.status) query.set("status", filters.status);
   if (filters.lossType) query.set("loss_type", filters.lossType);
   if (filters.coverType) query.set("cover_type", filters.coverType);
+  if (filters.sla) query.set("sla", filters.sla);
+  if (filters.asOf) query.set("as_of", filters.asOf);
   if (filters.search) query.set("q", filters.search);
   if (filters.sort !== "newest") query.set("sort", filters.sort); // the API's default
   return `/claims?${query.toString()}`;

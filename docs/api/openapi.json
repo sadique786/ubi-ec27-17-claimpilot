@@ -313,6 +313,31 @@
             "description": "Part of a claim ID, policy number or registration"
           },
           {
+            "name": "sla",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "OVERDUE",
+                    "DUE_SOON",
+                    "DUE_LATER",
+                    "DECIDED_IN_TIME",
+                    "DECIDED_LATE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Time target of the first decision, at as_of or else now",
+              "title": "Sla"
+            },
+            "description": "Time target of the first decision, at as_of or else now"
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -350,6 +375,25 @@
               "default": 25,
               "title": "Size"
             }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out reports, and for sla decisions, after this time (with zone)",
+              "title": "As Of"
+            },
+            "description": "Leave out reports, and for sla decisions, after this time (with zone)"
           }
         ],
         "responses": {
@@ -1082,6 +1126,94 @@
             "OAuth2PasswordBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/metrics/sla": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Read Sla",
+        "description": "Time targets of the first decision per queue, now or at an earlier time.",
+        "operationId": "read_sla_api_v1_metrics_sla_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Leave out reports, and for sla decisions, after this time (with zone)",
+              "title": "As Of"
+            },
+            "description": "Leave out reports, and for sla decisions, after this time (with zone)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlaMetrics"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/data-quality/latest": {
@@ -3282,6 +3414,54 @@
         ],
         "title": "QueueMetrics"
       },
+      "QueueSla": {
+        "properties": {
+          "queue": {
+            "type": "string",
+            "enum": [
+              "FAST_TRACK",
+              "STANDARD",
+              "COMPLEX"
+            ],
+            "title": "Queue"
+          },
+          "target_days": {
+            "type": "integer",
+            "title": "Target Days"
+          },
+          "overdue": {
+            "type": "integer",
+            "title": "Overdue"
+          },
+          "due_soon": {
+            "type": "integer",
+            "title": "Due Soon"
+          },
+          "due_later": {
+            "type": "integer",
+            "title": "Due Later"
+          },
+          "decided_in_time": {
+            "type": "integer",
+            "title": "Decided In Time"
+          },
+          "decided_late": {
+            "type": "integer",
+            "title": "Decided Late"
+          }
+        },
+        "type": "object",
+        "required": [
+          "queue",
+          "target_days",
+          "overdue",
+          "due_soon",
+          "due_later",
+          "decided_in_time",
+          "decided_late"
+        ],
+        "title": "QueueSla"
+      },
       "RecommendationOut": {
         "properties": {
           "id": {
@@ -3658,6 +3838,33 @@
           "similarity"
         ],
         "title": "SearchedClause"
+      },
+      "SlaMetrics": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "total_claims": {
+            "type": "integer",
+            "title": "Total Claims"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QueueSla"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "total_claims",
+          "items"
+        ],
+        "title": "SlaMetrics"
       },
       "Token": {
         "properties": {

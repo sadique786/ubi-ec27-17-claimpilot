@@ -27,6 +27,7 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 - [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations (built; some answers leave out facts)
 - [ ] FR-M06 – Claims triage agent: coverage check and next steps (built; some next steps are weak)
 - [x] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
+- [x] FR-G02 – SLA tracking per queue: overdue, due soon and decided in time. The synthetic claims end on 1 December 2026, so all of them are overdue today; the Overview screen can also show an earlier time
 
 ## 4. Datasets
 All data is synthetic, so no source URL, licence or download date applies. The seeded generator (version 1.0.0, seed 42) writes 5,000 policies and 10,000 FNOL records with documented, injected defects: `uv run python -m pipelines generate --out data/generated` ([details](docs/data-engineering/pipeline.md#synthetic-data-generator-fr-m01-ac-06)). A 50-policy, 100-claim sample is committed in `data/sample/bronze/`.
