@@ -46,7 +46,12 @@ Sadique then worked through the application in the browser. The report with nine
 | `handler1` opens the Approvals page, 18:08 | Refused with 403. The request ID on the screen is the one in the log | Screenshot, log |
 | Queue filters | 965 requests, the slowest 107 ms. Time-target filter: 10 requests, the slowest 53 ms | [AC-05](../ac05/README.md) |
 
-**Limits of this rehearsal:** in the phone layout only the Approvals page was seen, with the refusal. The pictures of the queue and a claim are from a wider window. Both have [pictures at 375 pixels](../m4/README.md) from Milestone 4, an earlier version. The memory on the Mac was not measured.
+**Limits of this rehearsal:** in the phone layout only the Approvals page was seen, with the refusal. The memory on the Mac was not measured.
+
+**Checked separately, not in the clean clone:** on the same day, 20:11 to 20:15, Sadique opened the installation of the [manual browser rehearsal](#manual-browser-rehearsal-on-the-mac) below. It runs `889ad58`, which has the same application code as `5b5d272`: only documents and two test files changed between them. The pictures and the log are kept outside the repository too.
+
+- **Phone layout:** the queue, a claim, the Overview and the wording chat are shown in one column with the Menu button, and nothing is cut off. The window was 492 pixels wide, not 375. [Pictures at 375 pixels](../m4/README.md) are from Milestone 4, an earlier version.
+- **Log of the frontend container (nginx),** 15:11 to 20:15: 1,597 requests, of which 1,384 are Docker's own health checks. There is no server error. Twelve requests were refused with 401: eleven sign-ins, and one request after the end of a session (see [below](#manual-browser-rehearsal-on-the-mac)).
 
 ## Earlier runs
 
@@ -93,5 +98,5 @@ The agent runs on both machines only measure time. They are not part of the eval
 | Decision by `teamlead1` at 16:10 | Approved. The claim is decided, and the history has the entry |
 
 - **Reported, without output in the report:** the commit, the state of the containers, and the connection to Ollama.
-- **Session:** `handler1` was signed out during the work, between 15:52 and 15:57. The sign-in time was not recorded. The times fit the [fixed limit of 30 minutes](../../api/api_contracts.md#tokens), which is intended.
-- **Not checked in this rehearsal:** wording chat, a new claim, a refused handler (403), a rejected or changed proposal, queue timing, small screens.
+- **Session:** `handler1` was signed out during the work, between 15:52 and 15:57. The log of the frontend container shows why: sign-in at 15:24:40, the start of the agent refused with 401 at 15:55:18, which is 30 minutes and 38 seconds later, and a new sign-in at 15:57:07. This is the [fixed limit of 30 minutes](../../api/api_contracts.md#tokens), which is intended.
+- **Not checked in this rehearsal:** wording chat, a new claim, a refused handler (403), a rejected or changed proposal, queue timing, small screens. The small screens were looked at later, see [above](#mac-clean-clone).

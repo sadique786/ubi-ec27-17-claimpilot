@@ -21,7 +21,7 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | AC-05 | Queue filters under 2 s | Gold indexes + paginated query | [Timing logs](../evidence/ac05/README.md): 107 ms at most on the Mac with Docker (`5b5d272`). The time-target filter: 53 ms at most | M3, M7 | Tested at `5b5d272` |
 | AC-06 | Same seed and inputs give identical outputs | pipelines/generate | CI SHA-256 comparison of two runs | M2 | Tested |
 | AC-07 | Clean clone to running stack, 8 GB laptop, 30 min | infra/ + README | [Full runs at `5b5d272`](../evidence/ac07/README.md): 214 s on a real 8 GB machine (a server, not a laptop), 85 s on the Mac | M1 (first), M7 (final) | Tested at `5b5d272` |
-| AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history; green on `5b5d272` (run 52339933612) and `dd09a90` (run 52356940561), final commit still open | M1 onward | In progress |
+| AC-08 | CI lint + tests on every push and PR, green at the end | .github/workflows/ci.yml | Actions history; green on `5b5d272` (run 52339933612), `dd09a90` (run 52356940561) and `7c9a27e` (run 52365214335), final commit still open | M1 onward | In progress |
 | AC-09 | Backend line coverage at least 60% | tests/ | pytest-cov in CI (gate in ci.yml from M1.7): 98%, run 52356940561 on `dd09a90` | M3 onward | Tested |
 | AC-10 | Swagger lists every endpoint with schemas | Routers + Pydantic models | OpenAPI snapshot test ([openapi.json](../api/openapi.json)) | M3 | Tested |
 | AC-11 | 401 unauthenticated, 403 wrong role | Auth dependencies | Default-deny route test + role matrix | M3, M6.1 (approval endpoints) | Tested |
@@ -31,12 +31,12 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | NFR-1 | No protected attributes in scoring | core/triage, core/indicators | Test: score unchanged when driver_age varies | M2 | Tested |
 | NFR-2 | JSON logs with request ID; consistent error schema | Backend middleware + handler | Log and error-shape tests | M3 | Tested |
 | NFR-3 | Env-based config; API URL from env | Settings classes; frontend calls same-origin /api, optional VITE_API_BASE_URL | Startup validation test | M1 | Tested |
-| NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; [screenshots](../evidence/m4/README.md) at both widths, [chat](../evidence/m5/README.md) included. The approval screen is added in M6 | M4 | Tested |
-| NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | Planned |
+| NFR-4 | Responsive at 375 and 1280 px; loading/empty/error states | frontend/ | Component tests; [screenshots](../evidence/m4/README.md) at both widths, [chat](../evidence/m5/README.md) included. After M6, the phone layout was [seen on the Mac](../evidence/ac07/README.md#mac-clean-clone) at 492 px; Approvals only with the refusal of a handler | M4 | Tested |
+| NFR-5 | Business impact measured or labelled as estimate | Deck, README | Review against evidence files | M8 | In progress |
 | ER-A | One transformation implementation, two hosts | pipelines.process_fnol | Batch vs FNOL Gold row hash equal; claim sent through the API, then a batch run | M2 | Tested |
 | ER-B | Alembic owns all DDL | backend/migrations | Migrate empty DB to head in CI: run 52356940561 on `dd09a90` | M1 onward | Tested |
 | ER-C | Agent has no DB write path | ai/ takes plain functions; agent_tools.py + services/agent_runs.py | Import contract; read-only transactions; tests/api/test_agent_tools.py: a whole run changes nothing | M6 | Tested (the services save the proposal; the agent only returns it) |
-| ER-D | No circular imports | import-linter contracts | CI step: 3 contracts kept, run 52356940561 on `dd09a90` | M1 onward | Tested |
+| ER-D | No circular imports between the packages | import-linter contracts | CI step: 3 contracts kept, run 52356940561 on `dd09a90` | M1 onward | Tested |
 | ER-E | Idempotent, checksummed files; transactional PostgreSQL publish | pipelines/publish | Double-run and failure-injection tests | M2 | Tested |
 | ER-F | Security controls on every protected route and in the database (runtime role cannot alter schema, disable triggers or change audit history) | backend security | Security test suite + DB privilege tests + startup role check | M3, M6.1 (approval endpoints) | Tested |
 | ER-G | Untrusted context, citation verification | ai/rag | `test_rag_answer.py`: orders in a question or clause, made-up clause, invalid citation, invented number, unusable reply | M5 | Tested |

@@ -179,7 +179,7 @@ Local only, with Docker Compose (section 7). There is no cloud deployment, becau
 | Lowest free memory | 2,252 MB | not measured |
 
 - **Automatic checks** on the same commit [passed](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52339933612): 859 Python and 198 frontend tests, images built, smoke test.
-- **By hand on the Mac:** a new claim, a chat question, two agent runs, one approval, one rejection, saved photo details, the time targets on the Overview, and a handler who is refused on the Approvals page. Only that page was seen in the phone layout.
+- **By hand on the Mac:** a new claim, a chat question, two agent runs, one approval, one rejection, saved photo details, the time targets on the Overview, and a handler who is refused on the Approvals page. In the phone layout, only that page was seen in this run; the queue, a claim, the Overview and the chat were checked separately, with the same application code.
 - **Own target missed:** the 8 GB machine moved 96 MB to disk; the target was zero.
 
 **Earlier runs, on older versions:** `c3986b2` on the 8 GB machine (247 s; agent runs 238 to 329 s; 2 of 4 questions within the limit of that version, 90 s) and `68eb45d` on the Mac (76 s; agent runs 14 to 20 s). GitHub's 8 GB machine was more than twice as fast in the newer run, so the shorter times there are not an improvement of the application. Whether the present limit of 180 seconds for a question is enough on a slow machine is not measured.
