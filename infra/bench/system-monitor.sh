@@ -39,7 +39,7 @@ stop)
     kill "$(cat "$dir/monitor.pid")" 2>/dev/null || true
     # shellcheck disable=SC1091
     source "$dir/capacity.env"
-    min_available="$(tail -n +2 "$dir/system.csv" | cut -d, -f2 | sort -n | head -n 1)"
+    min_available="$(tail -n +2 "$dir/system.csv" | cut -d, -f2 | sort -n | sed -n 1p)"
     pswpout_end="$(vmstat_value pswpout)"
     disk_free_end="$(df -BM --output=avail / | tail -n 1 | tr -d ' M')"
     {

@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3:4b-instruct-2507-q4_K_M"
     embed_model: str = "nomic-embed-text"  # must be the model that embedded the clauses
     # One run of the triage agent. After it, the run ends as TIMED_OUT (ADR-006).
-    agent_time_limit_seconds: int = Field(default=180, ge=30, le=900)
+    agent_time_limit_seconds: int = Field(default=600, ge=30, le=900)
 
     @field_validator("jwt_secret")
     @classmethod

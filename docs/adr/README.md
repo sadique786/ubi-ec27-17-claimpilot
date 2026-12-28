@@ -11,7 +11,7 @@ Status values: **Proposed** (agreed in the blueprint, file not written yet), **A
 | [ADR-003](ADR-003-local-medallion.md) | Local medallion: Bronze CSV/JSON, Silver Parquet, Gold in PostgreSQL only | Accepted | M1 |
 | [ADR-004](ADR-004-pgvector.md) | pgvector in the same PostgreSQL; exact cosine search, one row per clause, no HNSW index (amendment 1) | Accepted | M1, M5.2 |
 | [ADR-005](ADR-005-local-models.md) | Native Ollama; chat model qwen3 4B instruct, chosen from B1 (amendment 2); embedding model nomic-embed-text and eight retrieved clauses, chosen after B2 (amendment 3) | Accepted | M1.8, M5.2 |
-| [ADR-006](ADR-006-triage-agent.md) | One LangGraph graph, 4 read-only look-ups as plain functions, 8 model calls / 3 minutes, code limits the actions and checks the reply | Accepted | M6.2 |
+| [ADR-006](ADR-006-triage-agent.md) | One LangGraph graph, 4 read-only look-ups as plain functions, 8 model calls / 10 minutes (amendment 1), code limits the actions and checks the reply | Accepted | M6.2 |
 | [ADR-007](ADR-007-pure-rules.md) | Pure-Python core/ owns all rules; LLM never authoritative | Accepted | M2.4 |
 | [ADR-008](ADR-008-route-and-disposition.md) | Preliminary route separated from approved disposition; what a decision does and the limit on offers (amendment 1) | Accepted | M2.4, M6.1 |
 | [ADR-009](ADR-009-database-roles.md) | Three DB roles in one schema; column-level grants; isolated credentials | Accepted | M1.2 |
