@@ -18,6 +18,7 @@ import { AgentRunView, useAgentRun } from "../components/AgentRunView";
 import { DecisionForm } from "../components/DecisionForm";
 import { Fact } from "../components/Fact";
 import { Pager } from "../components/Pager";
+import { PhotosPanel } from "../components/PhotosPanel";
 import { RequestState } from "../components/RequestState";
 import {
   COVER_LABELS,
@@ -30,6 +31,10 @@ import {
 
 // Field names in the history that the screens call something else.
 const FIELD_LABELS: Record<string, string> = {
+  media_type: "Type",
+  photo_id: "Photo number",
+  sha256: "Checksum (SHA-256)",
+  size_bytes: "Size in bytes",
   preliminary_route: "Suggested route",
   submitted: "Data as submitted",
 };
@@ -37,6 +42,7 @@ const FIELD_LABELS: Record<string, string> = {
 export function ClaimDetailPage() {
   const { claimId = "" } = useParams();
   const { state, retry, refresh } = useApi<ClaimDetail>(`/claims/${encodeURIComponent(claimId)}`);
+  const [photosAdded, setPhotosAdded] = useState(0); // on this visit
 
   // The queue passes its filters along. Without them (a bookmark, for example) the link
   // opens the plain queue.
@@ -83,8 +89,9 @@ export function ClaimDetailPage() {
             <AgentPanel detail={state.data} onChange={refresh} />
             <WorkflowPanel workflow={state.data.workflow} />
           </div>
-          {/* A new version of the claim has a new entry, so the history starts again. */}
-          <History key={state.data.workflow.version} claimId={claimId} />
+          <PhotosPanel claimId={claimId} onAdded={() => setPhotosAdded((count) => count + 1)} />
+          {/* A new version of the claim or a photo has a new entry: the history starts again. */}
+          <History key={`${state.data.workflow.version}-${photosAdded}`} claimId={claimId} />
         </>
       )}
     </>

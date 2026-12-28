@@ -87,6 +87,8 @@ APP_FORBIDDEN = {
     "delete steps": "DELETE FROM agent_steps",
     "move a run to another claim": "UPDATE agent_runs SET claim_id = claim_id",
     "delete runs": "DELETE FROM agent_runs",
+    "change photo details": "UPDATE claim_photos SET caption = 'x'",
+    "delete photo details": "DELETE FROM claim_photos",
 }
 
 
@@ -98,7 +100,7 @@ def test_app_forbidden(conn_as, sql: str) -> None:
 APP_READS = (
     *("users", "policies", "vehicles", "claims", "pipeline_runs", "audit_log"),
     *("triage_scores", "claims_triage_view", "queue_metrics", "dq_results"),
-    *("chunks", "agent_runs", "agent_steps", "recommendations"),
+    *("chunks", "agent_runs", "agent_steps", "recommendations", "claim_photos"),
 )
 
 
@@ -163,6 +165,8 @@ PIPELINE_FORBIDDEN = {
     "add a recommendation": "INSERT INTO recommendations (claim_id) VALUES ('x')",
     "read runs": "SELECT * FROM agent_runs",
     "read steps": "SELECT * FROM agent_steps",
+    "read photo details": "SELECT * FROM claim_photos",
+    "add photo details": "INSERT INTO claim_photos (claim_id) VALUES ('x')",
     "set the deciding recommendation": "UPDATE claims SET decided_recommendation_id = 1",
 }
 

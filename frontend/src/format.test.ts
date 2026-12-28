@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDate, formatDateTime, formatMoney, humanize, roleLabel } from "./format";
+import {
+  formatCount,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatSize,
+  humanize,
+  roleLabel,
+} from "./format";
 
 describe("format helpers", () => {
   it("humanizes enum values", () => {
@@ -31,5 +39,6 @@ describe("format helpers", () => {
 
   it("groups thousands in counts", () => {
     expect(formatCount(10000)).toBe("10,000");
+    expect([900, 2_345_678].map(formatSize)).toEqual(["1 KB", "2.2 MB"]);
   });
 });

@@ -85,8 +85,14 @@ th { background: #eef2f6; }
 .coverage p { margin: 0.25rem 0 0; }
 .panel .history { list-style: none; padding: 0; }
 .history li { padding: 0.6rem 0; border-bottom: 1px solid #e4e7eb; }
-.history p { margin: 0.15rem 0; }
+.history p { margin: 0.15rem 0; overflow-wrap: anywhere; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fa; padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; }
+
+/* Photos */
+.photo-form { max-width: 720px; margin-top: 1rem; }
+.photo-form .field { gap: 0.75rem; }
+.photo-form .error { margin-top: 0.75rem; }
+.photos { overflow-wrap: anywhere; }
 
 /* New claim */
 .claim-form { max-width: 720px; }

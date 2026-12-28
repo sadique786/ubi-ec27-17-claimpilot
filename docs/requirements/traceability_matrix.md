@@ -42,5 +42,6 @@ Status values: **Planned → In progress → Implemented → Tested → Verified
 | ER-G | Untrusted context, citation verification | ai/rag | `test_rag_answer.py`: orders in a question or clause, made-up clause, invalid citation, invented number, unusable reply | M5 | Tested |
 | ER-H | Rules eval separate from LLM eval | ai/eval, tests/acceptance | Three separate reports (ADR-013) | M5 to M7 | In progress |
 | FR-G02 | SLA tracking per queue | db/queries/sla.py, `GET /metrics/sla`, filter `sla` of the queue, TimeTargets.tsx | `test_sla.py`, `test_sla_full_data_set.py`, frontend tests | After M6 | Tested |
-| FR-G01, G03 | Photo metadata, repairer suggestion | Planned, in this order | After SLA tracking | After M6 | Planned |
+| FR-G01 | Claim photo placeholder, metadata only | Migration `0006`, api/photos.py, services/photos.py, PhotosPanel.tsx | `test_claim_photos.py`, `test_db_privileges.py`, `PhotosPanel.test.tsx` | After M6 | Tested |
+| FR-G03 | Repairer suggestion | Planned | After the photo placeholder | After M6 | Planned |
 | FR-S01, S02 | Fraud model; customer status page | Conditional, status page first | Only after all mandatory ACs and the first drafts of runbook and deck | Stretch | Planned |

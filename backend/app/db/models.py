@@ -225,6 +225,22 @@ class Recommendation(Base):
     decision_reason: Mapped[str | None]
 
 
+class ClaimPhoto(Base):
+    """What the browser reported about a photo. The app role can insert and read only."""
+
+    __tablename__ = "claim_photos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    file_name: Mapped[str]
+    media_type: Mapped[str]
+    size_bytes: Mapped[int]
+    sha256: Mapped[str]
+    caption: Mapped[str | None]
+    added_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    added_at: Mapped[datetime]
+
+
 class AuditEntry(Base):
     """Append-only history. The app role can insert and read, never change."""
 

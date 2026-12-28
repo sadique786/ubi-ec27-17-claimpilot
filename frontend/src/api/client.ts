@@ -5,6 +5,7 @@ import type {
   ChatAnswer,
   ChatQuestion,
   ClaimDetail,
+  ClaimPhotos,
   ClaimStatus,
   CoverType,
   Disposition,
@@ -13,6 +14,7 @@ import type {
   LossType,
   Me,
   NewClaim,
+  NewPhoto,
   Recommendation,
   Route,
   SlaState,
@@ -126,6 +128,14 @@ export function askQuestion(token: string, question: ChatQuestion): Promise<Chat
 }
 
 // Answers at once; the agent then works in the background.
+export function addPhoto(token: string, claimId: string, photo: NewPhoto): Promise<ClaimPhotos> {
+  return apiFetch<ClaimPhotos>(`/claims/${encodeURIComponent(claimId)}/photos`, {
+    token,
+    method: "POST",
+    body: JSON.stringify(photo),
+  });
+}
+
 export function startTriage(token: string, claimId: string): Promise<AgentRun> {
   return apiFetch<AgentRun>(`/claims/${encodeURIComponent(claimId)}/triage`, {
     token,

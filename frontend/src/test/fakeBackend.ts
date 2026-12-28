@@ -6,11 +6,13 @@ import type {
   AuditItem,
   ChatAnswer,
   ClaimDetail,
+  ClaimPhotos,
   ClaimQueueItem,
   ClaimStatus,
   ErrorDetail,
   LossType,
   NewClaim,
+  NewPhoto,
   PipelineRun,
   PolicyDetail,
   QualityReport,
@@ -313,6 +315,23 @@ export function sampleHistory(): AuditItem[] {
   ];
 }
 
+export function samplePhotos(): ClaimPhotos {
+  return {
+    items: [
+      {
+        id: 1,
+        file_name: "front.jpg",
+        media_type: "image/jpeg",
+        size_bytes: 2_345_678,
+        sha256: "a".repeat(64),
+        caption: "Damage at the <b>front</b>",
+        added_by: "handler1",
+        added_at: "2026-06-05T10:00:00Z",
+      },
+    ],
+  };
+}
+
 // A finished run on CLM-S-0001 whose proposal waits for a team leader.
 export function sampleRun(): AgentRun {
   return {
@@ -426,6 +445,9 @@ export interface FakeBackend {
   // What GET /claims/CLM-S-0001 and its /audit answer. Tests change these.
   detail: ClaimDetail;
   history: AuditItem[];
+  photos: ClaimPhotos;
+  // The next POSTs of a photo fail like this, one entry each. Then they succeed.
+  photoProblems: { status: number; message: string }[];
   // The next POSTs of a new claim fail like this, one entry each. Then they succeed.
   fnolProblems: FnolProblem[];
   // Answers to the next questions; after that, sampleChatAnswer().
@@ -454,6 +476,8 @@ export function installFakeBackend(): FakeBackend {
     failHistoryWith: null,
     detail: sampleDetail(),
     history: [],
+    photos: { items: [] },
+    photoProblems: [],
     fnolProblems: [],
     chatReplies: [],
     chatGate: null,
@@ -557,6 +581,20 @@ export function installFakeBackend(): FakeBackend {
 
     if (url.pathname === "/api/v1/claims/CLM-S-0001") {
       return json(200, state.detail);
+    }
+
+    if (/^\/api\/v1\/claims\/[^/]+\/photos$/.test(url.pathname)) {
+      if (init?.method !== "POST") return json(200, state.photos);
+      const problem = state.photoProblems.shift();
+      if (problem) return json(problem.status, errorBody("PROBLEM", problem.message));
+      const added = {
+        ...(JSON.parse(body ?? "{}") as NewPhoto),
+        id: state.photos.items.length + 1,
+        added_by: "handler1",
+        added_at: "2026-06-10T08:00:00Z",
+      };
+      state.photos = { items: [...state.photos.items, added] };
+      return json(201, state.photos);
     }
 
     if (url.pathname === "/api/v1/claims/CLM-S-0001/triage") {
