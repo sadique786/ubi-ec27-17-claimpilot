@@ -1,0 +1,24 @@
+2026-12-29T09:51:42 POST /api/v1/chat answered 200
+2026-12-29T09:51:53 SMOKE TEST PASSED
+2026-12-29T09:51:53 Clean machine to checked stack, with Ollama and both models: 206 seconds
+2026-12-29T09:54:07 CLM-005006 simple covered collision: COMPLETED, 130.9 s
+2026-12-29T09:55:46 CLM-005106 windscreen under third party only: COMPLETED, 98.7 s
+2026-12-29T09:57:53 CLM-005017 loss outside the policy period: COMPLETED, 126.9 s
+2026-12-29T09:59:48 CLM-005063 theft without a police report: COMPLETED, 114.8 s
+2026-12-29T10:01:33 CLM-005002 unknown policy: COMPLETED, 104.7 s
+2026-12-29T10:03:08 CLM-005048 two fraud indicators: COMPLETED, 94.7 s
+2026-12-29T10:05:05 CLM-005347 keys left in a stolen car: COMPLETED, 116.8 s
+2026-12-29T10:07:02 CLM-005061 exclusion with a third party: COMPLETED, 116.8 s
+2026-12-29T10:09:09 CLM-005030 third-party collision under third party only: COMPLETED, 126.8 s
+2026-12-29T10:11:16 CLM-005010 injury: COMPLETED, 126.8 s
+2026-12-29T10:12:04 Question about theft: status 200, 47.389987 s
+2026-12-29T10:12:35 Question about fire: status 200, 31.213515 s
+2026-12-29T10:13:00 Question about vandalism: status 200, 25.061052 s
+2026-12-29T10:13:00 | CPUs | RAM | Swap | Free disk at start | Free disk at end |
+2026-12-29T10:13:00 | 2 | 7932 MB | 3071 MB | 11899 MB | 2834 MB |
+2026-12-29T10:13:00 - Lowest MemAvailable during the run: **2263 MB**
+2026-12-29T10:13:00 - Pages swapped out during the run: **27720** (pass rule: 0)
+2026-12-29T10:13:00 | Container | Peak memory (cgroup memory.peak) |
+2026-12-29T10:13:00 | claimpilot-frontend-1 | 8 MB |
+2026-12-29T10:13:00 | claimpilot-backend-1 | 174 MB |
+2026-12-29T10:13:00 | claimpilot-db-1 | 141 MB |
