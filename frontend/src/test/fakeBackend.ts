@@ -459,7 +459,9 @@ export interface FakeBackend {
   requests: RecordedRequest[];
   // Set to make GET /claims answer with this status (401 = expired token, 500 = failure).
   failClaimsWith: number | null;
+  workload: Workload;
   failWorkloadWith: number | null;
+  failSlaWith: number | null;
   failHistoryWith: number | null;
   // What GET /claims/CLM-S-0001 and its /audit answer. Tests change these.
   detail: ClaimDetail;
@@ -492,7 +494,9 @@ export function installFakeBackend(): FakeBackend {
   const state: FakeBackend = {
     requests: [],
     failClaimsWith: null,
+    workload: sampleWorkload(),
     failWorkloadWith: null,
+    failSlaWith: null,
     failHistoryWith: null,
     detail: sampleDetail(),
     history: [],
@@ -677,10 +681,13 @@ export function installFakeBackend(): FakeBackend {
       if (state.failWorkloadWith !== null) {
         return json(state.failWorkloadWith, errorBody("INTERNAL_ERROR", "Internal server error"));
       }
-      return json(200, sampleWorkload());
+      return json(200, state.workload);
     }
 
     if (url.pathname === "/api/v1/metrics/sla") {
+      if (state.failSlaWith !== null) {
+        return json(state.failSlaWith, errorBody("INTERNAL_ERROR", "Internal server error"));
+      }
       const asOf = url.searchParams.get("as_of");
       if (asOf !== null && asOf > "2030") {
         return json(422, errorBody("PROBLEM", "The reference time must not be in the future"));

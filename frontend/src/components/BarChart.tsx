@@ -13,6 +13,23 @@ interface Props {
   bars: Bar[]; // in the order in which they are shown
 }
 
+// The longest bar fills its table cell; the others are in proportion to it.
+export function ShareBar({
+  count,
+  largest,
+  colour,
+}: {
+  count: number;
+  largest: number; // more than zero
+  colour: string;
+}) {
+  return (
+    <svg className="bar" style={{ width: `${(count / largest) * 100}%` }} aria-hidden="true">
+      <rect className={colour} width="100%" height="100%" />
+    </svg>
+  );
+}
+
 // A bar chart and its numbers in one table: the bar shows the size at a glance, the cells
 // beside it give the exact values. So nothing depends on seeing colours or using a mouse.
 export function BarChart({ heading, bars }: Props) {
@@ -33,14 +50,7 @@ export function BarChart({ heading, bars }: Props) {
           <tr key={bar.label}>
             <th scope="row">
               {bar.label}
-              {/* The longest bar fills the cell; the others are in proportion to it. */}
-              <svg
-                className="bar"
-                style={{ width: `${(bar.claim_count / largest) * 100}%` }}
-                aria-hidden="true"
-              >
-                <rect className={bar.colour} width="100%" height="100%" />
-              </svg>
+              <ShareBar count={bar.claim_count} largest={largest} colour={bar.colour} />
             </th>
             <td className="num">{formatCount(bar.claim_count)}</td>
             <td className="num">{formatMoney(bar.avg_estimate)}</td>

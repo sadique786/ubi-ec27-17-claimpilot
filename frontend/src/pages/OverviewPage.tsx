@@ -4,40 +4,92 @@ import {
   CLAIM_STATUSES,
   DISPOSITIONS,
   ROUTES,
+  type ClaimPage,
   type ClaimStatus,
   type Disposition,
   type QueueMetrics,
+  type SlaMetrics,
   type Workload,
 } from "../api/types";
 import { useApi } from "../api/useApi";
-import { BarChart } from "../components/BarChart";
+import { useAuth } from "../auth/AuthContext";
+import { BarChart, ShareBar } from "../components/BarChart";
+import { KeyFigures } from "../components/KeyFigures";
 import { MonthChart } from "../components/MonthChart";
 import { RequestState } from "../components/RequestState";
+import { RouteLabel } from "../components/RouteLabel";
 import { TimeTargets } from "../components/TimeTargets";
-import { formatCount, formatDateTime, humanize } from "../format";
+import { formatCount, formatDate, formatDateTime, formatMoney, humanize } from "../format";
 
-// Three sources, loaded separately: the live counts, the time targets, and the numbers of
-// the last pipeline run. Each part says when it was measured, because their totals can differ.
+// Every part loads separately: the live counts, the newest claims, the time targets, and the
+// numbers of the last pipeline run. The parts say when they were measured, because their
+// totals can differ. The key figures always show the present, also while the time targets
+// show a chosen time.
 export function OverviewPage() {
   const workload = useApi<Workload>("/metrics/workload");
+  const sla = useApi<SlaMetrics>("/metrics/sla");
   const metrics = useApi<QueueMetrics>("/metrics/queues");
+  const { session } = useAuth();
 
   return (
     <>
       <title>Overview | ClaimPilot</title>
       <h1>Overview</h1>
+      <KeyFigures
+        workload={workload.state}
+        sla={sla.state}
+        onRetrySla={sla.retry}
+        role={session?.user.role}
+      />
 
-      <section className="panel" aria-label="Work now">
-        <h2>Work now</h2>
-        <RequestState state={workload.state} what="live counts" onRetry={workload.retry} />
-        {workload.state.kind === "ready" && <WorkNow workload={workload.state.data} />}
-      </section>
-
-      <TimeTargets />
-
-      <RequestState state={metrics.state} what="charts" onRetry={metrics.retry} />
-      {metrics.state.kind === "ready" && <Charts metrics={metrics.state.data} />}
+      <div className="overview">
+        <section className="panel" aria-label="Work now">
+          <h2>Work now</h2>
+          <RequestState state={workload.state} what="live counts" onRetry={workload.retry} />
+          {workload.state.kind === "ready" && <WorkNow workload={workload.state.data} />}
+        </section>
+        <NewestClaims />
+        <TimeTargets />
+        {metrics.state.kind === "ready" ? (
+          <Charts metrics={metrics.state.data} />
+        ) : (
+          <div>
+            <RequestState state={metrics.state} what="charts" onRetry={metrics.retry} />
+          </div>
+        )}
+      </div>
     </>
+  );
+}
+
+// The API sorts by the time of the report, newest first, unless it is asked otherwise.
+function NewestClaims() {
+  const { state, retry } = useApi<ClaimPage>("/claims?page=1&size=5");
+  return (
+    <section className="panel" aria-label="Newest claims">
+      <div className="panel-head">
+        <h2>Newest claims</h2>
+        <Link to="/claims">Open the queue</Link>
+      </div>
+      <RequestState state={state} what="newest claims" onRetry={retry} />
+      {state.kind === "ready" && state.data.total === 0 && <p>There are no claims yet.</p>}
+      {state.kind === "ready" && (
+        <ul className="newest">
+          {state.data.items.map((claim) => (
+            <li key={claim.claim_id}>
+              <Link to={`/claims/${claim.claim_id}`}>{claim.claim_id}</Link>
+              <span className="num">{formatMoney(claim.estimated_amount)}</span>
+              <span className="small">
+                {humanize(claim.loss_type)}, reported {formatDate(claim.reported_at)}
+              </span>
+              <span className="small">
+                <RouteLabel route={claim.preliminary_route} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -49,6 +101,7 @@ function WorkNow({ workload }: { workload: Workload }) {
       .filter((item) => status === null || item.status === status)
       .reduce((sum, item) => sum + item.claim_count, 0);
   }
+  const largest = Math.max(1, ...DISPOSITIONS.map((queue) => count(queue, null)));
 
   return (
     <>
@@ -56,7 +109,7 @@ function WorkNow({ workload }: { workload: Workload }) {
         Counted at {formatDateTime(workload.as_of)}. A number opens these claims in the queue. A
         claim saved on the New claim screen is counted here at once.
       </p>
-      <table className="cards">
+      <table className="cards totals">
         <thead>
           <tr>
             <th>Queue</th>
@@ -71,7 +124,22 @@ function WorkNow({ workload }: { workload: Workload }) {
         <tbody>
           {[...DISPOSITIONS, null].map((queue) => (
             <tr key={queue}>
-              <th scope="row">{queue === null ? "All queues" : humanize(queue)}</th>
+              <th scope="row">
+                {queue === null ? (
+                  "All queues"
+                ) : (
+                  <>
+                    <RouteLabel route={queue} />
+                    {count(queue, null) > 0 && (
+                      <ShareBar
+                        count={count(queue, null)}
+                        largest={largest}
+                        colour={queue.toLowerCase()}
+                      />
+                    )}
+                  </>
+                )}
+              </th>
               {[...CLAIM_STATUSES, null].map((status) => (
                 <CountCell
                   key={status}
@@ -102,7 +170,7 @@ function CountCell({
     // Nothing to open. On a phone only the total is worth a line.
     return (
       <td className={status === null ? "num" : "num wide-only"} data-label={label}>
-        0
+        <span className="zero">0</span>
       </td>
     );
   }
@@ -134,30 +202,28 @@ function Charts({ metrics }: { metrics: QueueMetrics }) {
 
   return (
     <>
-      <p className="as-of">
-        The charts show the {formatCount(metrics.total_claims)} claims of the pipeline run that
-        finished on {formatDateTime(metrics.as_of)}. The route is the one the rules suggest. An
-        indicator is a signal that deserves a closer look, not proof of fraud.
-      </p>
-      <div className="panels">
-        <Panel title="Claims by suggested route">
-          <BarChart heading="Suggested route" bars={routes} />
-        </Panel>
-        <Panel title="Claims by loss type">
-          <BarChart heading="Loss type" bars={lossTypes} />
-        </Panel>
-        <Panel title="Claims reported per month" wide>
-          <MonthChart rows={metrics.by_month} />
-          <p className="small">Months in UTC. The newest month can be incomplete.</p>
-        </Panel>
-      </div>
+      <Panel title="Claims by suggested route">
+        <BarChart heading="Suggested route" bars={routes} />
+        <p className="small">
+          The charts show the {formatCount(metrics.total_claims)} claims of the pipeline run that
+          finished on {formatDateTime(metrics.as_of)}. The route is the one the rules suggest. An
+          indicator is a signal that deserves a closer look, not proof of fraud.
+        </p>
+      </Panel>
+      <Panel title="Claims reported per month">
+        <MonthChart rows={metrics.by_month} />
+        <p className="small">Months in UTC. The newest month can be incomplete.</p>
+      </Panel>
+      <Panel title="Claims by loss type">
+        <BarChart heading="Loss type" bars={lossTypes} />
+      </Panel>
     </>
   );
 }
 
-function Panel({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
+function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className={wide ? "panel wide" : "panel"} aria-label={title}>
+    <section className="panel" aria-label={title}>
       <h2>{title}</h2>
       {children}
     </section>

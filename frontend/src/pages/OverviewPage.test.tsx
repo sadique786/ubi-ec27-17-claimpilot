@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { gridStep } from "../components/MonthChart";
 import { installFakeBackend, type FakeBackend } from "../test/fakeBackend";
@@ -216,6 +216,116 @@ describe("overview", () => {
     };
     await openOverview();
     expect(await screen.findByText(/No pipeline run has published claims yet/)).toBeTruthy();
+  });
+});
+
+describe("key figures", () => {
+  // The number of one figure, the address it opens, and whether it is amber.
+  async function figure(name: string) {
+    const region = within(await screen.findByRole("region", { name: "Key figures" }));
+    const box = region.getByText(name).parentElement as HTMLElement;
+    return {
+      number: box.querySelector("strong")?.textContent,
+      opens: box.getAttribute("href"),
+      attention: box.className === "attention",
+    };
+  }
+
+  it("adds up the live counts and the time targets, and opens the claims behind a number", async () => {
+    await openOverview();
+    await rowOf("Work now", "Standard");
+    await rowOf("Time targets", "Standard");
+    expect(await figure("New")).toEqual({
+      number: "1,200",
+      opens: "/claims?status=NEW",
+      attention: false,
+    });
+    // An ordinary total. Amber is only for what a person should do now.
+    expect(await figure("Overdue")).toEqual({
+      number: "1,100",
+      opens: "/claims?sla=OVERDUE",
+      attention: false,
+    });
+    expect(await figure("Due within 24 hours")).toEqual({
+      number: "30",
+      opens: "/claims?sla=DUE_SOON",
+      attention: true,
+    });
+    expect(await figure("Dispositioned")).toEqual({
+      number: "1",
+      opens: "/claims?status=DISPOSITIONED",
+      attention: false,
+    });
+    // Nothing to open.
+    expect(await figure("Awaiting approval")).toEqual({
+      number: "0",
+      opens: null,
+      attention: false,
+    });
+  });
+
+  it.each([
+    ["team_leader", "/approvals"],
+    ["handler", "/claims?status=AWAITING_APPROVAL"],
+  ] as const)("opens the waiting claims where a %s may see them", async (role, opens) => {
+    backend.role = role;
+    backend.workload.items.push({
+      queue: "COMPLEX",
+      status: "AWAITING_APPROVAL",
+      claim_count: 4,
+    });
+    await openOverview();
+    await rowOf("Work now", "Standard");
+    expect(await figure("Awaiting approval")).toEqual({ number: "4", opens, attention: true });
+  });
+
+  it("shows the present also while the time targets show a chosen time", async () => {
+    renderApp("/overview?as_of=2026-06-05T12:30:00Z");
+    await signIn();
+    await rowOf("Time targets", "Standard");
+    const asked = backend.requests.map((r) => r.path).filter((p) => p.startsWith("/metrics/sla"));
+    expect(asked.sort()).toEqual([
+      "/metrics/sla",
+      "/metrics/sla?as_of=2026-06-05T12%3A30%3A00Z",
+    ]);
+  });
+
+  it("never shows a missing number as zero, and loads it again", async () => {
+    backend.failSlaWith = 500;
+    const user = await openOverview();
+    await screen.findByText(/The two figures about time could not be loaded/);
+    await rowOf("Work now", "Standard");
+    expect((await figure("Overdue")).number).toBe("–");
+    expect((await figure("New")).number).toBe("1,200");
+    backend.failSlaWith = null;
+    await user.click(screen.getByRole("button", { name: "Load them again" }));
+    await waitFor(async () => expect((await figure("Overdue")).number).toBe("1,100"));
+  });
+});
+
+describe("newest claims", () => {
+  it("lists the first five claims of the queue and opens one", async () => {
+    const user = await openOverview();
+    const region = within(screen.getByRole("region", { name: "Newest claims" }));
+    const items = await region.findAllByRole("listitem");
+    expect(items).toHaveLength(5);
+    expect(items[0].textContent).toBe(
+      "CLM-S-0001£1,000,000.10Collision, reported 4 Jun 2026Standard",
+    );
+    expect(backend.requests.map((r) => r.path)).toContain("/claims?page=1&size=5");
+    await user.click(region.getByRole("link", { name: "CLM-S-0001" }));
+    expect(await screen.findByRole("heading", { name: "Claim CLM-S-0001" })).toBeTruthy();
+  });
+
+  it("fails alone and can be loaded again", async () => {
+    backend.failClaimsWith = 500;
+    const user = await openOverview();
+    const region = within(screen.getByRole("region", { name: "Newest claims" }));
+    expect(await region.findByRole("alert")).toBeTruthy();
+    expect(await rowOf("Work now", "Standard")).toContain("1,200");
+    backend.failClaimsWith = null;
+    await user.click(region.getByRole("button", { name: "Retry" }));
+    expect(await region.findByRole("link", { name: "CLM-S-0001" })).toBeTruthy();
   });
 });
 

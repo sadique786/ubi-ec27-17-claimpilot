@@ -81,7 +81,12 @@ describe("claims queue", () => {
     expect(within(first).getByText("£1,000,000.10")).toBeTruthy();
     expect(within(first).getByText("Late report, Early loss")).toBeTruthy();
     const decided = screen.getByText("CLM-S-0003").closest("tr") as HTMLElement;
-    expect(within(decided).getByText("New (SIU referral)")).toBeTruthy();
+    expect(within(decided).getByText("New")).toBeTruthy();
+    expect(within(decided).getByText("SIU referral")).toBeTruthy();
+    // The columns that the redesign put together or added.
+    expect(within(decided).getByText("Score 30")).toBeTruthy();
+    expect(within(decided).getByText("3 Jun 2026")).toBeTruthy(); // the loss
+    expect(within(decided).getByText("9 Jun 2026")).toBeTruthy(); // the decision
     const orphan = screen.getByText("CLM-S-0009").closest("tr") as HTMLElement;
     expect(within(orphan).getByText("Unknown policy")).toBeTruthy();
   });
@@ -224,6 +229,22 @@ describe("claims queue", () => {
     const user = await signInAndWaitForQueue();
     await user.selectOptions(screen.getByLabelText("Loss type"), "flood");
     expect(await screen.findByText("No claims match these filters.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Show all claims" }));
+    expect(await screen.findByText("Page 1 of 2 (26 claims)")).toBeTruthy();
+  });
+
+  it.each([
+    ["newest", "Reported", "descending"],
+    ["due_soonest", "Decision due", "ascending"],
+    ["highest_score", "Suggested route", "descending"],
+  ])("marks the column that %s sorts by", async (sort, column, direction) => {
+    await signInAndWaitForQueue(`/claims?sort=${sort}`);
+    const sorted = screen
+      .getAllByRole("columnheader")
+      .filter((heading) => heading.hasAttribute("aria-sort"));
+    expect(sorted.map((h) => [h.textContent, h.getAttribute("aria-sort")])).toEqual([
+      [column, direction],
+    ]);
   });
 
   it("returns to the login page with a notice when the token stops working", async () => {
@@ -280,5 +301,48 @@ describe("menu", () => {
     expect(button.getAttribute("aria-expanded")).toBe("true");
     await user.click(screen.getByRole("link", { name: "Claims queue" }));
     expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("closes on Escape and gives the focus back to its button", async () => {
+    const user = await signInAndWaitForQueue();
+    const button = screen.getByRole("button", { name: "Menu" });
+    await user.click(button);
+    await user.tab(); // into the menu
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Overview" }));
+    await user.keyboard("{Escape}");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("closes when a click or the focus goes to the page behind it", async () => {
+    const user = await signInAndWaitForQueue();
+    const button = screen.getByRole("button", { name: "Menu" });
+    await user.click(button);
+    await user.click(screen.getByRole("heading", { name: "Claims queue" }));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+
+    await user.click(button);
+    screen.getByRole("button", { name: "Sign out" }).focus(); // the last control of the menu
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    await user.tab();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("lists the screens for each role and marks the current one", async () => {
+    const names = () =>
+      within(screen.getByRole("navigation", { name: "Main" }))
+        .getAllByRole("link")
+        .map((link) => link.textContent);
+    const user = await signInAndWaitForQueue();
+    const all = ["Overview", "Claims queue", "New claim", "Wording chat", "Data quality"];
+    expect(names()).toEqual(all);
+    const current = screen.getByRole("link", { current: "page" });
+    expect(current.textContent).toBe("Claims queue");
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    backend.role = "team_leader";
+    await signIn();
+    await screen.findByText("CLM-S-0001");
+    expect(names()).toEqual([...all.slice(0, 3), "Approvals", ...all.slice(3)]);
   });
 });
