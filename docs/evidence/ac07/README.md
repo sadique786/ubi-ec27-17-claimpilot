@@ -2,9 +2,62 @@
 
 The assignment asks for a clean clone that runs with `docker compose up` on a laptop with 8 GB of memory, in less than 30 minutes.
 
+## Rehearsal on commit `f882f6d`
+
+Both machines ran the same version on 29 December 2026, with Ollama, document search and agent. Full commit ID: `f882f6d61cc3894d3bfd40c3e55f3060f76b2d7f`. It has the redesigned screens. Outside the documents, only files in `frontend/src` changed after `5b5d272`, the version of the [rehearsal before](#rehearsal-on-commit-5b5d272). A later change to the application would need new runs.
+
+| | 8 GB machine | MacBook Air M4, 16 GB |
+|---|---:|---:|
+| Processor | 2 cores, no graphics chip | Apple M4 |
+| Clean clone to checked application (limit 30 minutes) | **206 s** | **44 s**, Docker reused earlier build steps |
+| Ollama and both models | installed in that time | already there |
+| Agent runs that ended with a proposal | 10 of 10 | 2 of 2 |
+| Time of an agent run | 95 to 131 s | 20 and 16 s |
+| Questions answered (limit 180 s) | 4 of 4, the last three in 25 to 47 s | 2 of 2, 9 s each |
+| Memory | at least 2,263 MB available | not measured in this run |
+
+"Checked" means that `infra/smoke-test.sh` passed: login, 10,000 claims, a new claim, a question, a second pipeline run.
+
+### 8 GB machine, `f882f6d`
+
+The manual `8 GB measurement` workflow on a GitHub runner for private repositories (7,932 MB, Linux): [run 52494520141](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52494520141), [lines from its log](github-runner-8gb-f882f6d.txt).
+
+- **The memory is enough.** Nothing crashed. The containers of database, backend and frontend had peaks of 141, 174 and 8 MB.
+- **Swap: our own rule of 0 pages was missed again.** 27,720 pages (108 MB) were swapped out during the whole job, set-up included.
+- The machine was about as fast as in the rehearsal before. No question came near the limit of 180 seconds, so this run does not show either whether that limit is enough on a slower machine.
+- It is a server, not a laptop: a desktop and a browser would need some of the free memory.
+
+### Mac, clean clone, `f882f6d`
+
+Run by Sadique with a fresh clone, its own containers and an empty database. The smoke test passed. Database, backend and frontend were healthy; migration, pipeline and corpus ended with 0. The 44 seconds are not the time for a Mac that has never built the project, because Docker reused images and build steps from earlier installations.
+
+Sadique then worked through the application in the browser. The 26 screenshots, the terminal output and the logs are kept outside the repository. Claude compared them. Times are UTC.
+
+| Checked | Result | Seen in |
+|---|---|---|
+| New claim with a loss date in the future, 10:03 | Refused with 422, and the field is marked | Screenshot, log |
+| New claim CLM-API-000002 by `handler1`, 10:05 | Saved. Not covered, because the loss is outside the policy period (PW-1.3) | Screenshot, log |
+| Question "Is theft covered?", 10:05 | Answered in 8.8 s with PW-B.3 and PW-X.6 | Screenshot, log |
+| Agent run on CLM-005006, 10:12 | Simulated offer of £1,048 (£1,448 minus £400) with three clauses; three repairers suggested | Screenshot, log |
+| Photo details on CLM-005006 by `handler1`, 10:12, during the agent run | Saved, and shown in the list and the history. The run ended normally | Screenshot, log |
+| Agent run on CLM-005106, 10:17 | Not covered (PW-1.2, PW-D.4); proposed to confirm the complex route | Screenshot, log |
+| Approval of the first proposal by `teamlead1`, 10:21 | The claim is decided with the offer of £1,048, and the history has the entry | Screenshot, log |
+| Rejection of the second proposal by `teamlead1`, 10:23 | The claim is new again, and the history has the entry | Screenshot, log |
+| Overview, 10:30 | 10,002 claims: 10,001 new, 1 dispositioned. Time targets: 9,999 overdue, 2 due later, 1 decided late | Screenshot |
+| `handler1` opens the Approvals page, about 10:30 | Refused: "This action needs the team_leader role", with a request ID | Screenshot |
+| Phone layout, window about 490 pixels wide | Menu, queue with its filters, claim, new claim, wording chat and Approvals in one column | Screenshots |
+| Logs, 09:51 to 10:26 | No server error in 453 requests to the backend and 557 to nginx, health checks included. Slowest of 48 requests for the claims list: 44 ms | Log |
+
+**Limits of this rehearsal:**
+
+- The logs were saved before the last two checks, the Overview and the refused handler. Their evidence is the screenshots.
+- The Overview was not seen in the phone layout on the Mac. In Claude's workspace it was checked in a browser from 320 pixels up.
+- At phone width, the tabs of the queue scroll sideways inside their own row and show a scrollbar on this Mac.
+- The memory on the Mac was not measured.
+
 ## Rehearsal on commit `5b5d272`
 
-Both machines ran the same version on 28 December 2026, with Ollama, document search and agent. Full commit ID: `5b5d272718232a3d68503118c151b65ea3cc5f4f`. The application code has not changed since this commit; later commits changed only documents. A change to the application would need new runs.
+**This run tested the version before the redesign of the screens.** Both machines ran the same version on 28 December 2026, with Ollama, document search and agent. Full commit ID: `5b5d272718232a3d68503118c151b65ea3cc5f4f`.
 
 | | 8 GB machine | MacBook Air M4, 16 GB |
 |---|---:|---:|
@@ -55,7 +108,7 @@ Sadique then worked through the application in the browser. The report with nine
 
 ## Earlier runs
 
-**These runs tested the commits named here, not `5b5d272`.** All on 28 December 2026, with Ollama, document search and agent:
+**These runs tested the commits named here, not `f882f6d` or `5b5d272`.** All on 28 December 2026, with Ollama, document search and agent:
 
 | | 8 GB machine, run 1 | 8 GB machine, run 2 | MacBook Air M4, 16 GB |
 |---|---:|---:|---:|

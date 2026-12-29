@@ -168,21 +168,22 @@ The workflow token is read-only, no repository secrets are used, and third-party
 ## 9. Deployment
 Local only, with Docker Compose (section 7). There is no cloud deployment, because the project should work without a paid service.
 
-**Rehearsal on commit `5b5d272`, from a clean clone**, 28 December 2026 ([evidence](docs/evidence/ac07/README.md)):
+**Rehearsal on commit `f882f6d`, from a clean clone**, 29 December 2026 ([evidence](docs/evidence/ac07/README.md)):
 
 | | 8 GB machine, 2 processors, no graphics chip | MacBook Air M4, 16 GB |
 |---|---:|---:|
-| Clean clone to checked application (limit 30 minutes) | 214 s, including Ollama and the models | 85 s; Ollama, the models and probably parts of the Docker build were already there |
-| Agent runs with a proposal | 10 of 10, 89 to 131 s | 2 of 2, 15 and 18 s |
-| Chat questions answered | 4 of 4, 24 to 46 s | 1 of 1 in the browser, 9 s |
-| Slowest of 965 queue requests (limit 2 s) | not measured | 107 ms |
-| Lowest free memory | 2,252 MB | not measured |
+| Clean clone to checked application (limit 30 minutes) | 206 s, including Ollama and the models | 44 s; Ollama, the models and the build steps of Docker were already there |
+| Agent runs with a proposal | 10 of 10, 95 to 131 s | 2 of 2, 20 and 16 s |
+| Chat questions answered | 4 of 4, the last three in 25 to 47 s | 2 of 2, 9 s each |
+| Lowest free memory | 2,263 MB | not measured |
 
-- **Automatic checks** on the same commit [passed](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52339933612): 859 Python and 198 frontend tests, images built, smoke test.
-- **By hand on the Mac:** a new claim, a chat question, two agent runs, one approval, one rejection, saved photo details, the time targets on the Overview, and a handler who is refused on the Approvals page. In the phone layout, only that page was seen in this run; the queue, a claim, the Overview and the chat were checked separately, with the same application code.
-- **Own target missed:** the 8 GB machine moved 96 MB to disk; the target was zero.
+- **Automatic checks** on the same commit [passed](https://github.com/sadique786/ubi-ec27-17-claimpilot/actions/runs/52494467178): 859 Python and 211 frontend tests, images built, smoke test.
+- **By hand on the Mac:** a new claim, a chat question, two agent runs, one approval, one rejection, saved photo details, the time targets on the Overview, a refused future loss date, a handler who is refused on the Approvals page, and the phone layout of the menu, queue, claim, new claim, chat and approvals.
+- **Own target missed:** the 8 GB machine moved 108 MB to disk; the target was zero.
 
-**Earlier runs, on older versions:** `c3986b2` on the 8 GB machine (247 s; agent runs 238 to 329 s; 2 of 4 questions within the limit of that version, 90 s) and `68eb45d` on the Mac (76 s; agent runs 14 to 20 s). GitHub's 8 GB machine was more than twice as fast in the newer run, so the shorter times there are not an improvement of the application. Whether the present limit of 180 seconds for a question is enough on a slow machine is not measured.
+**Rehearsal before the redesign of the screens**, `5b5d272`, 28 December: 214 s on the 8 GB machine and 85 s on the Mac. The slowest of 965 queue requests on the Mac took 107 ms (limit 2 s). The backend has not changed since then.
+
+**Earlier runs, on older versions:** `c3986b2` on the 8 GB machine (247 s; agent runs 238 to 329 s; 2 of 4 questions within the limit of that version, 90 s) and `68eb45d` on the Mac (76 s; agent runs 14 to 20 s). GitHub's 8 GB machine was more than twice as fast in the two newer runs, so the shorter times there are not an improvement of the application. Whether the present limit of 180 seconds for a question is enough on a slow machine is not measured.
 
 After the start, check: `docker compose ps -a` (migrate, pipeline and corpus exited with 0), 10,000 claims in the queue, one answer in the wording chat, one agent run, and one decision as `teamlead1`.
 
@@ -204,7 +205,7 @@ Example: "Is windscreen damage covered under third party only?" is answered with
 The four wrong answers cite the right clause but leave out required facts. Median time 5.3 s. Details in [docs/evidence/ac12/](docs/evidence/ac12/README.md).
 
 ## 11. Screenshots
-From commit `98bc733` with the full data set. Every screen at 1280 and 375 px, from an earlier version, is in [docs/evidence/m4/](docs/evidence/m4/README.md).
+From commit `f882f6d` with the full data set and the real model. Every screen at 1280 and 375 px, from an earlier version, is in [docs/evidence/m4/](docs/evidence/m4/README.md).
 
 **Claims queue with filters**
 ![Claims queue filtered to complex claims](docs/screenshots/queue.png)
