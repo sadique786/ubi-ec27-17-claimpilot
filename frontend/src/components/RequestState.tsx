@@ -9,7 +9,11 @@ interface Props {
 // The loading and error display of every data view. Shows nothing once the data is there.
 export function RequestState({ state, what, onRetry }: Props) {
   if (state.kind === "loading") {
-    return <p role="status">Loading {what}…</p>;
+    return (
+      <p role="status" className="loading">
+        Loading {what}…
+      </p>
+    );
   }
   if (state.kind === "error") {
     return (
@@ -17,7 +21,7 @@ export function RequestState({ state, what, onRetry }: Props) {
         <p>{state.error.message}</p>
         {/* The same id is in the backend's log line for this request. */}
         {state.error.requestId && <p className="small">Request ID: {state.error.requestId}</p>}
-        <button type="button" onClick={onRetry}>
+        <button type="button" className="secondary" onClick={onRetry}>
           Retry
         </button>
       </div>

@@ -25,14 +25,24 @@ export function Pager({ data, what, onPage }: Props) {
 
   return (
     <nav className="pager" aria-label="Pagination">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+      <button
+        type="button"
+        className="secondary"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+      >
         Previous
       </button>
       <span>
         Page {formatCount(page)} of {formatCount(totalPages)} ({formatCount(total)}{" "}
         {total === 1 ? what : `${what}s`})
       </span>
-      <button type="button" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
+      <button
+        type="button"
+        className="secondary"
+        disabled={page >= totalPages}
+        onClick={() => onPage(page + 1)}
+      >
         Next
       </button>
     </nav>

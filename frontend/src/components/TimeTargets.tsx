@@ -3,8 +3,9 @@ import { Link, useSearchParams } from "react-router";
 import { readAsOf } from "../api/client";
 import { SLA_STATES, type QueueSla, type SlaMetrics, type SlaState } from "../api/types";
 import { useApi } from "../api/useApi";
-import { formatCount, formatDateTime, humanize, SLA_LABELS } from "../format";
+import { formatCount, formatDateTime, SLA_LABELS } from "../format";
 import { RequestState } from "./RequestState";
+import { RouteLabel } from "./RouteLabel";
 
 // How many claims get their first decision in time, per queue. The page's URL holds the
 // reference time (?as_of=2026-12-01T12:00:00Z). Without one, the server uses its clock.
@@ -22,13 +23,9 @@ export function TimeTargets() {
 
   return (
     <section className="panel" aria-label="Time targets">
-      <h2>Time targets</h2>
-      <p className="small">
-        The claims manual sets the time from the report to the first decision of a team leader. A
-        claim counts in the queue that the rules suggest, because it waits there for that decision.
-      </p>
-      <div className="filters">
-        <form onSubmit={handleSubmit}>
+      <div className="panel-head">
+        <h2>Time targets</h2>
+        <form className="as-of" onSubmit={handleSubmit}>
           <label>
             Show figures as of (UTC)
             {/* key: a new time in the URL (Back button) gives a fresh input. */}
@@ -39,14 +36,20 @@ export function TimeTargets() {
               defaultValue={asOf?.slice(0, 16)}
             />
           </label>
-          <button type="submit">Show</button>
-        </form>
-        {asOf !== null && (
-          <button type="button" className="link" onClick={() => setSearchParams({})}>
-            Use the present time
+          <button type="submit" className="secondary">
+            Show
           </button>
-        )}
+        </form>
       </div>
+      <p className="small">
+        The claims manual sets the time from the report to the first decision of a team leader. A
+        claim counts in the queue that the rules suggest, because it waits there for that decision.
+      </p>
+      {asOf !== null && (
+        <button type="button" className="link" onClick={() => setSearchParams({})}>
+          Use the present time
+        </button>
+      )}
       <RequestState state={state} what="time targets" onRetry={retry} />
       {state.kind === "ready" && <TargetTable metrics={state.data} chosen={asOf !== null} />}
     </section>
@@ -71,18 +74,18 @@ function TargetTable({ metrics, chosen }: { metrics: SlaMetrics; chosen: boolean
     if (state !== null) filters.set("sla", state);
     return (
       <td key={state} className="num" data-label={label}>
-        {number === 0 ? "0" : <Link to={`/claims?${filters}`}>{formatCount(number)}</Link>}
+        {number === 0 ? <span className="zero">0</span> : <Link to={`/claims?${filters}`}>{formatCount(number)}</Link>}
       </td>
     );
   }
 
   return (
     <>
-      <p>
+      <p className="small">
         {chosen ? "As it was on" : "Counted at"} <strong>{formatDateTime(metrics.as_of)}</strong>.
         {chosen && " Later reports and decisions are left out."}
       </p>
-      <table className="cards">
+      <table className="cards totals">
         <thead>
           <tr>
             <th>Queue</th>
@@ -98,7 +101,9 @@ function TargetTable({ metrics, chosen }: { metrics: SlaMetrics; chosen: boolean
         <tbody>
           {[...metrics.items, null].map((queue) => (
             <tr key={queue?.queue ?? "all"}>
-              <th scope="row">{queue === null ? "All queues" : humanize(queue.queue)}</th>
+              <th scope="row">
+                {queue === null ? "All queues" : <RouteLabel route={queue.queue} />}
+              </th>
               <td data-label="Target">{queue === null ? "–" : `${queue.target_days} days`}</td>
               {[...SLA_STATES, null].map((state) => cell(queue, state))}
             </tr>

@@ -16,8 +16,11 @@ import {
   type Workload,
 } from "../api/types";
 import { useApi } from "../api/useApi";
+import { Icon } from "../components/Icon";
 import { Pager } from "../components/Pager";
 import { RequestState } from "../components/RequestState";
+import { RouteLabel } from "../components/RouteLabel";
+import { StatusBadge } from "../components/StatusBadge";
 import {
   COVER_LABELS,
   formatCount,
@@ -83,18 +86,27 @@ export function ClaimsQueuePage() {
       <title>Claims queue | ClaimPilot</title>
       <h1>Claims queue</h1>
       <QueueTabs selected={filters.queue} onSelect={(queue) => setFilter("queue", queue)} />
-      <FilterBar filters={filters} onChange={setFilter} onClear={() => setSearchParams({})} />
-      {filters.asOf !== null && (
-        <p>
-          Claims reported until <strong>{formatDateTime(filters.asOf)}</strong>. The time targets
-          are those of that moment; all other columns show the present.{" "}
-          <button type="button" className="link" onClick={() => setFilter("as_of", "")}>
-            Use the present time
-          </button>
-        </p>
-      )}
-      <RequestState state={state} what="claims" onRetry={retry} />
-      {state.kind === "ready" && <ClaimsTable data={state.data} onPage={goToPage} />}
+      <div className="queue">
+        <FilterBar filters={filters} onChange={setFilter} onClear={() => setSearchParams({})} />
+        {filters.asOf !== null && (
+          <p>
+            Claims reported until <strong>{formatDateTime(filters.asOf)}</strong>. The time targets
+            are those of that moment; all other columns show the present.{" "}
+            <button type="button" className="link" onClick={() => setFilter("as_of", "")}>
+              Use the present time
+            </button>
+          </p>
+        )}
+        <RequestState state={state} what="claims" onRetry={retry} />
+        {state.kind === "ready" && (
+          <ClaimsTable
+            data={state.data}
+            sort={filters.sort}
+            onPage={goToPage}
+            onClear={searchParams.size > 0 ? () => setSearchParams({}) : null}
+          />
+        )}
+      </div>
     </>
   );
 }
@@ -110,17 +122,18 @@ function QueueTabs({
 }) {
   const { state, retry } = useApi<Workload>("/metrics/workload");
 
-  function countText(queue: Disposition | null): string {
-    if (state.kind !== "ready") return "";
+  function count(queue: Disposition | null) {
+    if (state.kind !== "ready") return null;
     const items = state.data.items.filter((item) => queue === null || item.queue === queue);
-    return ` ${formatCount(items.reduce((sum, item) => sum + item.claim_count, 0))}`;
+    const sum = items.reduce((total, item) => total + item.claim_count, 0);
+    return <span className="count">{formatCount(sum)}</span>;
   }
 
   return (
     <>
       <div role="group" aria-label="Queue" className="tabs">
         <button type="button" aria-pressed={selected === null} onClick={() => onSelect("")}>
-          All{countText(null)}
+          All {count(null)}
         </button>
         {DISPOSITIONS.map((queue) => (
           <button
@@ -129,8 +142,7 @@ function QueueTabs({
             aria-pressed={selected === queue}
             onClick={() => onSelect(queue)}
           >
-            {humanize(queue)}
-            {countText(queue)}
+            {humanize(queue)} {count(queue)}
           </button>
         ))}
       </div>
@@ -191,7 +203,10 @@ function FilterBar({
             placeholder="Claim, policy or registration"
           />
         </label>
-        <button type="submit">Search</button>
+        <button type="submit">
+          <Icon name="search" />
+          <span className="visually-hidden">Search</span>
+        </button>
       </form>
       <button
         type="button"
@@ -268,7 +283,11 @@ function Choice({
   return (
     <label>
       {label}
-      <select value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
+      <select
+        className={value === null ? undefined : "in-use"}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+      >
         <option value="">All</option>
         {options.map(([optionValue, text]) => (
           <option key={optionValue} value={optionValue}>
@@ -280,9 +299,28 @@ function Choice({
   );
 }
 
-function ClaimsTable({ data, onPage }: { data: ClaimPage; onPage: (page: number) => void }) {
+function ClaimsTable({
+  data,
+  sort,
+  onPage,
+  onClear,
+}: {
+  data: ClaimPage;
+  sort: SortOrder;
+  onPage: (page: number) => void;
+  onClear: (() => void) | null; // null: there is nothing to clear
+}) {
   if (data.total === 0) {
-    return <p>No claims match these filters.</p>;
+    return (
+      <div className="empty">
+        <p>No claims match these filters.</p>
+        {onClear && (
+          <button type="button" className="secondary" onClick={onClear}>
+            Show all claims
+          </button>
+        )}
+      </div>
+    );
   }
   const pager = <Pager data={data} what="claim" onPage={onPage} />;
   if (data.items.length === 0) {
@@ -291,22 +329,27 @@ function ClaimsTable({ data, onPage }: { data: ClaimPage; onPage: (page: number)
 
   return (
     <>
-      {/* Below 720 px the CSS turns each row into a card, with data-label as the heading
-          of each value; "wide-only" cells are left out there. */}
-      <table className="cards">
+      {/* The second line of a cell belongs to the first: the policy to the claim, the date to
+          the loss, the score to the route. Below 1120 px the CSS leaves out the "desktop-only"
+          columns; below 720 px it turns each row into a card. */}
+      <table className="claims">
         <thead>
           <tr>
             <th>Claim</th>
-            <th>Policy</th>
-            <th>Cover</th>
-            <th>Loss type</th>
-            <th>Loss date</th>
-            <th>Reported</th>
+            <th>Loss</th>
+            <th className="desktop-only">Cover</th>
+            <SortedHeading active={sort === "newest"} direction="descending" desktopOnly>
+              Reported
+            </SortedHeading>
             <th className="num">Estimate</th>
-            <th>Suggested route</th>
+            <SortedHeading active={sort === "highest_score"} direction="descending">
+              Suggested route
+            </SortedHeading>
             <th>Status</th>
             <th>Signals</th>
-            <th>Decision due</th>
+            <SortedHeading active={sort === "due_soonest"} direction="ascending">
+              Decision due
+            </SortedHeading>
           </tr>
         </thead>
         <tbody>
@@ -315,11 +358,37 @@ function ClaimsTable({ data, onPage }: { data: ClaimPage; onPage: (page: number)
           ))}
         </tbody>
       </table>
-      <p className="small">
-        Dates are in UTC. Signals are facts that deserve a closer look, not proof of fraud.
-      </p>
-      {pager}
+      <div className="table-foot">
+        <p className="small">
+          Dates are in UTC. Signals are facts that deserve a closer look, not proof of fraud.
+        </p>
+        {pager}
+      </div>
     </>
+  );
+}
+
+// Marks the column that the claims are sorted by. It is not a button: the API offers three
+// orders, and "Sort by" lists them.
+function SortedHeading({
+  active,
+  direction,
+  desktopOnly = false,
+  children,
+}: {
+  active: boolean;
+  direction: "ascending" | "descending";
+  desktopOnly?: boolean;
+  children: string;
+}) {
+  return (
+    <th
+      className={desktopOnly ? "desktop-only" : undefined}
+      aria-sort={active ? direction : undefined}
+    >
+      {children}
+      {active && <Icon name={direction === "ascending" ? "up" : "down"} />}
+    </th>
   );
 }
 
@@ -332,22 +401,34 @@ function ClaimRow({ claim }: { claim: ClaimQueueItem }) {
         <Link to={`/claims/${claim.claim_id}`} state={{ queueSearch: search }}>
           {claim.claim_id}
         </Link>
+        <span className="second">{claim.policy_no ?? <em>Unknown policy</em>}</span>
       </td>
-      <td data-label="Policy">{claim.policy_no ?? <em>Unknown policy</em>}</td>
-      <td className="wide-only">{claim.cover_type ?? "–"}</td>
-      <td data-label="Loss type">{humanize(claim.loss_type)}</td>
-      <td className="wide-only">{formatDate(claim.loss_date)}</td>
-      <td className="wide-only">{formatDate(claim.reported_at)}</td>
-      <td data-label="Estimate" className="num">
-        {formatMoney(claim.estimated_amount)}
+      <td className="loss">
+        {humanize(claim.loss_type)}
+        <span className="second">{formatDate(claim.loss_date)}</span>
       </td>
-      <td data-label="Suggested route">{humanize(claim.preliminary_route)}</td>
-      <td data-label="Status">
-        {humanize(claim.status)}
-        {claim.disposition && ` (${humanize(claim.disposition)})`}
+      <td className="desktop-only">{claim.cover_type ?? "–"}</td>
+      <td className="desktop-only">{formatDate(claim.reported_at)}</td>
+      <td className="num">{formatMoney(claim.estimated_amount)}</td>
+      <td className="suggested">
+        <RouteLabel route={claim.preliminary_route} />
+        <span className="second">Score {claim.score}</span>
       </td>
-      <td data-label="Signals">{claim.indicator_codes.map(humanize).join(", ") || "None"}</td>
-      <td data-label="Decision due">{formatDate(claim.sla_due_at)}</td>
+      <td className="state">
+        <StatusBadge status={claim.status} />
+        {claim.disposition && <span className="second">{humanize(claim.disposition)}</span>}
+      </td>
+      <td className="signals">
+        {claim.indicator_codes.length === 0 ? (
+          <span className="none">None</span>
+        ) : (
+          <>
+            <Icon name="flag" />
+            <span>{claim.indicator_codes.map(humanize).join(", ")}</span>
+          </>
+        )}
+      </td>
+      <td className="due">{formatDate(claim.sla_due_at)}</td>
     </tr>
   );
 }
