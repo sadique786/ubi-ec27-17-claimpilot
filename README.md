@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status:** all must-have and good-to-have features are built. The two optional stretch features are deferred. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). Commit `5b5d272` started from a clean clone on both test machines, in 85 and 214 seconds ([details](#9-deployment)).
+> **Status:** all must-have and good-to-have features are built. The two optional stretch features are deferred. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). Commit `f882f6d` started from a clean clone on both test machines, in 44 seconds (Docker reused earlier build steps) and 206 seconds ([details](#9-deployment)).
 
 ## 1. Overview
 A motor insurer has to check every accident report: find the policy, check the cover, look for warning signs and choose a queue. ClaimPilot does this with fixed rules, answers questions about the policy wording with its sources, and lets an AI agent propose the next action. Only a team leader can approve it. All data is synthetic.
@@ -83,7 +83,15 @@ From the repository root:
 ./infra/make-env.sh
 docker compose up --build
 ```
-`make-env.sh` is needed once. App: http://localhost:8080 (`handler1` / `teamlead1`, passwords in `.env.migrate`). API docs: http://localhost:8000/docs.
+`make-env.sh` is needed once. Before the start, open Docker Desktop and Ollama with [both models](docs/runbook/ollama_setup_macos.md#3-pull-the-models).
+
+**Sign in** at http://localhost:8080 as **`handler1`** or **`teamlead1`**. There is no standard password: `make-env.sh` creates random ones on your computer. This shows them (the password is the text after `=`):
+```bash
+grep '^SEED_' .env.migrate
+```
+**"Incorrect username or password"?** Clear what the browser filled in. If you have more than one copy of the project, `docker compose ls` shows the folder of the running one; use the passwords of that folder.
+
+API docs: http://localhost:8000/docs.
 
 Start-up order, everyday commands and troubleshooting: [docs/runbook/docker_compose.md](docs/runbook/docker_compose.md).
 
