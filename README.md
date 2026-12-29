@@ -4,7 +4,7 @@
 
 > UsefulBI Pre-Onboarding Engineering Challenge 2027 · Assignment ID: `UBI-EC27-17` · Candidate: Sadique Ul Hussain
 
-> **Status:** all must-have and good-to-have features are built. The two optional stretch features are deferred. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions ([limits](#13-known-limitations)). Commit `f882f6d` started from a clean clone on both test machines, in 44 seconds (Docker reused earlier build steps) and 206 seconds ([details](#9-deployment)).
+> **Status:** all must-have and good-to-have features are built. The two optional stretch features are deferred. The project missed two of its own quality targets, for complete chat answers and for the agent's next actions; the assignment sets no pass mark for either ([limits](#13-known-limitations)). Commit `f882f6d` started from a clean clone on both test machines, in 44 seconds (Docker reused earlier build steps) and 206 seconds ([details](#9-deployment)).
 
 ## 1. Overview
 A motor insurer has to check every accident report: find the policy, check the cover, look for warning signs and choose a queue. ClaimPilot does this with fixed rules, answers questions about the policy wording with its sources, and lets an AI agent propose the next action. Only a team leader can approve it. All data is synthetic.
@@ -37,12 +37,14 @@ Modular monolith ([ADR-001](docs/adr/ADR-001-modular-monolith.md)); details in [
 | DevOps | Docker, Docker Compose, GitHub Actions | `infra/`, `.github/workflows/` |
 
 ## 3. Features
+A tick means built, tested and working. An empty box means not part of this version.
+
 - [x] FR-M01 – Seeded synthetic generator: 5,000 policies, 10,000 FNOL records, injected indicators
 - [x] FR-M02 – Claims joined to policies with coverage-period checks
 - [x] FR-M03 – Triage route (fast-track, standard, complex) and fraud indicator flags
 - [x] FR-M04 – Claims queue dashboard with filters
-- [ ] FR-M05 – RAG over the motor policy wording and claims manual, with citations (built, AC-12 met; own target for complete answers missed)
-- [ ] FR-M06 – Claims triage agent: coverage check and next steps (built, AC-03 and AC-13 met; own target for next actions missed)
+- [x] FR-M05 – RAG over the motor policy wording and claims manual, with citations. AC-12 is met; the project's own, stricter target for complete answers was missed ([result](#10-rag-evaluation-results))
+- [x] FR-M06 – Claims triage agent: coverage check and next steps. AC-03 and AC-13 are met; the project's own, stricter target for next actions was missed ([result](docs/evidence/ac03/README.md))
 - [x] FR-M07 – Team-leader approval before routing or settlement offer (simulated)
 - [x] FR-G01 – Claim photo placeholder: name, type, size, checksum and caption of a photo are saved; the photo itself is not uploaded
 - [x] FR-G02 – SLA tracking per queue: overdue, due soon and decided in time. The synthetic claims end on 1 December 2026, so all of them are overdue today; the Overview screen can also show an earlier time
@@ -199,7 +201,7 @@ After the start, check: `docker compose ps -a` (migrate, pipeline and corpus exi
 **First run, 27 December 2026.** 20 questions written by the candidate, on a MacBook Air M4 (16 GB) with local models.
 
 - **AC-12 is satisfied:** at least 15 questions, at least 3 unanswerable, all of those declined (4 of 4).
-- **The project's own target for complete answers failed:** 12 of 16, target 14.
+- **The project's own target for complete answers failed:** 12 of 16, target 14. The assignment asks for the correctness to be reported and sets no pass mark.
 
 | Measure | Result | Target |
 |---|---:|---:|
