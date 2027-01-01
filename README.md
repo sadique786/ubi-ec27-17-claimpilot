@@ -87,6 +87,17 @@ docker compose up --build
 ```
 `make-env.sh` is needed once. Before the start, open Docker Desktop and Ollama with [both models](docs/runbook/ollama_setup_macos.md#3-pull-the-models).
 
+**On Windows,** run all commands in **Git Bash**, not in PowerShell. You need [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with WSL 2, [Git for Windows](https://git-scm.com/download/win) (it contains Git Bash) and [Ollama](https://github.com/ollama/ollama/releases/tag/v0.40.25). Open Docker Desktop and Ollama, then:
+```bash
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama pull nomic-embed-text
+git clone https://github.com/sadique786/ubi-ec27-17-claimpilot
+cd ubi-ec27-17-claimpilot
+./infra/make-env.sh
+docker compose up --build
+```
+The full application was tested on macOS and Linux, not yet on a real Windows computer. If `make-env.sh` stops with an error about `bash\r` or `pipefail`, the files have Windows line endings: delete the folder and clone the project again.
+
 **Sign in** at http://localhost:8080 as **`handler1`** or **`teamlead1`**. There is no standard password: `make-env.sh` creates random ones on your computer. This shows them (the password is the text after `=`):
 ```bash
 grep '^SEED_' .env.migrate
